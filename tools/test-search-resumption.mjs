@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as C from '../src/cube.mjs';
+import * as S from '../src/solver.mjs';
+import { solveTargetAware } from '../src/search-planner.mjs';
+import { createContinuousSearch } from '../src/continuous-search.mjs';
+import { humanInsertion, validateResult } from '../src/search-task.mjs';
+import '../web/vendor/algSpeed.js';
+S.setMccFn(globalThis.algSpeed);
+S.buildCrossTable();
+const st=C.applyAlg(C.solvedState(), 'R U'), opts={k:1,slots:[1],depth:3};
+const one=S.createFacePreSolveCursor(st,opts), split=S.createFacePreSolveCursor(st,opts), a=[],b=[];
+one.step(Infinity,r=>a.push(r.moves.join(' ')));
+while(!split.done) split.step(5,r=>b.push(r.moves.join(' ')));
+assert.deepEqual(b,a); assert.equal(split.nodes,one.nodes);
+const ds=[], reference=S.enumerateXCrosses(st,null,1,Infinity,0,Infinity,3,false,ds,{slots:[1],minDepth:3});
+assert.deepEqual(a,reference.map(r=>r.alg)); assert.equal(one.nodes,ds[0].nodes);
+console.log('Face cursor preserves legacy joint bounds, ordering, visited nodes and all answers.');
+const macroState=C.applyAlg(C.solvedState(), "R U R'");
+const collect=(quantum,limit)=>{
+  const cursor=S.createComputedMacroCursor(macroState,0,0,{faces:new Set('URF'),genMaxDepth:6}), answers=[];
+  while(!cursor.done) answers.push(...cursor.step(quantum,limit).macros.map(m=>m.alg));
+  return {answers,nodes:cursor.nodes,attempts:cursor.attempts};
+};
+const whole=collect(Infinity,Infinity), parts=collect(7,2);
+assert.deepEqual(parts,whole); assert(whole.attempts>0); assert(whole.answers.length);
+assert(whole.answers.every(humanInsertion));
+console.log('Computed grammar cursor: tiny slices and uninterrupted traversal are identical.');
+const raw=JSON.parse(fs.readFileSync('web/public/data.json'));raw.cfop=JSON.parse(fs.readFileSync('web/public/cfop.json'));
+const tables=S.prepareTables(raw), task={target:'full',mode:'cfop',xcross:2,preMaxDepth:4,maxRot:4,
+  resultCount:5,deterministic:true,nodeLimit:20000,maxLlEvaluations:2,beam:8,reuseResults:false,seedResults:[]};
+const normal=solveTargetAware('R U',tables,'D',task), before={...normal.diagnostics};
+const session=normal.session;
+assert.equal(session,normal.session);
+assert.equal(createContinuousSearch('R U',tables,'D',{...task,session}),session);
+const initial=session.snapshot();
+assert.equal(initial.diagnostics.nodes,before.nodes); assert.equal(initial.diagnostics.llEvaluations,before.llEvaluations);
+assert(initial.diagnostics.resumedNormal);
+let latest=initial;
+const work=d=>d.nodes+d.macroNodes+(d.computedNodes||0)+d.llEvaluations;
+for(let i=0;i<100&&!(latest.diagnostics.resumedContinuations>0&&work(latest.diagnostics)>work(initial.diagnostics));i++) latest=session.step(20);
+assert(latest.diagnostics.resumedContinuations>0); assert(work(latest.diagnostics)>work(initial.diagnostics));
+if(normal.results.length) assert(latest.results[0].htm<=normal.results[0].htm);
+for(const r of latest.results.flatMap(r=>[r,...r.equivalents||[]])) assert(validateResult('R U',r,{...task,humanF2L:true}));
+const frozen=session.snapshot(); assert.deepEqual(session.snapshot(),frozen);
+session.dispose(); assert.equal(session.snapshot().diagnostics.retainedLabels,0);
+console.log('Normal -> extreme transfers exact owners, resumes unfinished continuations and releases retained labels.');
+const limited=createContinuousSearch('R U',tables,'D',{...task,bootstrap:false,continuousRootCapacity:16,continuousLiveBeamCapacity:1});
+let bounded;
+for(let i=0;i<30;i++) {
+  bounded=limited.step(10);
+  assert(bounded.diagnostics.liveBeamCursors<=bounded.diagnostics.liveBeamCapacity);
+  assert.equal(bounded.diagnostics.liveBeamCapacity,1);
+}
+assert(bounded.results.length); limited.dispose();
+console.log('A single live beam slot still progresses and produces legal results without losing queued work.');

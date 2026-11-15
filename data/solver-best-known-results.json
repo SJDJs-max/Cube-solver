@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "cases": {
+    "white-xxc-8": {
+      "label": "默认打乱：白底单独 XXC",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": {
+        "target": "cross",
+        "xcross": 2,
+        "mode": "zb",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12
+      },
+      "userReference": {
+        "source": "user-provided",
+        "htm": 8,
+        "inspection": "x' z'",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "U r U r2 F2 D' R D'"
+          }
+        ]
+      },
+      "best": {
+        "source": "user-provided",
+        "htm": 8,
+        "inspection": "x' z'",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "U r U r2 F2 D' R D'"
+          }
+        ],
+        "color": "U",
+        "preSolvePairs": 2,
+        "mcc": 11.4,
+        "objective": "htm"
+      },
+      "lastVerification": {
+        "date": "2026-11-15",
+        "timed": false,
+        "htm": 8,
+        "bound": 8,
+        "sourceHashes": {
+          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
+          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
+          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
+          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+        }
+      }
+    },
+    "white-full-22": {
+      "label": "默认打乱：白底 XXC 接续，全解 22 步并跳过 ZBLL",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": {
+        "target": "full",
+        "xcross": 2,
+        "mode": "auto",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12
+      },
+      "userReference": {
+        "source": "user-provided",
+        "htm": 22,
+        "inspection": "x",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "U2 r' F' U' r l' F' D2 R"
+          },
+          {
+            "stage": "F2L",
+            "alg": "y R' U2 R"
+          },
+          {
+            "stage": "ZBLS",
+            "alg": "U2 y' F U R' U' F' U R2 U R'"
+          }
+        ]
+      },
+      "best": {
+        "source": "user-provided",
+        "htm": 22,
+        "inspection": "x",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "U2 r' F' U' r l' F' D2 R"
+          },
+          {
+            "stage": "F2L",
+            "alg": "y R' U2 R"
+          },
+          {
+            "stage": "ZBLS",
+            "alg": "U2 y' F U R' U' F' U R2 U R'"
+          }
+        ],
+        "color": "U",
+        "preSolvePairs": 2,
+        "mcc": 35.4,
+        "objective": "htm"
+      },
+      "bestSkip": {
+        "source": "user-provided",
+        "htm": 22,
+        "inspection": "x",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "U2 r' F' U' r l' F' D2 R"
+          },
+          {
+            "stage": "F2L",
+            "alg": "y R' U2 R"
+          },
+          {
+            "stage": "ZBLS",
+            "alg": "U2 y' F U R' U' F' U R2 U R'"
+          }
+        ],
+        "color": "U",
+        "preSolvePairs": 2,
+        "mcc": 35.4,
+        "objective": "htm"
+      },
+      "lastVerification": {
+        "date": "2026-11-15",
+        "timed": false,
+        "htm": 22,
+        "bound": 22,
+        "sourceHashes": {
+          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
+          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
+          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
+          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+        }
+      }
+    },
+    "red-full-23": {
+      "label": "红底 XC+标态，全解 23 步",
+      "scramble": "U L' D2 L2 D' R2 F2 D B2 U2 F2 R2 L' F' L2 F' L R' B2",
+      "color": "R",
+      "options": {
+        "target": "full",
+        "xcross": 1,
+        "xcrossMarked": true,
+        "mode": "zb",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12
+      },
+      "userReference": {
+        "source": "user-provided",
+        "htm": 23,
+        "inspection": "x z",
+        "steps": [
+          {
+            "stage": "XCross",
+            "alg": "L2 D2 U' B2 D'"
+          },
+          {
+            "stage": "F2L",
+            "alg": "L F' L' F",
+            "marked": true
+          },
+          {
+            "stage": "F2L",
+            "alg": "R U R2 U R"
+          },
+          {
+            "stage": "ZBLS",
+            "alg": "U R U2 R' U F' U' F"
+          },
+          {
+            "stage": "AUF",
+            "alg": "U2"
+          }
+        ]
+      },
+      "best": {
+        "steps": [
+          {
+            "stage": "XCross",
+            "alg": "B2 D2 U' R2 u'",
+            "actualPairs": 1,
+            "source": "joint-presearch"
+          },
+          {
+            "stage": "F2L",
+            "slot": "FL",
+            "caseId": "角 UFL/2 · 棱 UL/1",
+            "marked": true,
+            "newPairs": 1,
+            "alg": "L F' L' F"
+          },
+          {
+            "stage": "F2L",
+            "slot": "BR",
+            "caseId": "角 UFL/2 · 棱 UL/1",
+            "newPairs": 1,
+            "emptySlot": false,
+            "source": "f2l-library",
+            "alg": "R U R2 U R"
+          },
+          {
+            "stage": "ZBLS",
+            "slot": "FR",
+            "caseId": "11-7",
+            "alg": "U R U2 R' U F' U' F"
+          },
+          {
+            "stage": "AUF",
+            "alg": "U2"
+          }
+        ],
+        "htm": 23,
+        "rot": 0,
+        "mcc": 36.7,
+        "penalty": 9.7,
+        "val": 23036709.7,
+        "score": 23036709.7,
+        "color": "R",
+        "inspection": "z",
+        "objective": "htm",
+        "mode": "zb",
+        "target": "full",
+        "preSolvePairs": 1,
+        "actualRootMask": 4,
+        "preSolveSource": "normalized-face",
+        "searchMode": "automatic",
+        "provedOptimal": false,
+        "mccProved": false,
+        "proofScope": "bounded target search",
+        "engine": "target-aware"
+      },
+      "lastVerification": {
+        "date": "2026-11-15",
+        "timed": false,
+        "htm": 23,
+        "bound": 23,
+        "sourceHashes": {
+          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
+          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
+          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
+          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+        }
+      }
+    },
+    "white-f2l-14": {
+      "label": "默认打乱：白底 XXC+F2L，14 步且候选须语义去重",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": {
+        "target": "f2l",
+        "xcross": 2,
+        "mode": "auto",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12
+      },
+      "userReference": {
+        "source": "verified-automatic-result-before-dedup",
+        "htm": 14,
+        "inspection": "x2 y",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "F' u2 L D2 R' L2 D' B2 L' D'"
+          },
+          {
+            "stage": "F2L",
+            "slot": "FL",
+            "alg": "U' r' F' r"
+          }
+        ]
+      },
+      "best": {
+        "source": "verified-automatic-result-before-dedup",
+        "htm": 14,
+        "inspection": "x2 y",
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "F' u2 L D2 R' L2 D' B2 L' D'"
+          },
+          {
+            "stage": "F2L",
+            "slot": "FL",
+            "alg": "U' r' F' r"
+          }
+        ],
+        "color": "U",
+        "preSolvePairs": 2,
+        "mcc": 22.3,
+        "objective": "htm"
+      },
+      "lastVerification": {
+        "date": "2026-11-15",
+        "timed": false,
+        "htm": 14,
+        "bound": 14,
+        "sourceHashes": {
+          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
+          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
+          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
+          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# local research / raw third-party sources
+/spike/
+/resorce/
+/data/reconz/
+/data/cuberoot/
+/plugins/
+
+# generated test evidence (keep docs/*.md)
+/docs/*.png
+/docs/*diagnostic*.json
+/docs/regression-*.json
+/docs/*random*.json
+/docs/*strength5*.json
+/docs/*verification*.json
+/docs/*manifest*.json
+
+# local package output
+/dist/

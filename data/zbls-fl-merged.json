@@ -1,0 +1,9204 @@
+{
+ "cells": 302,
+ "cases": 302,
+ "merged": {
+  "total": 668,
+  "matched": 640,
+  "unmatched": 28
+ },
+ "data": [
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U' F'",
+     "htm": 4,
+     "mcc": 7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' F'",
+     "htm": 4,
+     "mcc": 7.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U2 R' U R U R' U' F' U2 F U R U2 R' U' R U' R' F'",
+     "htm": 23,
+     "mcc": 31.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' r' F r U2 r' F r",
+     "htm": 17,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r'",
+     "htm": 6,
+     "mcc": 6.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F' L F L'",
+     "htm": 5,
+     "mcc": 8.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F' r U r'",
+     "htm": 7,
+     "mcc": 8.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U F'",
+     "htm": 6,
+     "mcc": 9.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' r' F r U' r U' r' F",
+     "htm": 18,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "L' U L U' L' U L U' L F' L' F",
+     "htm": 13,
+     "mcc": 15.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U' R' F'",
+     "htm": 6,
+     "mcc": 8.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U2 F' U L' U' L",
+     "htm": 8,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U2 R' U' R U2 R' U2 F'",
+     "htm": 12,
+     "mcc": 22.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "R' F r U M U2 R' F' R U F R B U2 B' U R' F'",
+     "htm": 20,
+     "mcc": 27,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "R' F' R U r' F r R' F' R U2 r' F r U F R U R' U2 F'",
+     "htm": 25,
+     "mcc": 31.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' U F' U r' F2 r U2 F U R U' R' U F' r' F' r U2 F R B U B' U R' U F'",
+     "htm": 36,
+     "mcc": 53.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F U2 R U R' U' F'",
+     "htm": 8,
+     "mcc": 11.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U L' U2 L F U' F'",
+     "htm": 7,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "R' F R U' R' F' R U2 F R U' R' F'",
+     "htm": 14,
+     "mcc": 20.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U' R U' R' U2 F' U F U2 R U2 R' U R U' R' U F' F U R U2 R' U' R U2 R' U F'",
+     "htm": 34,
+     "mcc": 50.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U' R' U R U' R' U F'",
+     "htm": 11,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U' R' F R' F' R U2 F' R' D R U2 R' D' R U r U' r' F U' r U r' R U R' U' r U2 r' F",
+     "htm": 41,
+     "mcc": 49.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' R' U R U R' U' F'",
+     "htm": 10,
+     "mcc": 11,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U F R U2 R' F' L' U L",
+     "htm": 9,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' U' F' r' F' r",
+     "htm": 11,
+     "mcc": 10.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U R' U' F' L' U' L",
+     "htm": 10,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U' F U2 R U2 R' F'",
+     "htm": 13,
+     "mcc": 16.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F r F R U' R' U R U' R' U F'",
+     "htm": 15,
+     "mcc": 18.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r F R' U R F' r'",
+     "htm": 9,
+     "mcc": 9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F r U' R' U R U r' U' F'",
+     "htm": 12,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U' R U' R' U2 F'",
+     "htm": 11,
+     "mcc": 16.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' F R U2 R' U F'",
+     "htm": 12,
+     "mcc": 17,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' L' U L U' F R U2 R' U F'",
+     "htm": 11,
+     "mcc": 18,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' L F L2 U' L U2 L' U L",
+     "htm": 10,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F' r U r2 F' r U2 r' F r",
+     "htm": 16,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U' F U2 R U' R' U' F'",
+     "htm": 14,
+     "mcc": 16.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F U' R U' R' F'",
+     "htm": 7,
+     "mcc": 10.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 F U' R U' R' F'",
+     "htm": 7,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' R U R' U' F'",
+     "htm": 8,
+     "mcc": 11.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r U2 R' U' R U' r2 F' r",
+     "htm": 13,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r U2 R' U' R U' r2 F' r",
+     "htm": 13,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F' R U2 M' U' M",
+     "htm": 9,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:16|1:23|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' F' U' r' F r",
+     "htm": 12,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F U' R U' R' F' U' L' U L",
+     "htm": 11,
+     "mcc": 15.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U L",
+     "htm": 3,
+     "mcc": 3.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U' R U2 R' U' R U' R' F'",
+     "htm": 11,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U2 R' U' R U' R' F' U F R' D' R U2 R' D R U F'",
+     "htm": 22,
+     "mcc": 29.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r U' r' F",
+     "htm": 7,
+     "mcc": 7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U2 R' U2 R U R' F' U2 F R U2 R' F' r' F r",
+     "htm": 21,
+     "mcc": 29.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F' r U r' F' r U F U' F'",
+     "htm": 16,
+     "mcc": 15.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' F' U F U' R U' R' U F'",
+     "htm": 12,
+     "mcc": 18.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' U' F U r",
+     "htm": 7,
+     "mcc": 9.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' U2 R U R2 F' R U r U R' F' R U2 M' U' M",
+     "htm": 21,
+     "mcc": 29,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F2 r U' F U F'",
+     "htm": 10,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' R U r' F' M' F' r",
+     "htm": 14,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r F U R U2 R' U F' F' r U r' F U' R U2 R' U F'",
+     "htm": 25,
+     "mcc": 33.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' F'",
+     "htm": 5,
+     "mcc": 6.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U' R U R' U' R U2 R' F' F U' R U' R' F' r U' r' F",
+     "htm": 26,
+     "mcc": 28.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U F R U' R' U R U2 R' U F' U2 r' F r F U R U2 R' U R U2 R' F' U2 l' U' L U l L2 U2 L",
+     "htm": 44,
+     "mcc": 53,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F2 r2 U' r' U' r' F r2 U r'",
+     "htm": 18,
+     "mcc": 15.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "L F' L2 U' L U F",
+     "htm": 8,
+     "mcc": 9.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "L' U L U L F' L' F",
+     "htm": 9,
+     "mcc": 10.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' r' F r U r U' r' F",
+     "htm": 13,
+     "mcc": 10.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U' F' U r' F' r",
+     "htm": 13,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U R' U R U' R' U F'",
+     "htm": 11,
+     "mcc": 16.1,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' r U2 r U' r' F",
+     "htm": 12,
+     "mcc": 10.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U2 F U F' U2 L' U L U' F U F'",
+     "htm": 17,
+     "mcc": 24,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U' R U2 R' U2 F'",
+     "htm": 8,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U' R' U R U' R' U2 F'",
+     "htm": 12,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "S L' U L S'",
+     "htm": 7,
+     "mcc": 7.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "M U' L' U L U M'",
+     "htm": 10,
+     "mcc": 11.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F' r U2 F U' R U2 R' F'",
+     "htm": 13,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U F R U2 R' F'",
+     "htm": 12,
+     "mcc": 15.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U R' F R U2 R' F' R",
+     "htm": 14,
+     "mcc": 16.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U B U' B' R' U2 F'",
+     "htm": 10,
+     "mcc": 20.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:23|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F R U2 R' F' L' U2 L",
+     "htm": 9,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "r' F' r U2 F U' R U' R' U' F'",
+     "htm": 14,
+     "mcc": 16,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U r' F r F U2 R U2 R' U F'",
+     "htm": 13,
+     "mcc": 16.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R U R' U R' F R2 U2 R2 F' R",
+     "htm": 11,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r U R' U R U r' F U F R U R' F' r' F r",
+     "htm": 22,
+     "mcc": 25,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r F R U' R' U R U2 R' U F' U2 r' F' r U F U' R U R' U F'",
+     "htm": 30,
+     "mcc": 36.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' U2 R U' R' U' F' U F U R U' R' U2 R U' R' U F' U' F U R' D' R U' R' D R U F'",
+     "htm": 35,
+     "mcc": 48.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' U' R U' R' U F'",
+     "htm": 10,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "L' U L U' L' U L U2 L' U L L' U L U L' U' L U L' U' L",
+     "htm": 23,
+     "mcc": 24,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' r U' r' F r' F r",
+     "htm": 17,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U2 R' U R U R' U' R U' R' F'",
+     "htm": 14,
+     "mcc": 16.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U2 F'",
+     "htm": 7,
+     "mcc": 10.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r U' r' F U' r' F' r",
+     "htm": 12,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' U2 F'",
+     "htm": 8,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U2 R' U F' U r' F' r U' F U' R U2 R2 F R F' U F' U2 L' U2 L U L' U' L2 F' L' F U L' U2 L F' U' L' U L2 F L'",
+     "htm": 47,
+     "mcc": 72.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' R U' R2 F' R2 U R' F",
+     "htm": 9,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F' r U r' F R U R' U F'",
+     "htm": 12,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U' R U' R' F'",
+     "htm": 10,
+     "mcc": 12.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F R U' R' f R' F' R f'",
+     "htm": 12,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U r U' r' F U' r' F r",
+     "htm": 18,
+     "mcc": 15.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U' R' U R U2 R' U2 F'",
+     "htm": 12,
+     "mcc": 18.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' R U' R' F R U M'",
+     "htm": 10,
+     "mcc": 8.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "M U' R' F R U M'",
+     "htm": 10,
+     "mcc": 10.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "r' U' R' F R U r",
+     "htm": 10,
+     "mcc": 11.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' U2 R U R' U' F'",
+     "htm": 12,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U2",
+     "alg": "F U R U' R' U R U' R' U' F'",
+     "htm": 12,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U2 R' U R U2 R' U2 F'",
+     "htm": 11,
+     "mcc": 16.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' r U2 r' F r2 U' r' F",
+     "htm": 15,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U' F' r' F2 r",
+     "htm": 12,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' F' r' F' r U2 r' F r F R U R' U F'",
+     "htm": 23,
+     "mcc": 26.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F R U' R' U R U' R' U' F'",
+     "htm": 11,
+     "mcc": 13.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r U' r' U2 R' F R U2 F",
+     "htm": 11,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r F U' R U' R' U' F'",
+     "htm": 13,
+     "mcc": 16,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U2 R U' R' U F' U' r' F' r",
+     "htm": 14,
+     "mcc": 19.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "l L' U' L' U' L U l' U L",
+     "htm": 13,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "r U R' U R U2 r2 F' r",
+     "htm": 13,
+     "mcc": 12.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r U R' U R U2 r2 F' r",
+     "htm": 13,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U' R' F' U' r' F' r",
+     "htm": 13,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "r' U' R' F R U' R U R' U r",
+     "htm": 14,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U' B U' B' R' U' F'",
+     "htm": 11,
+     "mcc": 20,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U' R' U R U' R' U F' U' F U' R U2 R' U2 R U' R' U F'",
+     "htm": 24,
+     "mcc": 37.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' r U r' F R U2 R' F R",
+     "htm": 12,
+     "mcc": 12.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U' R' U R U2 R' F'",
+     "htm": 10,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U R U2 R' U F' U r' F2 r U' R' F R U R' F' R",
+     "htm": 25,
+     "mcc": 30.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F U2 R U R' F U r F U' R U2 R' F' U2 r' F r r' F' r F R U2 R2 F R F2",
+     "htm": 36,
+     "mcc": 48.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r F U' R U R' U F'",
+     "htm": 12,
+     "mcc": 16.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' U' R' F R F R' F' R U r",
+     "htm": 14,
+     "mcc": 17.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U2 r R2 U R U' r' U2 F'",
+     "htm": 14,
+     "mcc": 17.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 R' F R2 U2 R' F' U2 R' F R F'",
+     "htm": 12,
+     "mcc": 17.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F R U' R2 F R F2",
+     "htm": 13,
+     "mcc": 18.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|1:23|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' U' R' F R2 U' R' U2 r",
+     "htm": 11,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R U2 B U' B' R' U' F'",
+     "htm": 9,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 L' U L U' L' U' L",
+     "htm": 8,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "l' U' l U' l' U2 l U l' U l",
+     "htm": 18,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U F R U' R' U2 R U' R' U' F'",
+     "htm": 11,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U2 R' U' R U R' U F' U' r' F2 r U' F U' R U2 R' F'",
+     "htm": 25,
+     "mcc": 35.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r F R U2 R' U2 R U' R' F' U' F U R U2 R' U' R U' R' U' F' U F R B U' B' U2 R' U F'",
+     "htm": 37,
+     "mcc": 53.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' R' U' R U R' U2 F'",
+     "htm": 10,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F R U' r' F' r U M'",
+     "htm": 14,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U' R' U R' F R F2",
+     "htm": 11,
+     "mcc": 17.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F2 r U F R U R' U2 F' r' F2 r U F R U R' U F'",
+     "htm": 25,
+     "mcc": 37.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U2 R U R' U F'",
+     "htm": 8,
+     "mcc": 13,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' L' U' L U' L' U2 L2 F' L' F",
+     "htm": 11,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r F R U R' U2 R U' R' F' U F R U' B U B' U' R' F'",
+     "htm": 25,
+     "mcc": 40.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' U' L' U L F L' U' L",
+     "htm": 9,
+     "mcc": 10.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 U2 R U R' U F2 r",
+     "htm": 11,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U' U'",
+     "alg": "R' F' r U' r' F2 R U' r' F' r",
+     "htm": 12,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "masahiro"
+    },
+    {
+     "auf": "U",
+     "alg": "r2 F r U' r U2 r' F r",
+     "htm": 15,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r U' r2 F' r U r U r'",
+     "htm": 15,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U' R U R' U2 F'",
+     "htm": 11,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R U2 R2 F R U' R U' R2 F' R",
+     "htm": 11,
+     "mcc": 11,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r F R U' R' U' F'",
+     "htm": 11,
+     "mcc": 12.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F U R U2 R' F'",
+     "htm": 12,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "R' F' U' F U R r' F r",
+     "htm": 12,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R B U' B' R' F'",
+     "htm": 8,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F r U R' F R U R' F' R",
+     "htm": 14,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U R' U F' r' F' r",
+     "htm": 13,
+     "mcc": 17.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U' R' U2 R U2 R' F'",
+     "htm": 10,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F' r U r U' r' F r' F' r",
+     "htm": 18,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R2 F R F2",
+     "htm": 9,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' r' F r F R U2 R' F'",
+     "htm": 16,
+     "mcc": 14.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U2 R U R' U R U R' U' F'",
+     "htm": 12,
+     "mcc": 16.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' U' R U' R' U2 F2 r",
+     "htm": 11,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "R' U' F' U F R r' F' r",
+     "htm": 12,
+     "mcc": 13.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "R' U' F U r U2 r' F' R",
+     "htm": 12,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F R U2 R' F' R U r' F' r",
+     "htm": 13,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U R' F R F' U2 F'",
+     "htm": 9,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R B U' B' U R' U' F'",
+     "htm": 10,
+     "mcc": 19.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "F U2 R U R' U2 R U' R' U F'",
+     "htm": 12,
+     "mcc": 19.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:23|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F R U' R' r U2 r' F' R",
+     "htm": 12,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "l' U l U' l' L U2 L' U' l",
+     "htm": 15,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' R' F R U r' F2 r R' F R",
+     "htm": 13,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' U' R' F R F' R' F R U r",
+     "htm": 13,
+     "mcc": 16.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r F R U2 R' F'",
+     "htm": 10,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F U R U' R' U' F'",
+     "htm": 13,
+     "mcc": 12.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U R f R2 f' R' U2 F'",
+     "htm": 12,
+     "mcc": 16.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "L' U' L U L F' L' F U' L' U L F U R2 D r' U r D' R2 F'",
+     "htm": 25,
+     "mcc": 31.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r U' r' F r' F r U' r' F r",
+     "htm": 17,
+     "mcc": 12.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "L F' L' F L' U L U' L' U L",
+     "htm": 12,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' U' R U R' U' R U R' F'",
+     "htm": 13,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U2 R' U R U R' U' F' U F U2 R U R' U R U2 R' U F' f R U2 R' U2 R U2 R' f'",
+     "htm": 35,
+     "mcc": 46,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' r' F2 r U' r' F' r",
+     "htm": 17,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "L' U L U L' U L U' L' U L",
+     "htm": 11,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "R' F R U' R' F' R U' r' F r U' R' F' r U r' R U2 r' F r",
+     "htm": 29,
+     "mcc": 25.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' U' R U' R' U' F'",
+     "htm": 10,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U R' U' R U' R' U' F'",
+     "htm": 11,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "L' U L2 F' L' F U' L' U L",
+     "htm": 10,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U F U2 R U2 R' F'",
+     "htm": 12,
+     "mcc": 15.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U2 R' U2 R U R' U F'",
+     "htm": 11,
+     "mcc": 15.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F' r U' F U' R U R' F' U' r' U r' F' r2",
+     "htm": 22,
+     "mcc": 25.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "R' U' F' U F R U' r' F' r",
+     "htm": 13,
+     "mcc": 12.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r U' r' F r' F r2 U' r' F",
+     "htm": 15,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U2 R' U R U2 R' F'",
+     "htm": 10,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U2 F U R U R' U' F' R' F' R U2 M' U' M r' F r",
+     "htm": 27,
+     "mcc": 25.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' U2 R U2 R' F' U' r' F' r F R U2 R' F'",
+     "htm": 21,
+     "mcc": 27,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U'",
+     "alg": "R' F R U' R' F' r U' r' F R F U r U' r' U2 r U r' U F'",
+     "htm": 29,
+     "mcc": 35.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' U' R U R' U2 F'",
+     "htm": 12,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F r2 U' r' F r U' r' F",
+     "htm": 15,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' r' F r2 U' r' F r U' r' F",
+     "htm": 16,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' B U' B' U R' U' F'",
+     "htm": 11,
+     "mcc": 21,
+     "rot": 0,
+     "source": "masahiro"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U F' U r' F' r U r' F' r F U' R U2 R' F'",
+     "htm": 25,
+     "mcc": 29.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U R' U2 R U2 R' F'",
+     "htm": 10,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' U' R U R' U2 R U R' F'",
+     "htm": 13,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F U' R U' R' U2 R U R' U F'",
+     "htm": 12,
+     "mcc": 17.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r F R U2 R' U2 F'",
+     "htm": 11,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R f R2 f' R' U F'",
+     "htm": 11,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "L' U2 L U' l' U L U L' U' l",
+     "htm": 14,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F R U2 R' U2 F'",
+     "htm": 12,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U' R' U R U' R' U F' F U R' F R F' U2 R U' R' F'",
+     "htm": 23,
+     "mcc": 36.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' U' R U2 R' F'",
+     "htm": 9,
+     "mcc": 10.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U R' U' R U2 R' F'",
+     "htm": 10,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r F R U2 R' U F'",
+     "htm": 12,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r' U' r' F' r",
+     "htm": 12,
+     "mcc": 9.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' F' r U r' U' r' F' r",
+     "htm": 13,
+     "mcc": 9.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F' r U F U2 R U2 R' F'",
+     "htm": 13,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U R' U' R U R' U2 F'",
+     "htm": 11,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "R' F' U' F U R U2 r' F r F R U' R' U' F' r' F2 r",
+     "htm": 24,
+     "mcc": 27.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U2 R' U' R U2 R' F' r' F r F' r U r' F R U2 R' U R U' R' U F' U F U' R U2 R' U2 R U' R' F' r' F r U F' L F L' U L' U L U' L' U L",
+     "htm": 61,
+     "mcc": 80.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' U' R U' R' U2 r U2 r' F' r",
+     "htm": 15,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' F U' R U2 R' F'",
+     "htm": 12,
+     "mcc": 14,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' B U' B' R' F'",
+     "htm": 9,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F' r U r2 F r U' r' F2 r2 U' r' F",
+     "htm": 19,
+     "mcc": 17.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|1:23|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "l' U l U' l' L U L' l U2 l' U' l",
+     "htm": 20,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U F U R U' R' U F' r' F' r",
+     "htm": 13,
+     "mcc": 17.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U R' U' R U2 R' F' r' F r U F U' R U R' U2 R U' R' F' r' F r F U R' F R F' R U2 R' F'",
+     "htm": 42,
+     "mcc": 52.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U L' U2 L U L' U' L",
+     "htm": 8,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F R' U' R U' R' U2 R F'",
+     "htm": 10,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U R' U R U2 R' F' U' F R' U' R U' R' U2 R F'",
+     "htm": 21,
+     "mcc": 27.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U R' U F' U' r' F' r r' F' R U' r' F r U R' F2 r",
+     "htm": 28,
+     "mcc": 29.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' R' U R U2 R' U2 R U' R' F'",
+     "htm": 13,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U R U2 R' U F'",
+     "htm": 11,
+     "mcc": 16.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r R' F R U2 R' F' R U2 l' U L U L' l U2 l' U' l",
+     "htm": 27,
+     "mcc": 25.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U' R' F' r' F' r",
+     "htm": 11,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "R' U' F' U F R U r' F r",
+     "htm": 12,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' U' R U' R' U2 F' r",
+     "htm": 11,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U R' U R U' R' U' F'",
+     "htm": 12,
+     "mcc": 16,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U2 R U' R' U' R U' R' U' F'",
+     "htm": 12,
+     "mcc": 18.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' R' U R U2 R' U F'",
+     "htm": 10,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F r U' R' U2 R U r' U2 F' U' r' F' r U F R U R' U F'",
+     "htm": 26,
+     "mcc": 35,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' R' F' r' F' r",
+     "htm": 10,
+     "mcc": 9.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F' r U r2 F2 r U' r' F' r",
+     "htm": 15,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U' R' U' R U' R' U F'",
+     "htm": 12,
+     "mcc": 19.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U R U2 R' U F'",
+     "htm": 11,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "L' U' L U L' U' L U' L F' L' F",
+     "htm": 13,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "L' U L U' l' U L U' L' U' l",
+     "htm": 14,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U2 F R U R' U' R U' R' U2 F'",
+     "htm": 11,
+     "mcc": 15,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F r U' F U R U' R' U2 F'",
+     "htm": 14,
+     "mcc": 19,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r F U' R U R' U2 F'",
+     "htm": 12,
+     "mcc": 13.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r U' R' F R U2 R' F' R",
+     "htm": 14,
+     "mcc": 15,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' U R U R' U' R U' R' F'",
+     "htm": 14,
+     "mcc": 16.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r U R' F R U R' F' R U F U R U' R' F' U r' F' r",
+     "htm": 27,
+     "mcc": 33,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F r U2 r' F2 r2 U' r' F",
+     "htm": 16,
+     "mcc": 16.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' U R U2 R' F' U F' U' F r U' r' U F",
+     "htm": 21,
+     "mcc": 27.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U' R' U R U R' U2 F'",
+     "htm": 11,
+     "mcc": 15.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U r' F' r U' r U' r' F",
+     "htm": 18,
+     "mcc": 16.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "L' U2 L U L' U' L U' L F' L' F",
+     "htm": 12,
+     "mcc": 17,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U' R U R' U' R U' R' U2 F'",
+     "htm": 12,
+     "mcc": 15.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' R U' R' U' R U' R' U F'",
+     "htm": 12,
+     "mcc": 18.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:23|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r' U2 R U R' U r2 U' r' F",
+     "htm": 14,
+     "mcc": 16.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U' F U2 R U2 R' U F' R U R' U' R' F2 R F' R U2 R' F' F' r U r' U F R' F R F2",
+     "htm": 38,
+     "mcc": 51.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F U2 R U2 R' U F' U r' F2 r U2 F R U R' U F' F' r U r' U F U' R U R' U F' U r' F r U' F U R' F R F2",
+     "htm": 53,
+     "mcc": 76.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F2 r F U2 R U' R' U F'",
+     "htm": 13,
+     "mcc": 16.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U2 R U R' U F' U' F R U' R' U' R U R' U F' U2 F U R' F R F2",
+     "htm": 28,
+     "mcc": 42.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U2 R U' R' F'",
+     "htm": 10,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "l' U' l U' l' U l U l' U l",
+     "htm": 18,
+     "mcc": 14,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' R' F r U r' F' R F U R U2 R' U F' r' F2 r",
+     "htm": 27,
+     "mcc": 33.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U L' U' L",
+     "htm": 4,
+     "mcc": 4.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U' R' U F' U r' F' r U' F U2 R U' R2 F R F' U F' U2 F R U2 R' U F' U r' F' r U2 F R U2 R2 F R F' U F' U2 r' F2 U2 R U R' F U r",
+     "htm": 60,
+     "mcc": 95.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F r U' r' U r U r' U' F'",
+     "htm": 14,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U R U R' U' F'",
+     "htm": 11,
+     "mcc": 14.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "R' F R U S R' F' R S'",
+     "htm": 12,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' F' r U' r' F",
+     "htm": 12,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U2 F U2 F' U' r' F r",
+     "htm": 10,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R' F' r U' r' F2 R F'",
+     "htm": 13,
+     "mcc": 18.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U R' U' R U' R' U F'",
+     "htm": 12,
+     "mcc": 20.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F U R U2 R' U2 F'",
+     "htm": 8,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' R U r' F' r2 R'",
+     "htm": 10,
+     "mcc": 9.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "f R U' R' U2 R U' R' f'",
+     "htm": 11,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' R U' R' F R U R' F' r",
+     "htm": 12,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U r' F2 r U r U' r' F",
+     "htm": 13,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r F R U R' U' F'",
+     "htm": 12,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U' R' U2 R U R' U' F'",
+     "htm": 11,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U R U2 R' U F'",
+     "htm": 8,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' U' R U' R' U2 r U r' F2 r F R U R' F'",
+     "htm": 22,
+     "mcc": 25.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' R' F R U R' F' R",
+     "htm": 8,
+     "mcc": 7.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U F'",
+     "htm": 7,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' U' r' F r2 U r'",
+     "htm": 10,
+     "mcc": 9.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "f R U' R' U R U R' U' f'",
+     "htm": 12,
+     "mcc": 11,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r F U' R U' R' U F'",
+     "htm": 13,
+     "mcc": 17.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U' R U' R' U2 F'",
+     "htm": 11,
+     "mcc": 15.8,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U S r' F' r S'",
+     "htm": 10,
+     "mcc": 8.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 R U R' U' R' F R2 U2 R' F'",
+     "htm": 11,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r F R U R' U2 F'",
+     "htm": 11,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U2 R' U2 R U' R' F'",
+     "htm": 11,
+     "mcc": 15.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' U2 R U' R' U2 F' U2 r' F r U F U R U2 R' F'",
+     "htm": 24,
+     "mcc": 29.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F2 r F R U R' F'",
+     "htm": 11,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' U' R' F R F' U r",
+     "htm": 12,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U2 R2 F R F2",
+     "htm": 9,
+     "mcc": 17,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U r' U' F U r",
+     "htm": 14,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:9|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "R' F' R U L' U L R' F' R",
+     "htm": 11,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U F U R U' R' U F'",
+     "htm": 13,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|2:4|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "r F R' U R F' r2 F' r",
+     "htm": 13,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' F' U' F R U R' F'",
+     "htm": 12,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' R' F R U2 R' U' F2 U F R",
+     "htm": 11,
+     "mcc": 16.9,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:1,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 L' U2 L U2 L' U L",
+     "htm": 8,
+     "mcc": 11.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:1,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U F'",
+     "htm": 4,
+     "mcc": 6.8,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:0,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F U R U2 R' U R U2 R' F'",
+     "htm": 11,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r F U' R U' R' U2 F' r' U' F' U F' r",
+     "htm": 20,
+     "mcc": 24.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U' R U R' U2 F' U' L' U' L U' L' U2 L2 F' L' F U2 r' F2 r F U R U' R' U2 F' R' F U' F' U R U r' F' r",
+     "htm": 47,
+     "mcc": 61.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:0,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U F U' F'",
+     "htm": 9,
+     "mcc": 11.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U' R' F' r' F r",
+     "htm": 12,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U2 R' U2 F' U r' F' r r' F2 r U' F U' R U R' F'",
+     "htm": 25,
+     "mcc": 31.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:1,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' U2 R F U' R' U' R2 U R' F'",
+     "htm": 11,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' U' R U' R' U F U r",
+     "htm": 12,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F2 r U2 F R U2 R' U' F'",
+     "htm": 13,
+     "mcc": 20.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:1,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r F' r U r'",
+     "htm": 11,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' U2 R U R' F U r U r' U' F2 R U' R' U2 r",
+     "htm": 22,
+     "mcc": 30.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U2 R' U2 R U R' U' F' U2 F U2 R U R' U R U' R' U F'",
+     "htm": 24,
+     "mcc": 34.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:1,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "R' F' U' F2 U F' R",
+     "htm": 8,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U r' F' r U' r' F r2 U' r' F",
+     "htm": 16,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "L' U' L U' L' U L2 F' L' F",
+     "htm": 11,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U2 R' U' F' r' F' r",
+     "htm": 12,
+     "mcc": 15.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r F U' R U' R' U' F' U' r' F r U F R U2 R' F'",
+     "htm": 24,
+     "mcc": 27.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:1,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r U' r' U' r' F r2 U r'",
+     "htm": 15,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U R' U2 R U2 R' U2 F'",
+     "htm": 11,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U B U' B' R' F'",
+     "htm": 10,
+     "mcc": 18.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U2 R U' R' F' r' F' r F U R U B U' B' U' R' U F'",
+     "htm": 26,
+     "mcc": 35.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' U R U R' U2 F' U' r' F' r F U' R U R' U2 F' U r' F' r U F U R U R' U F'",
+     "htm": 38,
+     "mcc": 49,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:0,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U2 R' U2 F' U' r' F r",
+     "htm": 13,
+     "mcc": 15.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F' L F L' U2 L' U L U' L' U L",
+     "htm": 13,
+     "mcc": 17.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:0,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U R U R' U' F'",
+     "htm": 8,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' U R U2 R' F' U2 F U' R U' R' U' F' U r' F' r U r' F' r U F R U2 R' U F'",
+     "htm": 38,
+     "mcc": 51.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:1,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "R' U' F' U F R r' F r",
+     "htm": 12,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' r U' r' F r' F' r",
+     "htm": 17,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U' F U2 R U' R' U' F'",
+     "htm": 13,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:1,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U R U' R' U' F'",
+     "htm": 8,
+     "mcc": 11,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' F' r' U' F U r",
+     "htm": 13,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:0,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F2 r U' r U' r' F",
+     "htm": 13,
+     "mcc": 13,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "L' U2 L U' L F' L' F",
+     "htm": 9,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:0,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U2 R U' R' F'",
+     "htm": 7,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:18|0:0,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "l' U l L' U' L U' l' U l",
+     "htm": 15,
+     "mcc": 11.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U R' U' F' U' r' F r",
+     "htm": 13,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U r R' U R r' U2 R' F R",
+     "htm": 12,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U R' F R F' U F'",
+     "htm": 12,
+     "mcc": 21.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U' F U2 R U2 R' F' U2 r' F2 r U2 F U R U R' F' U2 r' F r F U2 R U' R' U' F'",
+     "htm": 38,
+     "mcc": 44.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|3:21|0:0,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F r U' F R U R' U F'",
+     "htm": 13,
+     "mcc": 18.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 L' U' L U2 L' U L",
+     "htm": 8,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F R U' R' U' R U2 R' F'",
+     "htm": 10,
+     "mcc": 13,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U F R U R' F' U r' F' U' F' U F r",
+     "htm": 22,
+     "mcc": 26.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F R U2 R' U R U' R' U' F'",
+     "htm": 11,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' F' L' U L U L' U' L",
+     "htm": 11,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U' F R' F' R F'",
+     "htm": 10,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "l' U' L U l L2 U L",
+     "htm": 10,
+     "mcc": 10.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "R' F' r U R r2 F r",
+     "htm": 11,
+     "mcc": 10.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' U' R F R' U R2 U R' F'",
+     "htm": 10,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R' D' R U R' D R2 U R' F'",
+     "htm": 12,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U r U' r' U2 r U r' F'",
+     "htm": 15,
+     "mcc": 17.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' F U R U R' F' r' F2 r U' F R U2 R' U' F'",
+     "htm": 24,
+     "mcc": 31.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' r U2 F U F'",
+     "htm": 9,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' U' F U r U r' F r",
+     "htm": 14,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "R' F R U2 R' F' R U' r' F' r U' R' F R U r' F2 r R' F R",
+     "htm": 27,
+     "mcc": 25.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U' R' F R F2 F U' R U' R' F2 r U r'",
+     "htm": 21,
+     "mcc": 27.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F R U2 R' U R U2 R' F'",
+     "htm": 10,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R' F' U' F U R F'",
+     "htm": 9,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U2 R' U R' F R F' U' F' r' F2 r F U' R U2 R' U2 F'",
+     "htm": 24,
+     "mcc": 34.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F' U' F U R r' F2 r",
+     "htm": 11,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "R' F' U' F U R U r' F r",
+     "htm": 12,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' U' F' U F2 r",
+     "htm": 9,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' U' F' U' L' U L",
+     "htm": 10,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' U' F' U' r' F r",
+     "htm": 12,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F R U2 R' F' R r' F r",
+     "htm": 12,
+     "mcc": 10.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r F U R U' R' U' F'",
+     "htm": 12,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' U' R U2 R' F' F R U2 R' U2 R U' R' U' F'",
+     "htm": 20,
+     "mcc": 26.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F' r U' r U' r' F",
+     "htm": 13,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' U' F U F' r",
+     "htm": 10,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "L' U' L U' L F' L' F",
+     "htm": 9,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U2 R' U R U' R' U2 F'",
+     "htm": 10,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' F U2 R U R' U2 F' r' F' R U' r' F' r U R' F2 r U F U2 R U R' U' F' r' F2 r",
+     "htm": 41,
+     "mcc": 48.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 R' F' r U R r2 F2 r",
+     "htm": 12,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U r U' R' U2 R U r' F'",
+     "htm": 13,
+     "mcc": 19,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U' R U R' U2 F'",
+     "htm": 8,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U R U R' U' F' F U' R U R' U R U R' U F' U' F r U R' U' r' R U' F'",
+     "htm": 34,
+     "mcc": 41,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:4|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' U' F' U F2 R U R' F' R",
+     "htm": 10,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:23|2:9|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F' R U2 r R' U' R r2 F r",
+     "htm": 14,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r U' F U2 R U' R' F'",
+     "htm": 13,
+     "mcc": 17.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:1,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U' R' U2 R U' R' F'",
+     "htm": 10,
+     "mcc": 11.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R' D' R U R' D R F'",
+     "htm": 10,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' U r' F' r2 U r' F' r",
+     "htm": 14,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U2 R' U' R U' R' U' F' U' F R U R' U2 R U R' U' F'",
+     "htm": 22,
+     "mcc": 27.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:1,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' L' U L U L' U' L",
+     "htm": 8,
+     "mcc": 8.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "L' U' L U' L' U' L",
+     "htm": 8,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U R2 F R F2",
+     "htm": 9,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:0,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F r U' R' U' R U r' U2 F'",
+     "htm": 12,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:0,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F U R U' R' U' R U' R' F'",
+     "htm": 11,
+     "mcc": 15.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U r U' R' U2 R U r' U F' U r' U' F' U r U' r' F' r",
+     "htm": 27,
+     "mcc": 33.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:1,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F' r U r' U2 r' F' r",
+     "htm": 13,
+     "mcc": 10.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U R' U' R U' R' F'",
+     "htm": 10,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:1,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r' U' r U' r' F",
+     "htm": 13,
+     "mcc": 10.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U' F' U L' U' L",
+     "htm": 7,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U2 F U R U' R' U2 F'",
+     "htm": 8,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:1,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' U r U r' F' U' r",
+     "htm": 12,
+     "mcc": 9.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U' R U' R' U2 F'",
+     "htm": 11,
+     "mcc": 17.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:1,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' R' F' r U' r' F",
+     "htm": 11,
+     "mcc": 10.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U F U' R U' R' U F'",
+     "htm": 13,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "L' U L F' U' L' U L2 F L'",
+     "htm": 11,
+     "mcc": 17.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' F R U R' F' U' r' U2 R U R2 F R U r U2 r' F U2 R U R' U F r U' r' U2 R U R2 F R U r",
+     "htm": 47,
+     "mcc": 57.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:0,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U' R' U F'",
+     "htm": 7,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:0,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F' r U R' F R U R' F' R",
+     "htm": 14,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R U B U' B' U' R' U F'",
+     "htm": 10,
+     "mcc": 16.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:1,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U' R' U R U R' U' F'",
+     "htm": 11,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:1,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r' U2 r' F r",
+     "htm": 12,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:0,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F R U R' U2 F'",
+     "htm": 7,
+     "mcc": 9.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:0,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r' F r U' R' F R U R' F' R",
+     "htm": 14,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U2 R' U R U' R' U F' f U R U R' U' R U2 R' f'",
+     "htm": 24,
+     "mcc": 32.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:21|0:0,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r F R U2 R' U F'",
+     "htm": 11,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|3:18|0:0,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U R' U' F' r' F' r",
+     "htm": 12,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' R' F R U2 R' r U' r' F' R",
+     "htm": 13,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "l' U l U2 l' L U' L' U' l",
+     "htm": 15,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 r U' R' U2 R U r' F'",
+     "htm": 13,
+     "mcc": 18.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U' R' U' R U' R' U' F' U2 F U R U R' U R U' R' U' F' U2 r' F r U F U R U' R' U' F'",
+     "htm": 37,
+     "mcc": 48,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R U2 F U F' U R'",
+     "htm": 7,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' r U R' U R U r' F",
+     "htm": 11,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "f R' F R F' f'",
+     "htm": 9,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r F R U2 R' U' F' U r' F2 r F U R U R' F'",
+     "htm": 24,
+     "mcc": 31.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U2 L U' L' U L",
+     "htm": 7,
+     "mcc": 7.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U R' U F' U2 r' F r r' F2 r U' r' U' F U r",
+     "htm": 26,
+     "mcc": 28.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F R U' R' U2 F' U' R' U r' F' r R",
+     "htm": 21,
+     "mcc": 29.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F R' F R F2",
+     "htm": 6,
+     "mcc": 10.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F' r U r2 F' r U' r' F' r",
+     "htm": 15,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 R U' r' F r U M'",
+     "htm": 13,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "R' F2 r U' r' F r U' r' R",
+     "htm": 14,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U' R U R' U F'",
+     "htm": 11,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U' R' U R U R' U F'",
+     "htm": 12,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r U R' U R U2 r2 F r",
+     "htm": 13,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U' r' F' r U2 r U' r' F",
+     "htm": 18,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U' R' U' F'",
+     "htm": 7,
+     "mcc": 9.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U R U R' F'",
+     "htm": 10,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U' F R U R' F'",
+     "htm": 11,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F R U R' U F'",
+     "htm": 7,
+     "mcc": 10.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U2 R' U R U' R' U2 F' r' U' R' F R F U r",
+     "htm": 21,
+     "mcc": 29.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r2 U' r2 F' r U F",
+     "htm": 13,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U R' U R U R' U' F' U2 r U R' U R U2 r2 F r",
+     "htm": 24,
+     "mcc": 28.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U2 R' F'",
+     "htm": 6,
+     "mcc": 9.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "R' F R U2 R' F' R",
+     "htm": 8,
+     "mcc": 9.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U' r' U' F U r",
+     "htm": 13,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U2 R' U' R U2 R' F' F R B U' B' R' U2 F'",
+     "htm": 18,
+     "mcc": 30.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r' F r U' r U2 r' U' F' U r U2 r' F2 r F U' F'",
+     "htm": 28,
+     "mcc": 34.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F R U R' U' R U R' F'",
+     "htm": 10,
+     "mcc": 12.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r2 U' r' F",
+     "htm": 9,
+     "mcc": 8.9,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:9|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r F U' R U2 R' U2 F'",
+     "htm": 12,
+     "mcc": 14.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' B U' B' R' F'",
+     "htm": 9,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F' r U2 F U R U' R' U' F'",
+     "htm": 14,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R2 F R F' U' F'",
+     "htm": 10,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' F' U' r' F' r U F U R U2 R' F' r' F' r U r' U' F2 U r",
+     "htm": 32,
+     "mcc": 35.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|2:4|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U R' U2 F' r' F2 r",
+     "htm": 12,
+     "mcc": 16,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:1,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' L' U' L U' L' U L",
+     "htm": 8,
+     "mcc": 8.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U2 F U R U R' F' U' r' U' F' U r U r' F r",
+     "htm": 27,
+     "mcc": 28.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:1,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "f R U2 R' U2 R U2 R' f'",
+     "htm": 11,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:0,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r' F' r2 U' r' F",
+     "htm": 10,
+     "mcc": 9.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "L' U' L2 F' L' F",
+     "htm": 7,
+     "mcc": 9.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:0,1:1,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U R U2 R' U2 R' F R2 U' R' F'",
+     "htm": 11,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' U R U' R' U' F'",
+     "htm": 12,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U F R U' R' U' F'",
+     "htm": 13,
+     "mcc": 17.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U' F R U' R' U' F'",
+     "htm": 13,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r F U' R U R' U' R U R' F'",
+     "htm": 15,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U' F' r' F2 r U M' U M U2 R' F R",
+     "htm": 22,
+     "mcc": 26.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U2 F R U R' F' F R U R' U' F' r U' r' F",
+     "htm": 24,
+     "mcc": 27.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:1,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r U' r' F U' r U' r' F",
+     "htm": 13,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "L' U L U2 L' U L2 F' L' F",
+     "htm": 10,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U2 r' F r2 U' r' F",
+     "htm": 15,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' F' r U' r' F",
+     "htm": 13,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r F U' R U2 R' U F'",
+     "htm": 13,
+     "mcc": 20,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "R' F R U r' F' r U' R' F R L' U2 L2 F' L' F",
+     "htm": 20,
+     "mcc": 23.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U' F R U R' U F' U r' F' r U F U' R U2 R' F'",
+     "htm": 26,
+     "mcc": 34.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:1,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F r2 U' r' F r' F r",
+     "htm": 15,
+     "mcc": 14.1,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:1,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r U' r' F U2 r' F r",
+     "htm": 12,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r F U' R U R' U F'",
+     "htm": 12,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U' r' U r' F' r2 U F U r U' r' U r U r' F'",
+     "htm": 30,
+     "mcc": 31.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:1,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U2 R' U2 R U' R' U' F'",
+     "htm": 10,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r F U' R U R' U' F' U2 r' F r U F U' R U' R' F' U2 r' U' F' R U' R' U2 r",
+     "htm": 37,
+     "mcc": 45.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:0,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "l' U L U2 L' U' l",
+     "htm": 10,
+     "mcc": 9.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U r' U' F2 U r",
+     "htm": 8,
+     "mcc": 10.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "R' F r U2 r' F' R",
+     "htm": 10,
+     "mcc": 10.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F' r U' F U R U R' F'",
+     "htm": 13,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R' F R F' U F' F U2 F' U r' F' r",
+     "htm": 17,
+     "mcc": 24.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:0,1:0,2:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U2 R' U2 R U2 R' F'",
+     "htm": 9,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F r F U' R U2 R' F'",
+     "htm": 11,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U2 R' U R U2 R' U F'",
+     "htm": 12,
+     "mcc": 18.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:1,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r2 F r U' r' F' r",
+     "htm": 15,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F' L F L' L' U L U' L' U' L",
+     "htm": 11,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' U' R U' R' U2 F r U2 r' F2 r U2 F R U R' F' U2 r' F r F U2 R U2 R' F'",
+     "htm": 35,
+     "mcc": 42.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:1,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F U2 R U2 R' U F'",
+     "htm": 8,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U2 R U R' U F'",
+     "htm": 10,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:0,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "f' U' L' U L f L' U L",
+     "htm": 12,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' r' F' r U' F R U R' F'",
+     "htm": 12,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:0,1:1,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U R U R' U' R' F R U2 F'",
+     "htm": 10,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:18|0:0,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' U' F2 R U' R' U2 r",
+     "htm": 11,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 B U' B' R' U F'",
+     "htm": 10,
+     "mcc": 20,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:11|3:21|0:0,1:0,2:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U' B U' B' R' F'",
+     "htm": 8,
+     "mcc": 12.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' r' F r U R' F R U2 R' F' R",
+     "htm": 14,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "f' U2 R' F' R U2 f",
+     "htm": 9,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R' D' R U' R' D R U F'",
+     "htm": 12,
+     "mcc": 15.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U R U2 R' U2 F' f' U2 R' F' R U2 f",
+     "htm": 20,
+     "mcc": 30,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' D' r U' r' F D r",
+     "htm": 12,
+     "mcc": 9.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r U r' U' r' F r F'",
+     "htm": 12,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F r' F' r U r U' r'",
+     "htm": 13,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U R U R' U2 F' U2 F r U' r' U2 r U r' F'",
+     "htm": 25,
+     "mcc": 28.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U' R U' R' U F' U L' U' L U2 L' U L U' L' U L",
+     "htm": 23,
+     "mcc": 29.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F2 r U' F U R U R' U2 F' U2 F U R U R' U2 F' U' r' F' r U L' U L U2 L' U' L2 F' L' F",
+     "htm": 39,
+     "mcc": 51.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' F' r U F U F'",
+     "htm": 10,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F r R' U R U' r' F'",
+     "htm": 10,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F r U' R' U' R U r' F'",
+     "htm": 11,
+     "mcc": 12.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U2 R' U F' r' F2 r U' F R U2 R2 F R F2",
+     "htm": 20,
+     "mcc": 33.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "M' U M U2 R' F r U' r' F R U2 r' F r F U R U R' U' F' U F2 R' F' R2 U R' U2 F'",
+     "htm": 37,
+     "mcc": 50.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F r U' R' U R U r' F'",
+     "htm": 11,
+     "mcc": 13.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U R' U' R U' R' F' U F U' R U R' U2 R U' R' U F'",
+     "htm": 23,
+     "mcc": 32.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' U2 R' F' R U2 F",
+     "htm": 7,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U F U' F'",
+     "htm": 10,
+     "mcc": 13.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "R' F' R U2 R' F' r U r' F2 R l' U2 L U' L' l U2 l' U l",
+     "htm": 27,
+     "mcc": 28.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r U' F U R U' R' U F' R' F2 r U' r' F R U2 R' F R U' r' F' r U F U2 R U' R' F'",
+     "htm": 40,
+     "mcc": 47.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' U2 R' F R U2 F",
+     "htm": 7,
+     "mcc": 12.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U F U R U R' U2 F' R' F' R U2 R' F' r U2 r' F R",
+     "htm": 27,
+     "mcc": 31.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r F U2 R U' R' U F' U r' F' r U2 F R U2 R' U F'",
+     "htm": 26,
+     "mcc": 35.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r' F r F' r U r'",
+     "htm": 12,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U2 F U F'",
+     "htm": 10,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U2 R' F' U S' U' r' F r S",
+     "htm": 18,
+     "mcc": 21.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R D r' U' r D' R2 F' r U r' U R U' R' U' r' F r F'",
+     "htm": 30,
+     "mcc": 34,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r U' r' F r' F' r",
+     "htm": 12,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' F' r U' r' F",
+     "htm": 10,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U' R' U2 F'",
+     "htm": 8,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r U r' U' r' F r U R U' R' F' U' r' F r U F U R U R' U2 F'",
+     "htm": 30,
+     "mcc": 29.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U' R' U' F' r' F' r U F R U R' U R' F R F2 U F U2 R U' R2 F R F2",
+     "htm": 32,
+     "mcc": 46.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F2 U' F' U F2 R",
+     "htm": 7,
+     "mcc": 10.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' U' F' r' F2 r",
+     "htm": 12,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U' F' U' r' F r",
+     "htm": 13,
+     "mcc": 13.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' F' U2 r' F r F R U R' F' U r' F2 r U2 r' F U' R' F R U r",
+     "htm": 33,
+     "mcc": 38.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "M' U r' F' r U2 r' F R U L' U L U' L F' L' F L' U L U L' U' L U' L' U L F U F'",
+     "htm": 36,
+     "mcc": 41,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U2 R U R' U F' U' F U R U' R' F' U2 r' F r U' F R B U' B' R' U F'",
+     "htm": 33,
+     "mcc": 44.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "R' F' R U2 R' F r U2 r' F R F U R U' R' U F' U' r' F' r F U r U' r' U2 r U r' U2 F'",
+     "htm": 41,
+     "mcc": 49.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U2 R2 F R F' U2 F' F r R' U' R r' U2 r U' r' F' U2 R' F' R U2 r R' U r' F2 R",
+     "htm": 39,
+     "mcc": 54.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "f r U' r' U' r U r' f'",
+     "htm": 16,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r U r' U' r' F r U R U' R' F'",
+     "htm": 16,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "f U R B U' B' U' R' f'",
+     "htm": 12,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "F' U2 R' F2 R U2 F U R' F2 U' F U F2 R",
+     "htm": 16,
+     "mcc": 28.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U F' U r' F' r F R U' R2 F R F' U F' U R' F' r U r2 R F' r",
+     "htm": 33,
+     "mcc": 47.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' F U R U' R' U2 F' U r' F' r U2 F U R U R' U2 F' U r' F r U2 r' F' r2 U' r' F",
+     "htm": 43,
+     "mcc": 56,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U2",
+     "alg": "F U2 R U2 R' U2 F'",
+     "htm": 8,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U2 F R U R' U R U' R' U2 F'",
+     "htm": 11,
+     "mcc": 15.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F' r U2 R' U R U2 r2 F r U l' L U L' U' L U2 L' U l",
+     "htm": 26,
+     "mcc": 28.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' U' R U' R' U F' F U2 R U2 R' U F' r' F' r U' r' F' r F U R U' R' U F'",
+     "htm": 36,
+     "mcc": 46,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "f r U' r' U r U r' f'",
+     "htm": 16,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "R' F2 r U' r' F r U2 r' F R",
+     "htm": 16,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U' R2 F R F' R U2 R' F'",
+     "htm": 12,
+     "mcc": 16.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U' R' U R U2 R' F' U l' L U L' U' L U L' U2 l",
+     "htm": 24,
+     "mcc": 31.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' R U2 R' U' R U R' U2 F' F U' R U' B U2 B' U R' F'",
+     "htm": 22,
+     "mcc": 35.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F' U2 l' U2 l U2 F",
+     "htm": 10,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r F U' R U' R' U2 F' U2 R' F R U' R' F' R r' F2 r U2 R' F R U' R' F' R U r' F r",
+     "htm": 40,
+     "mcc": 44.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U R' U2 F' U' r' F r U2 F U2 R U' R' U F' U' r' F r U F U' R U R' U' F' U r' F' r",
+     "htm": 41,
+     "mcc": 51.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "f U2 R U R' U2 f'",
+     "htm": 9,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' r' F2 r U' r U' r' F",
+     "htm": 18,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F2 r U' r' F R U2 R' F R",
+     "htm": 13,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' F' U' r' F r U F U' F' U2 r' F2 r R' D' r U' r' F D R",
+     "htm": 30,
+     "mcc": 38.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|2:4|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F2 r U' r' R U2 R' F R",
+     "htm": 12,
+     "mcc": 13.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U F' U' r' F' r F' U2 R' F R U2 F",
+     "htm": 17,
+     "mcc": 26.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "F r U R' U' r' R F' U' R' U' F' R' F R F U R",
+     "htm": 21,
+     "mcc": 27.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U R' U2 R U2 R' F' U' R' F R U' R' F' r U' r' F R",
+     "htm": 25,
+     "mcc": 30.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' r U F' r U r'",
+     "htm": 12,
+     "mcc": 13,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r F R U' R' U F'",
+     "htm": 11,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U F R U' R' U F'",
+     "htm": 12,
+     "mcc": 16.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U2 R U R' F' U F U' f R' F' R f'",
+     "htm": 20,
+     "mcc": 27.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U' L U L' U' L",
+     "htm": 7,
+     "mcc": 7.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r' F r U' r",
+     "htm": 11,
+     "mcc": 10.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' R' F R U' R' F' R",
+     "htm": 13,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' U F' r' F2 r F R U R' U F' U r' F r",
+     "htm": 23,
+     "mcc": 30.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r' F' r U r'",
+     "htm": 12,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U' R' U R U' R' U F'",
+     "htm": 11,
+     "mcc": 15.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r F U' R U' R' U F'",
+     "htm": 13,
+     "mcc": 16.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U2 R' U2 R U R' U F' U r' F r U' F U R U R' U2 F' U' F R U R2 F R F2",
+     "htm": 34,
+     "mcc": 54.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U' F U' F'",
+     "htm": 9,
+     "mcc": 11.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r F U2 F'",
+     "htm": 8,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U' r2 F r U' r",
+     "htm": 14,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U M' U M U2 R' F R F U' R U R' U2 R' F R F2",
+     "htm": 26,
+     "mcc": 34.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' R U R' U' R' F R2 U2 R' U F'",
+     "htm": 12,
+     "mcc": 15,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U' R2 F R F' R' F R F2 F R U R' r U' r' U' r U r' F'",
+     "htm": 28,
+     "mcc": 34.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' r U2 F U' F'",
+     "htm": 9,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U' F U2 F'",
+     "htm": 9,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F U' F' r' F' r",
+     "htm": 9,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F' r U r2 F2 r S r' F r S'",
+     "htm": 19,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U2 R U2 R' F' r' F r U' F R U2 R' U' F'",
+     "htm": 22,
+     "mcc": 31,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "F U2 R U R' U R U' R' U' F' U' F U R U f R' f' R' F'",
+     "htm": 24,
+     "mcc": 33.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U' F U R U' R' U2 F' U2 F U' R U' R2 F R F' U F' U' r' U2 R U R' U r U' r' F r U2 F' r U r' U' r' F r U r' F' r U L' U L l' U L U L' U' l",
+     "htm": 73,
+     "mcc": 78.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R B U' B' U' R' U F'",
+     "htm": 9,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U F R U' R' U' R U' R' U F'",
+     "htm": 11,
+     "mcc": 16.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' U2 R' F R F2 F R U' R' F' U' L' U L",
+     "htm": 18,
+     "mcc": 25.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' F' U' F R U R' F' r' F2 r U2 F U' R U R' U F'",
+     "htm": 25,
+     "mcc": 32.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F' r U r2 F' r",
+     "htm": 10,
+     "mcc": 10.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' F' U r' F' r",
+     "htm": 12,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U2 R' U R U2 R' F' L' U L U L' U L2 F' L' F",
+     "htm": 21,
+     "mcc": 33.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' F2 r U r'",
+     "htm": 8,
+     "mcc": 10.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' F R U2 R' U F'",
+     "htm": 7,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' r U' R' F R U R' F' R",
+     "htm": 13,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U2 R U R' U2 R U' R' F' U' L' U' L R' F R U2 R' F' R",
+     "htm": 22,
+     "mcc": 28.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F U R U R' U F'",
+     "htm": 8,
+     "mcc": 16.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F' R U' R' F R U R' F' r",
+     "htm": 13,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r R' F R U R' F' R",
+     "htm": 13,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r F U' R U' R' F'",
+     "htm": 11,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U' F U' R U' R' F'",
+     "htm": 12,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "L' U' L U L' U L U F U F' U L' U' L U' r U' r' F r U' r' F",
+     "htm": 29,
+     "mcc": 39.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|2:4|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F' R2 U2 R' F R' F R2 U2 R'",
+     "htm": 11,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U F' U2 r' F r F U F' U r' F2 r",
+     "htm": 18,
+     "mcc": 21,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "F U2 F' r' F2 r F U2 F' U r' F r",
+     "htm": 17,
+     "mcc": 24,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U2 F' r' F2 r F U R U' R' U2 F' U r' F r",
+     "htm": 25,
+     "mcc": 32.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:1,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r U' r' F U' r' F r",
+     "htm": 12,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' F' r' F r",
+     "htm": 12,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R U R' U2 R U R' U2 F' U2 F R U R' U R U2 R' U F'",
+     "htm": 21,
+     "mcc": 28.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U' R' U' R U2 R' F' U2 F U R U R' U R U2 R' F' r' F' r F U R U2 R' F'",
+     "htm": 32,
+     "mcc": 42.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:1,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U L U' L' U L",
+     "htm": 7,
+     "mcc": 6.9,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:1,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r U' r' F r U' r' F",
+     "htm": 12,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "l' L U' L' U L U' L' U l",
+     "htm": 12,
+     "mcc": 10.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r R' U' r' F r U' r' F R",
+     "htm": 14,
+     "mcc": 11.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' U' R U R' F'",
+     "htm": 11,
+     "mcc": 12.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U2 R' U R U' R' F'",
+     "htm": 11,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' U F' r' F r",
+     "htm": 13,
+     "mcc": 18.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:1,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' r' U' F U r",
+     "htm": 13,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' F U R U R' F'",
+     "htm": 12,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "R' F' R U2 M' U' M r' F' r r' F2 U' R' F2 R U r",
+     "htm": 25,
+     "mcc": 26.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r F U' R U' R' F' U r' F2 r F R U R' U2 F'",
+     "htm": 23,
+     "mcc": 30.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:0,2:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U2 r' F' r U F U' F'",
+     "htm": 15,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r U F R U' R' U' F'",
+     "htm": 13,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' U R U' R' U2 F'",
+     "htm": 12,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "R' F R U2 R' F' R r' F2 r F R U R' U F' U' r' F' r",
+     "htm": 25,
+     "mcc": 29,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' R U2 R' F' r' F' r F R U2 R' F' U' r' F' r",
+     "htm": 23,
+     "mcc": 29.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r U' F U2 R U' R' U2 F' U f R U2 R' U' R U2 R' f'",
+     "htm": 26,
+     "mcc": 34.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:1,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U2 F' r' F2 r",
+     "htm": 8,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' U F' F U2 R' F R F2",
+     "htm": 13,
+     "mcc": 22.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:1,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F r F U F'",
+     "htm": 9,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 R U' R' F' R U R' F r U M U2 r' F' r U' R' F r",
+     "htm": 27,
+     "mcc": 26.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U R' U' F' r' F2 r F R U2 R' U' R U2 R' U F' U R f U' R' U R f' R'",
+     "htm": 33,
+     "mcc": 47.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:0,1:1,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U F' U2 r' F r",
+     "htm": 9,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r U' F U R U R' U F' F U' F R' F' R2 U2 R' F'",
+     "htm": 23,
+     "mcc": 33.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:0,2:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U' R U2 R' F'",
+     "htm": 7,
+     "mcc": 9.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U F U' R U' R' U F' U' r' F' r U F U2 R U' R' U' F'",
+     "htm": 28,
+     "mcc": 35.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:0,1:0,3:1,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r2 U' r' F",
+     "htm": 9,
+     "mcc": 8.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:1,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U' R U' R' U' F'",
+     "htm": 8,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F2 r U' F R U' R' F' F U R U2 R' F' U r' F' r",
+     "htm": 23,
+     "mcc": 31.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:1,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U' F R U R' F'",
+     "htm": 11,
+     "mcc": 13.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:0,2:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "f R' F R f' R' F R F2",
+     "htm": 12,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U' R' U' R U' R' U' F'",
+     "htm": 12,
+     "mcc": 16.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U2 F U2 R U R' U R U' R' U' F'",
+     "htm": 12,
+     "mcc": 17.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 r R' U R U' r' U' F'",
+     "htm": 13,
+     "mcc": 17.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F U' R U2 R' U2 F'",
+     "htm": 13,
+     "mcc": 20.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:0,1:1,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U2",
+     "alg": "r' F' U' F' U F' r",
+     "htm": 10,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' r' F' r U2 r U' r' F",
+     "htm": 18,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U F U2 R U' R' U' F'",
+     "htm": 14,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "F' r U r2 F r U2 r' F' r",
+     "htm": 16,
+     "mcc": 15,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|1:16|0:0,2:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F U' R f R f' R' U' R U' R' F'",
+     "htm": 15,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U2 r' F r F U R U R' U' F'",
+     "htm": 13,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U' R2 F R F' U' F'",
+     "htm": 11,
+     "mcc": 18.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|2:4|0:0,1:0,3:0,9:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U R' U F' r' F2 r",
+     "htm": 11,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U' R U2 R' U F' U' F U R U' R' U R U R' U F'",
+     "htm": 23,
+     "mcc": 30.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' U' R U' R' F' U F U R U R' U R U R' U2 F'",
+     "htm": 23,
+     "mcc": 37,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:1,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U L U' L' U L U' L' U L",
+     "htm": 11,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' r' F r U' r' F r U' r' F r",
+     "htm": 18,
+     "mcc": 11.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "l' U2 l U2 l' U' l U2 l' U2 l U r' D R U R U' R' U' R' D' r",
+     "htm": 31,
+     "mcc": 31,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "F U2 F R' F' R2 U2 R' F' F U2 R U' B U' B' R' F'",
+     "htm": 18,
+     "mcc": 32.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:1,1:0,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r F U F'",
+     "htm": 8,
+     "mcc": 9.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' F U' F'",
+     "htm": 9,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' F R' F' R F'",
+     "htm": 8,
+     "mcc": 13,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:0,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U' R U2 R' U F'",
+     "htm": 8,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U R U' R' U' F' r' U' R' F' R U F r",
+     "htm": 21,
+     "mcc": 25.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:1,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "U2",
+     "alg": "F U2 F' r' F' r",
+     "htm": 9,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' F R U' R' F'",
+     "htm": 11,
+     "mcc": 14,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:1,1:0,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U L U' L' U L2 F' L' F",
+     "htm": 10,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' r' F r U' r' F r2 U' r' F",
+     "htm": 16,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "R' F r U' r' F' R U r' F' r F U R U R' U R U R' U F'",
+     "htm": 26,
+     "mcc": 27.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U2 R' F R U2 R' F' R F R U R' U F' U2 L' U L",
+     "htm": 23,
+     "mcc": 33.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:1,1:1,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U2 F' r U r'",
+     "htm": 12,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F2 r U F' r U r'",
+     "htm": 13,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:1,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' F' U' R' F R U r",
+     "htm": 11,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F' r U r2 F' r U r' F' r",
+     "htm": 15,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R B U' B' R' F'",
+     "htm": 9,
+     "mcc": 18.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U R' U' R U2 R' F' U2 F U' R U2 R' U F'",
+     "htm": 18,
+     "mcc": 25.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:0,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r U' r' F r' F r",
+     "htm": 12,
+     "mcc": 9.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r U F U2 R U' R' U F' U2 F U R U' R' U F' U' r' F r U' r' F2 r U' F U R U R' U F'",
+     "htm": 41,
+     "mcc": 50,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:1,1:1,2:0,3:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' U F'",
+     "htm": 8,
+     "mcc": 10.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 F U' R U R' U F'",
+     "htm": 8,
+     "mcc": 12.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U' F R U' R' F' U F U' F' r' F2 r",
+     "htm": 21,
+     "mcc": 29.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:0,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F R U' R' r U' r' F' R",
+     "htm": 12,
+     "mcc": 10.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F U' R' F2 R U r",
+     "htm": 11,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "R' F R U' M' U' r' F' R",
+     "htm": 12,
+     "mcc": 14.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U' R' U F' U' r' F' r U2 l' U L U' L' U' l",
+     "htm": 23,
+     "mcc": 27.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r U' F U' R U2 R' F' U' r' F r U F U R U R' U' F' U2 r' F' r U' F U R U R' U' F'",
+     "htm": 41,
+     "mcc": 48.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:0,1:0,2:1,3:1",
+   "algs": [
+    {
+     "auf": "U2",
+     "alg": "F' r U r' U L' U' L",
+     "htm": 11,
+     "mcc": 12.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U R U' R' U2 F'",
+     "htm": 10,
+     "mcc": 13.6,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:1,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' F' r' F2 r",
+     "htm": 11,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U2 R' F' U r' F r U2 r' F2 r U' F R U2 R' F' U F2 R' F' R2 U R' F'",
+     "htm": 33,
+     "mcc": 46.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:0,1:1,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 F' r U r2 F' r U' r' F r",
+     "htm": 16,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:0,1:1,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F' r U r' U' F' r U r'",
+     "htm": 14,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U R' U2 R U' R' U F' U2 r' F r F U R U2 R' U2 F'",
+     "htm": 25,
+     "mcc": 36.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U R' U F' U r' F2 r r' F' r U' F U' R U2 R' U F' r U' r' F U2 F R U R' F'",
+     "htm": 38,
+     "mcc": 44,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F2 r F R U R' U F' U r' F' r U' F R U2 R' U F' F R U' R' F2 r U r'",
+     "htm": 35,
+     "mcc": 50.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:0|0:0,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "l' U2 l U2 l' U l U2 l' U2 l",
+     "htm": 18,
+     "mcc": 13.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 l' U2 l U2 l' U l U2 l' U2 l",
+     "htm": 18,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' B U2 B' R' U' F'",
+     "htm": 10,
+     "mcc": 22.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:8|9:8|0:0,1:0,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r U' r' F U r U' r' F",
+     "htm": 14,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:1,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U R' D R U' R' D' R",
+     "htm": 8,
+     "mcc": 8.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' U' R U' R' F' L' U' L U2 L' U' L",
+     "htm": 17,
+     "mcc": 23.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U' R U R' U2 F' U2 L' U L U' L' U' L",
+     "htm": 19,
+     "mcc": 25.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U R' U' R U' R' F' F R U2 R' U R U' R' U2 F'",
+     "htm": 21,
+     "mcc": 27.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' R U2 R' U R U R' U' F' U' R' U' R' D R U R' D' R2",
+     "htm": 22,
+     "mcc": 31.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:0,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U F' U L' U' L",
+     "htm": 7,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U F' U r' F' r",
+     "htm": 9,
+     "mcc": 11,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U R' U2 F' r' F2 r U2 r' U' F R' F R U r",
+     "htm": 23,
+     "mcc": 30,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:1,1:0,2:1,3:0",
+   "algs": [
+    {
+     "auf": "U",
+     "alg": "R' F' R U r' F' r R' F R",
+     "htm": 13,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R U' R' U' R U' R' U2 F'",
+     "htm": 10,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U R' U2 F' r' F' r R' F R U R' F' R",
+     "htm": 20,
+     "mcc": 27.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r U' F R U2 R' F' r' F2 r F U' R U R' U2 F'",
+     "htm": 24,
+     "mcc": 31.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U r' U' R' F R U r U r' F r F U' R U R' U F'",
+     "htm": 29,
+     "mcc": 34.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:1,1:0,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U F' U' r' F r",
+     "htm": 10,
+     "mcc": 12.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F U r U r' F' U' r",
+     "htm": 14,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:0,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r F' r U r2 F' r",
+     "htm": 14,
+     "mcc": 12.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U' R U R' F' U2 F R U R' U2 R U' R' F'",
+     "htm": 20,
+     "mcc": 26.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F U' R U' R' F' r' F2 r F R B U2 B' R' U F'",
+     "htm": 20,
+     "mcc": 28.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:1,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F U F' r U' r' F",
+     "htm": 10,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:0,1:0,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U R U R' U' F'",
+     "htm": 11,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U r U' r' U r U r' U' F'",
+     "htm": 15,
+     "mcc": 14.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F U R U' R' U' R U' R' U F'",
+     "htm": 12,
+     "mcc": 19,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:1,1:1,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F R U R' F' R U r' F' r",
+     "htm": 13,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "U' F U' F' U' r' F' r",
+     "htm": 10,
+     "mcc": 15,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:1,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U' R U' R' U F'",
+     "htm": 7,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "R' F' r U M U r' F' r",
+     "htm": 13,
+     "mcc": 17.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' U R U R' U' F' U2 F R U2 R' U R U' R' U F'",
+     "htm": 23,
+     "mcc": 32.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U R' U R U R' U2 R U R' F' U r' F r F R U R2 F R F2",
+     "htm": 27,
+     "mcc": 35.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:0,1:0,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' F' U' r' F r",
+     "htm": 12,
+     "mcc": 13.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U F R U R' U2 F'",
+     "htm": 13,
+     "mcc": 17.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U R' U2 R U2 R' F' F R U r' R' F' r U r U' r'",
+     "htm": 26,
+     "mcc": 29,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "L F' L' F L' U L U r' F2 r U2 F U' F' U r' F2 r U' F U2 F'",
+     "htm": 28,
+     "mcc": 40.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:0,1:1,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' U' F' R' F R U r",
+     "htm": 10,
+     "mcc": 9.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r R' F R U R' F' R",
+     "htm": 12,
+     "mcc": 10.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U R' U' R U R' U2 F' U r' F2 r F U R U' R' U F'",
+     "htm": 24,
+     "mcc": 30.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U R' F R U R' F' R U F U' R U' R' U F' r' F' r",
+     "htm": 27,
+     "mcc": 30.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' U2 R U R' U F' F R' F R U R U' R' F2",
+     "htm": 20,
+     "mcc": 31.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U2",
+     "alg": "F U' R U R' F' U' r' F' r r' F' r U' F U R U2 R' U2 F'",
+     "htm": 26,
+     "mcc": 33.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "",
+     "alg": "F R U2 R' U F' r' F2 r U R' F r U M U R' F' R U F U' R f R2 f' R' F' F' r U r2 U' F' U r",
+     "htm": 45,
+     "mcc": 54,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:0,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r' F r F U R U' R' U F'",
+     "htm": 13,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:1,1:1,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' F R U2 R' U2 F'",
+     "htm": 7,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U2 R U' R' U' F' r' U' R' F' R F U r",
+     "htm": 18,
+     "mcc": 25.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:1,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F' r2 U' r' F r' F2 r2 U' r' F",
+     "htm": 19,
+     "mcc": 19,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F r U' r' U r U r' U' F' F R U R' U R U R' U F'",
+     "htm": 24,
+     "mcc": 25.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:0|0:0,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "l' U2 l U2 l' U' l U2 l' U2 l",
+     "htm": 17,
+     "mcc": 14.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r F R U R' U2 R U2 R' F' U R2 F R U' R U R' U R' F' R2 U r' U' F' U' R U R' F U r",
+     "htm": 40,
+     "mcc": 50.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "0:13|9:8|0:0,1:1,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r U' r' F R' F R U R' F' R",
+     "htm": 14,
+     "mcc": 13.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U' R' U2 F' U' l' U L U L' U' l",
+     "htm": 18,
+     "mcc": 25.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:1,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F r U2 r' F r",
+     "htm": 12,
+     "mcc": 9.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "L' U L U2 L' U L",
+     "htm": 8,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "F U' R U R' U R U2 R' U F' F U' R U2 R' U R U R' U2 F'",
+     "htm": 23,
+     "mcc": 28.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r F U' R U' R' F' U2 F U R U2 R2 F R F2",
+     "htm": 21,
+     "mcc": 29.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U2 R' U R U R' U F' U2 F U2 R U R' F' r' F r",
+     "htm": 23,
+     "mcc": 33.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:1,1:0,2:1,3:1",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' F' r U F U' F'",
+     "htm": 10,
+     "mcc": 10.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r' F' r U F U' F'",
+     "htm": 10,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:0,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U2 R U' R' U' F'",
+     "htm": 8,
+     "mcc": 13.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U R' F' U' F U R U2 R' F'",
+     "htm": 13,
+     "mcc": 22.6,
+     "rot": 0,
+     "source": "masahiro"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:1,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "U2",
+     "alg": "r' F' r U' F U F'",
+     "htm": 10,
+     "mcc": 11.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "r' U r' F' r F' r",
+     "htm": 12,
+     "mcc": 12.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r2 U' r' F r U' r' F",
+     "htm": 15,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U2 F' r U r' U F U2 F' U2 r' F r U F U2 F' U r' F2 r",
+     "htm": 33,
+     "mcc": 40.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:1,1:0,2:1,3:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "F R U R' f R' F' R f'",
+     "htm": 12,
+     "mcc": 12.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U r' F r U2 r' F' r U2 r U' r' F",
+     "htm": 19,
+     "mcc": 16.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R F U R' U' R F' R' F'",
+     "htm": 11,
+     "mcc": 17.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U' F U R U2 R' F' U2 r' F' r U F U R U2 R' F'",
+     "htm": 26,
+     "mcc": 28.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:1,1:1,2:1,3:0",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' F r U F U F'",
+     "htm": 10,
+     "mcc": 13.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F' r2 U' r' F U' r' F r",
+     "htm": 15,
+     "mcc": 14.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' F' U r' F' r",
+     "htm": 12,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:1,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r2 U' r' F r' F' r",
+     "htm": 14,
+     "mcc": 11.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F' r U r2 F r U' r' F r",
+     "htm": 15,
+     "mcc": 12,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "M U' r' F r U R' F2 r",
+     "htm": 14,
+     "mcc": 16.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U2 R U' R' U F'",
+     "htm": 11,
+     "mcc": 17.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' U' F' U' r' F r r F R' U' R F' r2 F2 r",
+     "htm": 25,
+     "mcc": 24.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "F R U' R' U R U' R' U2 F' U F R U' R' U F' U2 r' F' r U' r' F U' F' U F' r",
+     "htm": 34,
+     "mcc": 44.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:0,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' F' r F' r U r'",
+     "htm": 12,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r' F' r F' r U r'",
+     "htm": 12,
+     "mcc": 15.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "R' U' F' U F2 R U R' F' R U2 R' F R2 U2 R' F r U2 r'",
+     "htm": 22,
+     "mcc": 28.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:1,1:1,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "R' F R U' R' F' R r' F r",
+     "htm": 12,
+     "mcc": 9.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U' R' F R U' R' F' R r' F r",
+     "htm": 13,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "M' U r' F' R U2 R' F R",
+     "htm": 12,
+     "mcc": 12.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U B U' B' R' F'",
+     "htm": 9,
+     "mcc": 18.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U R' U2 F' r' F2 r U' F R U' R' U F' r' F' r",
+     "htm": 24,
+     "mcc": 33.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U' F R U R' U2 F' U F U R U' R' U F' U r' F' r",
+     "htm": 27,
+     "mcc": 38.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:0,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r U2 R' U r' F2 R U F'",
+     "htm": 11,
+     "mcc": 16.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "F U' F' R' F R U R' F' R L' U' L U2 r' U' R' F R U r",
+     "htm": 24,
+     "mcc": 29.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "F R' D' r U2 r' D R U F' U r' F' r U r' F r F U F'",
+     "htm": 28,
+     "mcc": 35.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:0,1:0,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F r U' r U' r' F",
+     "htm": 13,
+     "mcc": 10.9,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "L' U L U' L F' L' F",
+     "htm": 9,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "F U2 R U R' U' R U R' F'",
+     "htm": 11,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:1,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U' R' U' F' r' F2 r",
+     "htm": 12,
+     "mcc": 12.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F U R U' R' U' F' U r' F r",
+     "htm": 13,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r' F' r U2 F U' R U' R' F'",
+     "htm": 13,
+     "mcc": 15,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r U2 F U' R U' R' U F' U2 F U2 R U R' U' R U' R' U F' U' F R B U B' U' R' U F'",
+     "htm": 36,
+     "mcc": 56.2,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:0,1:1,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F U2 R U2 R' F'",
+     "htm": 7,
+     "mcc": 11.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F U2 R U2 R' F'",
+     "htm": 7,
+     "mcc": 11.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "F R2 D r' U r D' R2 F'",
+     "htm": 11,
+     "mcc": 13,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U' R2 F R F2 F R U2 R' F' U L' U2 L",
+     "htm": 17,
+     "mcc": 29,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:0,1:1,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U R' U F' U' r' F' r",
+     "htm": 13,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U F U R U' R' U' F'",
+     "htm": 14,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U' F U R U' R' U' F'",
+     "htm": 14,
+     "mcc": 15.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U",
+     "alg": "r' F' r U' F U' R U' R' U' F'",
+     "htm": 14,
+     "mcc": 16.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r' F r U' F U R U' R' U' F'",
+     "htm": 14,
+     "mcc": 17.5,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:0|0:0,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U F' r U r2 F2 r2 U' r' F",
+     "htm": 14,
+     "mcc": 16,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' U2 R U R' U' F' U' F U R U R' U R U' R' U F'",
+     "htm": 23,
+     "mcc": 32.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' D R U R U R' U' R' D' r U2 F' L F L2 U2 L2 F' L' F U F R U2 R2 F R F' U2 F'",
+     "htm": 33,
+     "mcc": 47.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "1:4|9:8|0:0,1:0,2:1,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U' r' F2 r U' F U R U' R' U F'",
+     "htm": 14,
+     "mcc": 18.2,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|9:0|0:1,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r U r' F' r U2 r' F r",
+     "htm": 17,
+     "mcc": 12.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U R U2 R' U F' U r' F' r r' F' r U' R' F R U R' F' R",
+     "htm": 26,
+     "mcc": 29,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F r F R U' R' U' F' F U2 R U R2 F R F2",
+     "htm": 20,
+     "mcc": 30,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|9:0|0:1,1:1,2:1,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "L' U L U' L' U2 L U' L' U L",
+     "htm": 11,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U' r' F2 r U' r' F r",
+     "htm": 17,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U2 R' U' R U' R' U' F'",
+     "htm": 11,
+     "mcc": 14.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' F r U' F U' F' U r' F r F U2 F'",
+     "htm": 19,
+     "mcc": 22.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F' U' F U r U2 r' F' r U r' U' R U' R' U2 F2 r",
+     "htm": 25,
+     "mcc": 27.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U F R U2 R' U F' U' r' F2 r F R U2 R' U F'",
+     "htm": 24,
+     "mcc": 30.1,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F R f R f' R' U' R U2 R' U2 F' M' U' r' F r U r' F R U2 R' F R",
+     "htm": 31,
+     "mcc": 38.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|9:0|0:1,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F' r U r2 F2 r U r' F' r",
+     "htm": 15,
+     "mcc": 14.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F' L F L2 U2 L U L' U' L",
+     "htm": 11,
+     "mcc": 17.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U",
+     "alg": "L' U' L U2 L' U L2 F' L' F F' r' F r U2 r' F' r2 U r'",
+     "htm": 26,
+     "mcc": 31.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|9:0|0:1,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F r U' r' F2 r2 U' r' F",
+     "htm": 16,
+     "mcc": 15.8,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "r' F' r U' F U2 R U' R' F' r' F r F U2 R U2 R' U2 F'",
+     "htm": 25,
+     "mcc": 32.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' U' R U R' U2 F' F U' R U2 R' U' R U2 R' F' F' L F L' U L' U L U' L' U' L U2 L' U L U' L' U2 L2 F' L' F",
+     "htm": 44,
+     "mcc": 58,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|9:0|0:0,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U2 R' U R U2 R' U F'",
+     "htm": 10,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "r' F r U r' F' r U' r U' r' F",
+     "htm": 18,
+     "mcc": 14.6,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U",
+     "alg": "L' U L U L' U' L U' L F' L' F",
+     "htm": 13,
+     "mcc": 17.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|9:0|0:0,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F2 r U' r U' r2 F' r U r U r'",
+     "htm": 20,
+     "mcc": 13.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U R U R' U' R U R' U2 F'",
+     "htm": 12,
+     "mcc": 20.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U' R U2 R' U F' r' F2 r U2 F U R U' R2 F R F2 U2 F R U' R' U' F' r' F' r",
+     "htm": 33,
+     "mcc": 44.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|9:0|0:0,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "l' U l U2 l' U l2 U' l2 U2 l2 U l'",
+     "htm": 20,
+     "mcc": 17.7,
+     "rot": 0,
+     "source": "user"
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|9:0|0:0,1:0,2:0,3:0",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "l U' l2 U2 l2 U l2 U' l U2 l' U' l",
+     "htm": 20,
+     "mcc": 18.5,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F R B U B' U' R' U R U R' U2 F'",
+     "htm": 13,
+     "mcc": 19.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|9:8|0:1,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "U'",
+     "alg": "r' F r F U R U2 R' U F'",
+     "htm": 13,
+     "mcc": 14.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "",
+     "alg": "U2 r' F r F U R U2 R' U F'",
+     "htm": 13,
+     "mcc": 17.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U2",
+     "alg": "F R U' R' U R U R' U F' U2 r' F r U F U' R U R' U F' U r' U' F U F r",
+     "htm": 34,
+     "mcc": 44.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:0|9:8|0:0,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U r' F' r U F U' R U2 R' U2 F'",
+     "htm": 14,
+     "mcc": 15.2,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F U2 R U R' U2 F' R' D' F' r U r' D R",
+     "htm": 18,
+     "mcc": 25.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|9:8|0:1,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F U R U R' F' r' F' r",
+     "htm": 11,
+     "mcc": 10.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "F U' r' F' r U r U' r' U' r' F' r",
+     "htm": 19,
+     "mcc": 13.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F2 R' F' R2 U' R' U2 F'",
+     "htm": 9,
+     "mcc": 15.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "r' U' R' F R2 U' R' U2 r U r' U' R' F2 R F' U r",
+     "htm": 23,
+     "mcc": 29.6,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 2
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' F' r' F2 r U' F R U' B U2 B' R' F'",
+     "htm": 20,
+     "mcc": 36.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:7|9:8|0:0,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "F R U2 R' F' r' F' r",
+     "htm": 10,
+     "mcc": 10,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "R' F R U2 R' F' R r' F' r",
+     "htm": 12,
+     "mcc": 10.4,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 3
+    },
+    {
+     "auf": "",
+     "alg": "U l' U l U2 l' U' l L' U' L",
+     "htm": 15,
+     "mcc": 11.7,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "U'",
+     "alg": "F R U2 R' U2 R U' R' F' r' R U' R' F' R U R' F' r",
+     "htm": 22,
+     "mcc": 24.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U",
+     "alg": "F R U R' U R U' R' U R U R' U' F' U L' U' L U L' U L F U F'",
+     "htm": 26,
+     "mcc": 32.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 1
+    },
+    {
+     "auf": "U2",
+     "alg": "F U R U R' F' U' r' F r U2 F U R U R' F' U2 r' F2 r",
+     "htm": 26,
+     "mcc": 33.9,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|9:8|0:1,1:1,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "U2 r' F r F R U' R' U' F'",
+     "htm": 12,
+     "mcc": 15.3,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "F U2 R U' R' F' r' F2 r U' F R U2 B U' B' R' F'",
+     "htm": 20,
+     "mcc": 31.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "U'",
+     "alg": "r' F r U F U2 R U' R' F' r' F2 r U' F U R U' R' U F' r' F' r U2 F U' R U R' U2 F'",
+     "htm": 39,
+     "mcc": 45.7,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  },
+  {
+   "slot": "FL",
+   "key": "5:22|9:8|0:0,1:0,2:0,3:1",
+   "algs": [
+    {
+     "auf": "",
+     "alg": "r' F r F R U2 R' F'",
+     "htm": 10,
+     "mcc": 10.5,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "r' F r R' F R U2 R' F' R",
+     "htm": 12,
+     "mcc": 10.8,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    },
+    {
+     "auf": "",
+     "alg": "L' U L l' U l U2 l' U' l",
+     "htm": 14,
+     "mcc": 11.1,
+     "rot": 0,
+     "source": "user"
+    },
+    {
+     "auf": "",
+     "alg": "L' U M' U l U2 l' U' l",
+     "htm": 13,
+     "mcc": 14.3,
+     "rot": 0,
+     "source": "masahiro",
+     "needAuf": 0
+    }
+   ]
+  }
+ ]
+}

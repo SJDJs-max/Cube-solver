@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cube Solver — ZB / CFOP</title>
+<style>
+  :root[data-theme="dark"] {
+    color-scheme:dark;
+    --bg: #101a2a; --panel: #24344b; --panel2: #2e425c; --line: #4a607d;
+    --text: #f0f4fa; --muted: #b4c3d6; --accent: #9cbfff; --input: #17263b;
+    --on-accent:#102039; --danger:#ff9cac; --success:#8bd7ac;
+    --cross: #7aa2f7; --f2l: #9ece6a; --zbls: #e0af68; --zbll: #bb9af7;
+    --shadow: 0 8px 24px rgba(0,0,0,.30);
+  }
+  :root[data-theme="light"] {
+    color-scheme:light;
+    --bg: #edf2f8; --panel: #ffffff; --panel2: #eaf0f9; --line: #c4d0e1;
+    --text: #1b2333; --muted: #57667b; --accent: #2f6fed; --input: #f3f6fb;
+    --on-accent:#ffffff; --danger:#b52e46; --success:#267248;
+    --cross: #2f6fed; --f2l: #2f9e63; --zbls: #c07f16; --zbll: #7c4ddb;
+    --shadow: 0 6px 20px rgba(20,30,60,.08);
+  }
+  :root { --font-ui: "Microsoft YaHei", "微软雅黑", sans-serif; --font-alg: ui-monospace, Consolas, "Microsoft YaHei", "微软雅黑", monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+    font: 14px/1.55 var(--font-ui); transition: background .2s, color .2s; }
+  button, input, select, textarea { font-family: var(--font-ui); }
+  header { display: flex; align-items: center; gap: 14px; padding: 20px 24px 8px; flex-wrap: wrap; width:calc(100% - 72px); max-width:1360px; margin:0 auto; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--input); color: var(--accent); border: 1px solid var(--line); }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: 344px minmax(0,1fr); gap: 16px; padding: 12px 24px 32px; align-items: start; width:calc(100% - 72px); max-width:1360px; margin:0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; width:100%; } header { width:100%; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 12px; margin: 0 0 12px; color: var(--muted); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  textarea, input[type=text], input[type=number], select {
+    width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 11px; font: 13px/1.5 var(--font-alg);
+  }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  button { flex: 1; cursor: pointer; border: 1px solid var(--line); background: var(--input); color: var(--text);
+    border-radius: 10px; padding: 9px 12px; font-size: 13px; transition: .15s; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+  button.ghost { flex: 0 0 auto; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .grid3 .field { min-width: 0; }
+  .grid3 .field > label { white-space: nowrap; }
+  .grid3 input, .grid3 select { padding: 8px; font-size: 12px; }
+  #goalOptions:has(> .field[hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .field { margin-top: 12px; }
+  .settings-section { position:relative; margin-top:22px; padding-top:4px; border-top:1px solid var(--line); }
+  .section-caption { position:absolute; top:0; left:0; padding-right:10px; background:var(--panel); transform:translateY(-50%); color:var(--text); font-size:12px; font-weight:600; }
+  .field label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  #colors { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+  #colors .chip { display:flex; justify-content:center; align-items:center; padding:6px 2px; margin:0; }
+  .chip { user-select: none; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font: 12px var(--font-alg); color: var(--muted); }
+  .chip input { display: none; }
+  .chip.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  #faces { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  #faces .chip { display: flex; justify-content: center; align-items: center; margin: 0; padding: 6px 0; }
+  .pre-solve-check { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .pre-solve-check summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,256px); gap:8px; }
+  .stat { display:flex; align-items:center; justify-content:space-between; gap:10px; height:40px; background:var(--input); border:1px solid var(--line); border-radius:10px; padding:0 12px; }
+  .stat .k { color: var(--muted); font-size: 11px; letter-spacing: .04em; }
+  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-direction: column; gap: 9px; }
+  .step { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center;
+    background: var(--input); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+  .step:hover { border-color: var(--accent); }
+  .step .tag { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-align: center; }
+  .step .alg { font: 14px/1.4 var(--font-alg); word-break: break-word; }
+  .step .len { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+  .step.current-phase { background:color-mix(in srgb,var(--accent) 8%,var(--input)); border-top-color:var(--accent); border-right-color:var(--accent); border-bottom-color:var(--accent); }
+  .move-token { border-radius:3px; }
+  .move-token.current-move { background:color-mix(in srgb,var(--accent) 28%,var(--input)); color:var(--text); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,var(--input)); font-weight:700; }
+  .step.Cross { border-left-color: var(--cross); } .step.Cross .tag { color: var(--cross); }
+  .step.Inspection { border-left-color: var(--muted); } .step.Inspection .tag { color: var(--muted); }
+  .step.XCross, .step.XXCross, .step.XXXCross, .step.XXXXCross { border-left-color: var(--cross); }
+  .step.XCross .tag, .step.XXCross .tag, .step.XXXCross .tag, .step.XXXXCross .tag { color: var(--cross); }
+  .step.F2L { border-left-color: var(--f2l); } .step.F2L .tag { color: var(--f2l); }
+  .step.ZBLS { border-left-color: var(--zbls); } .step.ZBLS .tag { color: var(--zbls); }
+  .step.ZBLL { border-left-color: var(--zbll); } .step.ZBLL .tag { color: var(--zbll); }
+  .empty { color: var(--muted); text-align: center; padding: 24px 10px; }
+  .cubeWrap { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin-top: 16px; }
+  .net { display: grid; grid-template-columns: repeat(4, 72px); grid-template-rows: repeat(3, 72px); gap: 8px; }
+  .face { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px; background: var(--input); padding: 3px; border-radius: 8px; border: 1px solid var(--line); }
+  .face.hidden { visibility: hidden; }
+  .cell { border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+  .legend { color: var(--muted); font-size: 12px; }
+  .solution-list { display: flex; flex-direction: column; gap: 2px; max-height: 32vh; overflow-y: auto; margin-top: 6px;
+    background: var(--input); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  .solution-list[hidden] { display: none; }
+  .candidates { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .candidates-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%;
+    background: transparent; border: 0; color: var(--muted); font-size: 12px; padding: 6px 2px; }
+  .candidates-toggle:hover { color: var(--text); }
+  .candidates-toggle .arrow { transition: transform .15s; }
+  .candidates-toggle.open .arrow { transform: rotate(90deg); }
+  .solution-list .item { flex: 0 0 auto; min-height: 30px; text-align: left; background: transparent; border: 0; border-radius: 8px; color: var(--text);
+    padding: 6px 10px; font: 12px/1.6 var(--font-alg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .solution-list .item:hover { background: var(--panel2); }
+  .solution-list .item.active { background:color-mix(in srgb,var(--accent) 16%,var(--input)); color:var(--text); box-shadow:inset 2px 0 var(--accent); }
+  #solutions { --candidate-columns:repeat(3, 68px) 96px minmax(0,1fr); }
+  .candidate-columns, .solution-list .item.candidate-row { display:grid; grid-template-columns:var(--candidate-columns); gap:8px; align-items:center; }
+  .candidate-columns { position:sticky; top:-4px; z-index:1; background:var(--input); padding:8px 10px; border-bottom:1px solid var(--line); font-size:12px; font-weight:600; color:var(--muted); }
+  .solution-list .item.candidate-row { font-family:var(--font-ui); min-height:36px; }
+  .candidate-row > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .candidate-rank { color:var(--muted); }
+  .candidate-row.active .candidate-rank { color:var(--text); }
+  .candidate-metric { text-align:right; font-variant-numeric:tabular-nums; }
+  .candidate-columns > :nth-child(-n+3), .candidate-row > :nth-child(-n+3) { text-align:center; }
+  .candidate-method { white-space:nowrap; text-align:center; }
+  .candidate-columns > span, .candidate-row > span { border-left:1px solid var(--line); padding:0 8px; min-height:1.5em; }
+  .candidate-columns > span:first-child, .candidate-row > span:first-child { border-left-color:transparent; }
+  .solution-list::-webkit-scrollbar { width: 8px; }
+  .solution-list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+  .solution-list::-webkit-scrollbar-track { background: transparent; }
+  .solution-top { display:grid; grid-template-columns:336px minmax(0,1fr); grid-template-rows:auto auto auto; column-gap:18px; row-gap:16px; align-items:start; }
+  .cube-col, .side-col { display:grid; grid-template-rows:subgrid; grid-row:1 / 4; align-self:stretch; align-items:start; min-width:0; }
+  .cube-col { grid-column:1; }
+  .side-col { grid-column:2; }
+  .cube-bar, .side-toolbar-top { grid-row:1; }
+  .playback-controls, .side-toolbar-stats { grid-row:2; }
+  .cube-display, .solution-details { grid-row:3; }
+  .side-toolbar { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; min-width:0; }
+  .cube-display, .solution-details { min-width:0; display:flow-root; }
+  .cube-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; align-self:center; }
+  .cube-legend { display:block; margin-top:8px; font-size:11px; }
+  .view-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .view-toggle button { flex: 0 0 auto; border: 0; border-radius: 0; padding: 3px 10px; font-size: 12px; background: transparent; color: var(--muted); }
+  .view-toggle button.on { background: var(--accent); color: #fff; }
+  .mini { flex: 0 0 auto; padding: 3px 8px; font-size: 12px; border-radius: 8px; }
+  .playback-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-self:center; }
+  .playback-controls button { padding: 6px 3px; white-space: nowrap; font-size: 12px; }
+  .playback-controls #playMoves:not(:disabled), .playback-controls #pauseMoves:not(:disabled) { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
+  .twisty { width:100%; height:100%; padding:10px 10px 20px; }
+  .cube-viewport { height:280px; display:grid; place-items:center; background:var(--input); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .cube-viewport > * { grid-area:1 / 1; }
+  .side-col .stat .v { font-size:20px; font-weight:750; letter-spacing:.2px; min-height:0; line-height:24px;
+    background: linear-gradient(180deg, var(--text) 35%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cube-col .net { width:min(300px, calc(100% - 24px)); aspect-ratio:4 / 3; margin:0; }
+  #cfopExtensions .chips { flex-wrap: nowrap; gap: 4px; }
+  #cfopExtensions .chip { padding: 4px 8px; font-size: 12px; }
+  .solution-panel { padding: 12px; font-size: 12px; line-height: 1.4; }
+  .solution-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .solution-head h2 { margin:0; }
+  .solution-panel .cubeWrap { margin: 0 0 10px; gap: 10px; }
+  .solution-panel .net { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap:6px; }
+  .solution-panel .steps { gap: 5px; }
+  .solution-panel .step { padding: 6px 8px; gap: 8px; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; }
+  .solution-panel .step .alg { font-size: 14px; line-height: 1.5; }
+  .step .tag { display:block; }
+  .step .tag small { display:block; color:var(--muted); font-size:10px; line-height:1.35; font-weight:400; letter-spacing:0; }
+  .disclosure { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
+  .disclosure summary { cursor:pointer; color:var(--muted); font-size:12px; }
+  .disclosure pre { white-space:pre-wrap; font:12px/1.7 var(--font-alg); color:var(--muted); max-height:240px; overflow:auto; }
+  .result-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; margin-left:auto; }
+  .result-actions button { flex:0 0 auto; }
+  #searchProgress { margin-top:8px; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .history-action { display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
+  .ui-icon { width:16px; height:16px; flex:0 0 16px; vertical-align:middle; pointer-events:none; }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+  #equivalents .item { justify-content:flex-start; text-align:left; }
+  #equivalents .item > span { text-align:left; }
+  .heading-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .heading-row h2 { margin:0; }
+  .text-action { flex:0 0 auto; border:0; background:transparent; color:var(--muted); padding:3px 0 3px 8px; font-size:12px; }
+  .scramble-input { position:relative; }
+  .scramble-input textarea { display:block; padding-bottom:32px; resize:vertical; }
+  .icon-button { flex:0 0 auto; width:28px; height:28px; padding:5px; border:0; background:transparent; color:var(--muted); border-radius:7px; }
+  .icon-button:hover { background:var(--panel2); color:var(--accent); }
+  .scramble-input .copy-inline { position:absolute; right:6px; bottom:6px; }
+  .step { position:relative; }
+  .step .len { display:flex; align-items:center; justify-content:flex-end; gap:6px; white-space:nowrap; }
+  .step .copy-inline { position:static; width:24px; height:24px; padding:4px; }
+  .step .copy-inline .ui-icon { width:14px; height:14px; flex-basis:14px; }
+  .search-actions { gap:6px; align-items:stretch; }
+  .search-actions > button { min-width:0; padding:8px 5px; white-space:nowrap; font-size:12px; }
+  .search-actions > #continuousControls { flex:1; min-width:0; display:flex; }
+  #pauseSearch { padding:8px 5px; white-space:nowrap; font-size:12px; }
+  html[lang="en"] .search-actions > button, html[lang="en"] #pauseSearch { font-size:11px; padding-left:2px; padding-right:2px; gap:3px; }
+  html[lang="en"] .search-actions .ui-icon { width:12px; height:12px; flex-basis:12px; }
+  html[lang="en"] #colors { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #limitOptions { grid-template-columns:.8fr 1.45fr 1fr; gap:6px; }
+  html[lang="en"] #limitOptions label { white-space:nowrap; font-size:11px; }
+  .search-actions .ui-icon { width:14px; height:14px; flex-basis:14px; }
+  .search-actions:has(#continuousControls:not([hidden])) > button { padding-left:3px; padding-right:3px; gap:4px; }
+  .field-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; color:var(--muted); font-size:12px; }
+  .field-heading .select-all { margin:0; display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  .select-all input { margin:0; accent-color:var(--accent); }
+  .color-badge { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; color:var(--text); }
+  .color-swatch { display:inline-block; flex:0 0 11px; width:11px; height:11px; border:1px solid rgba(80,90,110,.55); border-radius:3px; background:var(--cube-color); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+  .result-color-filter { display:flex; align-items:center; gap:10px; min-width:0; }
+  .result-color-label { flex:0 0 auto; font-size:12px; color:var(--muted); }
+  .result-color-options { display:flex; flex-wrap:wrap; gap:6px; }
+  .result-color-option { flex:0 0 auto; padding:4px 8px; font-size:12px; gap:6px; }
+  .result-color-option .color-count { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .result-color-option[aria-pressed="true"] { background:color-mix(in srgb,var(--accent) 14%,var(--input)); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .solution-navigation { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-left:auto; }
+  .solution-position { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+  .solution-navigation .navigation-buttons { display:flex; gap:6px; }
+  .solution-navigation .navigation-buttons button { min-height:29px; padding:4px 8px; }
+  .solution-navigation .nav-arrow { width:32px; height:29px; padding:0; font-size:15px; }
+  .solution-navigation .nav-arrow .ui-icon { width:16px; height:16px; flex-basis:16px; }
+  .candidate-group { display:flex; flex-direction:column; }
+  .candidate-group + .candidate-group { margin-top:8px; border-top:1px solid var(--line); padding-top:6px; }
+  .candidate-group-heading { display:flex; align-items:center; justify-content:space-between; padding:6px 10px; font:600 12px var(--font-ui); }
+  .candidate-group-heading .group-total { color:var(--muted); font-weight:400; }
+  .candidate-notes { color:var(--muted); font-size:12px; text-align:center; }
+  .candidate-type { display:inline-block; font-size:12px; }
+  .face[data-face] .cell { cursor:default; }
+  #theme { width:34px; height:34px; padding:7px; }
+  .language-picker { position:relative; }
+  #languageButton { height:34px; padding:5px 9px; font-size:12px; }
+  .language-menu { position:absolute; top:40px; right:0; z-index:10; min-width:125px; padding:5px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:var(--shadow); }
+  .language-menu button { display:flex; width:100%; justify-content:space-between; padding:7px 9px; border:0; background:transparent; }
+  .language-menu button[aria-checked="true"] { color:var(--accent); background:var(--input); }
+  #limitOptions.cross-limits { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #status { display:flex; align-items:baseline; gap:8px; line-height:1.7; }
+  #status:empty { display:none; }
+  #status::before { content:""; flex:0 0 7px; height:7px; border-radius:50%; background:var(--muted); }
+  #status[data-state="searching"]::before { background:var(--accent); }
+  #status[data-state="finished"]::before, #status[data-state="ready"]::before { background:var(--success); }
+  #status[data-state="error"]::before { background:var(--danger); }
+  [hidden] { display:none !important; }
+  @media (max-width:1150px) { .solution-top { grid-template-columns:1fr; grid-template-rows:none; row-gap:0; } .cube-col, .side-col { display:block; grid-column:auto; grid-row:auto; } .cube-col { max-width:360px; } .cube-bar { margin-bottom:10px; } .playback-controls { margin-bottom:12px; } .side-col { margin-top:16px; } .side-col > * + * { margin-top:12px; } .solution-details { margin-top:0; } }
+  @media (max-width:600px) { main { padding:12px; gap:12px; } header { padding:16px 12px 6px; } .solution-panel .step { grid-template-columns:80px minmax(0,1fr) auto; padding:8px; } .solution-panel .step .alg { font-size:13px; } #solutions { --candidate-columns:repeat(3,minmax(0,1fr)) 68px minmax(0,1.5fr); } .candidate-columns, .solution-list .item.candidate-row { gap:6px; padding-left:6px; padding-right:6px; } .solution-navigation { gap:6px; } .result-color-filter { align-items:flex-start; } .result-color-label { padding-top:5px; } }
+  .solution-panel .slider { margin-top: 8px; }
+  .slider { display:flex; align-items:flex-start; gap:10px; margin-top:12px; }
+  .timeline-track { position:relative; flex:1; min-width:0; height:34px; --playback-progress:0%; }
+  .timeline-track input { appearance:none; width:100%; height:22px; padding:0; margin:0; background:transparent; cursor:pointer; }
+  .timeline-track input::-webkit-slider-runnable-track { height:4px; border-radius:9px; background:linear-gradient(to right,var(--accent) var(--playback-progress),var(--line) var(--playback-progress)); }
+  .timeline-track input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-4px; border:0; border-radius:50%; background:var(--accent); }
+  .timeline-track input::-moz-range-track { height:4px; border-radius:9px; background:var(--line); }
+  .timeline-track input::-moz-range-progress { height:4px; background:var(--accent); }
+  .timeline-track input::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:var(--accent); }
+  .stage-markers { position:absolute; inset:0 6px; pointer-events:none; }
+  .stage-marker { position:absolute; top:16px; width:min(16px,var(--hit-width,16px)); height:17px; padding:0; border:0; border-radius:3px; background:transparent; transform:translateX(-50%); pointer-events:auto; }
+  .stage-marker::before { content:""; display:block; width:5px; height:5px; margin:3px auto; border-radius:50%; background:var(--muted); }
+  .stage-marker::after { content:""; position:absolute; width:1px; height:4px; top:-3px; left:50%; background:var(--line); }
+  .stage-marker.past::before, .stage-marker.current::before { background:var(--accent); }
+  .stage-marker.current::before { box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent); }
+  .stage-marker:hover::before, .stage-marker:focus-visible::before { background:var(--text); }
+  .stage-marker:focus-visible { outline:1px solid var(--accent); }
+  #stepLabel { font-variant-numeric:tabular-nums; }
+  .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { color:var(--danger); font-size:13px; }
+  footer { color: var(--muted); font-size: 12px; padding: 0 28px 28px; }
+  code { background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cube Solver</h1>
+  <span class="sub">Cross → F2L → ZB / CFOP</span>
+  <span class="spacer"></span>
+  <div class="language-picker"><button id="languageButton" type="button" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="languageMenu">语言 ▾</button><div id="languageMenu" class="language-menu" role="menu" aria-label="语言" hidden><button type="button" role="menuitemradio" data-language="zh" aria-checked="true">中文</button><button type="button" role="menuitemradio" data-language="en" aria-checked="false">英文</button></div></div>
+  <button class="ghost icon-button" id="theme" type="button" aria-label="切换到深色" title="切换到深色"></button>
+</header>
+
+<main>
+  <section class="card">
+    <div class="heading-row"><h2>打乱</h2><button id="clearTask" class="text-action" type="button">清空</button></div>
+    <div class="scramble-input"><textarea id="scramble" rows="3" spellcheck="false">U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'</textarea><button id="copyScramble" class="icon-button copy-inline" type="button" title="复制打乱" aria-label="复制打乱"></button></div>
+    <div class="row search-actions">
+      <button id="random">WCA 随机</button>
+      <button id="solve" class="primary">求解</button>
+      <button id="deep">极限</button>
+      <div id="continuousControls" hidden><button id="pauseSearch" type="button">暂停</button></div>
+    </div>
+
+    <div class="settings-section"><span class="section-caption">搜索范围</span>
+    <div class="field">
+      <div class="field-heading"><span>求解底色</span><label class="select-all"><input id="colorsAll" type="checkbox">全选</label></div>
+      <div class="chips" id="colors"></div>
+    </div>
+
+    <div class="field">
+      <label>转动集合 <span>面转 / 双层 / 中层</span></label>
+      <div class="chips" id="faces"></div>
+    </div>
+
+    </div>
+    <div class="settings-section"><span class="section-caption">搜索设置</span>
+    <div class="field">
+      <label>思考强度 <span id="effortLabel">3</span></label>
+      <input id="effort" type="range" min="1" max="5" value="3" style="width:100%" />
+    </div>
+
+    <div class="grid3" id="goalOptions">
+      <div class="field">
+        <label>目标</label>
+        <select id="target">
+          <option value="cross">Cross</option>
+          <option value="cross-marked">Cross + 标态</option>
+          <option value="xc">XCross</option>
+          <option value="xc-marked">XCross + 标态</option>
+          <option value="xxc">XXCross</option>
+          <option value="xxc-marked">XXCross + 标态</option>
+          <option value="xxxc">XXXCross</option>
+          <option value="xxxxc">XXXXCross</option>
+          <option value="f2l">F2L</option>
+          <option value="full" selected>完整复原</option>
+        </select>
+      </div>
+      <div class="field">
+        <label title="每种底色最多显示 50 条">候选数量</label>
+        <input id="resultCount" type="number" min="1" max="50" value="10" />
+      </div>
+      <div class="field">
+        <label>求解模式</label>
+        <select id="mode" title="自动比较 ZB / CFOP，优先 ZB"><option value="auto">自动</option><option value="zb">ZB</option><option value="cfop">CFOP</option></select>
+      </div>
+    </div>
+    </div>
+    <div class="settings-section"><span class="section-caption">约束与预解</span>
+    <div class="grid3" id="limitOptions">
+      <div class="field">
+        <label>转体上限</label>
+        <input id="maxrot" type="number" min="0" max="12" value="4" />
+      </div>
+      <div class="field">
+        <label title="从打乱到预解结束的 HTM 上限，不含后续 F2L 和末层">预解段 HTM 上限</label>
+        <input id="preMaxDepth" type="number" min="1" max="18" step="1" value="12" />
+      </div>
+      <div class="field">
+        <label title="0 表示不限制总步数；仍受搜索预算限制">总 HTM 上限</label>
+        <input id="maxhtm" type="number" min="0" max="120" value="0" title="0 表示不限" />
+      </div>
+    </div>
+
+    <div class="grid2" id="preSolveOptions">
+      <div class="field" id="preSolveField">
+        <label>预解</label>
+        <select id="xc">
+          <option value="0" selected>Cross</option>
+          <option value="marked0">Cross + 标态</option>
+          <option value="1">XCross</option>
+          <option value="marked">XCross + 标态</option>
+          <option value="2">XXCross</option>
+          <option value="marked2">XXCross + 标态</option>
+          <option value="3">XXXCross</option>
+          <option value="4">XXXXCross</option>
+          <option value="any">自动比较（Cross/XC/XXC）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>模式</label>
+        <select id="objective">
+          <option value="0" selected>HTM 优先</option>
+          <option value="1">MCC 优先</option>
+        </select>
+      </div>
+    </div>
+
+    <details class="field pre-solve-check" id="preSolveCheck">
+      <summary>检查指定预解</summary>
+      <div class="field"><label>观察转体（可留空，如 x' z'）</label><input id="probeInspection" type="text" /></div>
+      <div class="field"><label>预解动作</label><input id="probeAlg" type="text" /></div>
+      <div class="row"><button id="probePreSolve" type="button">检查预解</button><button id="continuePreSolve" type="button">从此预解继续</button></div>
+      <div id="probeResult" class="legend" style="margin-top:6px;white-space:pre-line"></div>
+    </details>
+
+    <div class="field" id="cfopExtensions">
+      <label>CFOP 扩展公式</label>
+      <div class="chips">
+        <label title="COLL"><input type="checkbox" value="coll"> COLL</label>
+        <label title="OLLCP"><input type="checkbox" value="ollcp"> OLLCP</label>
+        <label title="1LLL"><input type="checkbox" value="onelll"> 1LLL</label>
+        <label title="OLS（WV / SV / VLS / CLS）"><input type="checkbox" value="vls"> OLS</label>
+      </div>
+    </div>
+    </div>
+    <div id="status" class="legend" role="status" aria-live="polite" style="margin-top:14px"></div>
+    <div id="searchProgress" class="legend" aria-live="polite"></div>
+    <details class="disclosure" id="diagnosticsWrap"><summary>搜索详情</summary><pre id="preDiagnostics"></pre></details>
+  </section>
+
+  <section class="card solution-panel">
+    <div class="solution-head">
+      <h2>解法</h2>
+      <div class="result-actions"><button id="copyResult" class="mini" type="button" disabled>复制解法</button><button id="exportResults" class="mini" type="button" disabled>导出结果</button><span class="history-action"><button id="restoreBest" class="mini" type="button" hidden>查看历史最佳</button></span></div>
+    </div>
+    <div class="solution-top">
+      <div class="cube-col">
+        <div class="cube-bar">
+          <div class="view-toggle" id="viewToggle" role="tablist">
+            <button type="button" data-view="2d" class="on">2D</button>
+            <button type="button" data-view="3d">3D</button>
+          </div>
+        </div>
+        <div class="playback-controls" aria-label="魔方播放控制">
+          <button type="button" class="mini" id="prevMove" title="前一步" aria-label="前一步">← 前一步</button>
+          <button type="button" class="mini" id="nextMove" title="后一步" aria-label="后一步">后一步 →</button>
+          <button type="button" class="mini" id="playMoves" title="播放" aria-label="播放">▶ 播放</button>
+          <button type="button" class="mini" id="pauseMoves" title="暂停" aria-label="暂停">Ⅱ 暂停</button>
+        </div>
+        <div class="cube-display">
+        <div class="cube-viewport"><div class="net" id="net"></div><div id="twisty" class="twisty" hidden></div></div>
+        <span class="legend cube-legend">U 白 · D 黄 · F 绿 · B 蓝 · R 红 · L 橙</span>
+        <div class="slider" id="sliderWrap" style="display:none;margin-top:10px">
+          <span class="pill" id="stepLabel">0/0</span>
+          <div class="timeline-track"><input id="stepRange" type="range" min="0" max="1" value="0" title="动作进度；下方节点可跳转阶段" aria-label="动作进度" /><div id="stageMarkers" class="stage-markers" role="group" aria-label="阶段跳转"></div></div>
+        </div>
+        </div>
+      </div>
+      <div class="side-col">
+        <div class="side-toolbar side-toolbar-top">
+          <div id="resultColorFilter" class="result-color-filter" hidden><span class="result-color-label">解法底色</span><div id="resultColors" class="result-color-options" role="group" aria-label="切换解法底色"></div></div>
+        </div>
+        <div class="side-toolbar side-toolbar-stats">
+          <div class="stats">
+            <div class="stat"><div class="k">HTM</div><div class="v" id="sTotal">–</div></div>
+            <div class="stat"><div class="k">MCC</div><div class="v" id="sMcc">–</div></div>
+          </div>
+          <div class="solution-navigation"><div id="solutionPosition" class="solution-position" aria-live="polite">暂无解法</div><div class="navigation-buttons"><button id="prevSolution" type="button" class="mini nav-arrow" title="上一解法" aria-label="上一解法" disabled>‹</button><button id="nextSolution" type="button" class="mini nav-arrow" title="下一解法" aria-label="下一解法" disabled>›</button></div></div>
+        </div>
+        <div class="solution-details">
+          <div id="steps" class="steps"><div class="empty">点「求解」开始。</div></div>
+        </div>
+      </div>
+    </div>
+    <details class="disclosure" id="equivalentsWrap" hidden><summary id="equivalentsSummary">等价手法</summary><div id="equivalents" class="solution-list"></div></details>
+    <div class="candidates" id="solutionsWrap" style="display:none">
+      <button type="button" class="candidates-toggle" id="solutionsToggle" aria-expanded="false" aria-controls="solutions">
+        <span>候选解法 <span class="pill" id="solutionCount"></span></span>
+        <span class="arrow" id="solutionsArrow">▸</span>
+      </button>
+      <div id="solutions" class="solution-list" hidden role="listbox" aria-label="候选解法"></div>
+    </div>
+  </section>
+</main>
+
+<script type="importmap">
+  { "imports": { "three/": "./vendor/three/" } }
+</script>
+<script src="./vendor/algSpeed.js"></script>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

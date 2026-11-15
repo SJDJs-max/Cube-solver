@@ -1,0 +1,342 @@
+{
+  "date": "2026-11-05",
+  "note": "Best known, not a mathematical optimality proof. Witnesses are never search seeds.",
+  "cases": [
+    {
+      "id": "ll-budget-21",
+      "poolIndex": 21,
+      "scramble": "B2 F2 R2 F2 L F2 R U2 R' B2 U2 L D L F' U' F U B' L U",
+      "color": "L",
+      "options": {
+        "target": "full",
+        "mode": "cfop",
+        "xcross": 2,
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "faces": null,
+        "beam": 8,
+        "genPerState": 4,
+        "resultCount": 3,
+        "deterministic": true,
+        "reuseResults": false,
+        "seedResults": [],
+        "nodeLimit": 2000000,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "llPerContinuation": 32
+      },
+      "expectedMaxHtm": 29,
+      "best": {
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "d R' D U2 F D2 U R' U2 B",
+            "actualPairs": 2,
+            "source": "joint-presearch"
+          },
+          {
+            "stage": "F2L",
+            "slot": "BR",
+            "caseId": "角 URF/2 · 棱 FL/0",
+            "newPairs": 1,
+            "emptySlot": false,
+            "source": "f2l-library",
+            "alg": "r' F' r R' U' R"
+          },
+          {
+            "stage": "F2L",
+            "slot": "FL",
+            "caseId": "角 ULB/1 · 棱 UB/1",
+            "newPairs": 1,
+            "emptySlot": false,
+            "source": "computed-trigger",
+            "alg": "U2 L' U L"
+          },
+          {
+            "stage": "OLL",
+            "caseId": "OLL 26",
+            "alg": "U2 L' U R U' L U R'"
+          },
+          {
+            "stage": "AUF",
+            "alg": "U2"
+          }
+        ],
+        "htm": 29,
+        "rot": 0,
+        "mcc": 50.7,
+        "penalty": 2.05,
+        "val": 29050702.05,
+        "score": 29050702.05,
+        "color": "L",
+        "inspection": "x2 z'",
+        "objective": "htm",
+        "mode": "cfop",
+        "target": "full",
+        "preSolvePairs": 2,
+        "actualRootMask": 5,
+        "preSolveSource": "normalized-face",
+        "searchMode": "automatic",
+        "provedOptimal": false,
+        "mccProved": false,
+        "proofScope": "bounded target search",
+        "engine": "target-aware",
+        "equivalents": [
+          {
+            "steps": [
+              {
+                "stage": "XXCross",
+                "alg": "d R' D U2 F D2 U R' U2 B",
+                "actualPairs": 2,
+                "source": "joint-presearch"
+              },
+              {
+                "stage": "F2L",
+                "slot": "BR",
+                "caseId": "角 URF/2 · 棱 FL/0",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "f2l-library",
+                "alg": "r' F' r R' U' R"
+              },
+              {
+                "stage": "F2L",
+                "slot": "FL",
+                "caseId": "角 ULB/1 · 棱 UB/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "f2l-library",
+                "alg": "y U2 f' L f"
+              },
+              {
+                "stage": "转体",
+                "alg": "y'"
+              },
+              {
+                "stage": "OLL",
+                "caseId": "OLL 26",
+                "alg": "U2 L' U R U' L U R'"
+              },
+              {
+                "stage": "AUF",
+                "alg": "U2"
+              }
+            ],
+            "htm": 29,
+            "rot": 2,
+            "mcc": 59.6,
+            "penalty": 2.6499999999999995,
+            "val": 29059602.65,
+            "score": 29059602.65,
+            "color": "L",
+            "inspection": "x2 z'",
+            "objective": "htm",
+            "mode": "cfop",
+            "target": "full",
+            "preSolvePairs": 2,
+            "actualRootMask": 5,
+            "preSolveSource": "normalized-face",
+            "searchMode": "automatic",
+            "provedOptimal": false,
+            "mccProved": false,
+            "proofScope": "bounded target search",
+            "engine": "target-aware"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ll-budget-25",
+      "poolIndex": 25,
+      "scramble": "L U R L2 U' F B2 U' R' F U2 F' L2 D2 B2 L2 B' U2 R2 U2 B2",
+      "color": "D",
+      "options": {
+        "target": "full",
+        "mode": "cfop",
+        "xcross": 2,
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "faces": null,
+        "beam": 8,
+        "genPerState": 4,
+        "resultCount": 3,
+        "deterministic": true,
+        "reuseResults": false,
+        "seedResults": [],
+        "nodeLimit": 2000000,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "llPerContinuation": 32
+      },
+      "expectedMaxHtm": 29,
+      "best": {
+        "steps": [
+          {
+            "stage": "XXCross",
+            "alg": "B' D2 U R' B2 l D F L2 B2",
+            "actualPairs": 2,
+            "source": "joint-presearch"
+          },
+          {
+            "stage": "F2L",
+            "slot": "BL",
+            "caseId": "角 UBR/1 · 棱 FR/1",
+            "newPairs": 1,
+            "emptySlot": false,
+            "source": "f2l-library",
+            "alg": "U' R B' U' B R'"
+          },
+          {
+            "stage": "F2L",
+            "slot": "FR",
+            "caseId": "角 UFL/2 · 棱 UL/1",
+            "newPairs": 1,
+            "emptySlot": false,
+            "source": "computed-trigger",
+            "alg": "U F' U2 F"
+          },
+          {
+            "stage": "OLL",
+            "caseId": "OLL 57",
+            "alg": "U' R U R' S' R U' R' S"
+          }
+        ],
+        "htm": 29,
+        "rot": 0,
+        "mcc": 52,
+        "penalty": 19.45,
+        "val": 29052019.45,
+        "score": 29052019.45,
+        "color": "D",
+        "inspection": "x z2",
+        "objective": "htm",
+        "mode": "cfop",
+        "target": "full",
+        "preSolvePairs": 2,
+        "actualRootMask": 10,
+        "preSolveSource": "normalized-face",
+        "searchMode": "automatic",
+        "provedOptimal": false,
+        "mccProved": false,
+        "proofScope": "bounded target search",
+        "engine": "target-aware",
+        "equivalents": [
+          {
+            "steps": [
+              {
+                "stage": "XXCross",
+                "alg": "B' D2 U R' B2 l D F L2 B2",
+                "actualPairs": 2,
+                "source": "joint-presearch"
+              },
+              {
+                "stage": "F2L",
+                "slot": "BL",
+                "caseId": "角 UBR/1 · 棱 FR/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "f2l-library",
+                "alg": "U' R B' U' B R'"
+              },
+              {
+                "stage": "F2L",
+                "slot": "FR",
+                "caseId": "角 UFL/2 · 棱 UL/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "recognized-variant",
+                "alg": "y' U R' U2 R"
+              },
+              {
+                "stage": "转体",
+                "alg": "y"
+              },
+              {
+                "stage": "OLL",
+                "caseId": "OLL 57",
+                "alg": "U' R U R' S' R U' R' S"
+              }
+            ],
+            "htm": 29,
+            "rot": 2,
+            "mcc": 54.8,
+            "penalty": 12.05,
+            "val": 29054812.05,
+            "score": 29054812.05,
+            "color": "D",
+            "inspection": "x z2",
+            "objective": "htm",
+            "mode": "cfop",
+            "target": "full",
+            "preSolvePairs": 2,
+            "actualRootMask": 10,
+            "preSolveSource": "normalized-face",
+            "searchMode": "automatic",
+            "provedOptimal": false,
+            "mccProved": false,
+            "proofScope": "bounded target search",
+            "engine": "target-aware"
+          },
+          {
+            "steps": [
+              {
+                "stage": "XXCross",
+                "alg": "B' D U2 r' U2 L D B R2 F2",
+                "actualPairs": 2,
+                "source": "joint-presearch"
+              },
+              {
+                "stage": "F2L",
+                "slot": "FR",
+                "caseId": "角 UFL/1 · 棱 BL/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "f2l-library",
+                "alg": "y' U' F R' U' R F'"
+              },
+              {
+                "stage": "F2L",
+                "slot": "BL",
+                "caseId": "角 UBR/2 · 棱 UR/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "recognized-variant",
+                "alg": "U L' U2 L y"
+              },
+              {
+                "stage": "OLL",
+                "caseId": "OLL 57",
+                "alg": "U R U R' S' R U' R' S"
+              },
+              {
+                "stage": "AUF",
+                "alg": "U2"
+              }
+            ],
+            "htm": 30,
+            "rot": 2,
+            "mcc": 55.9,
+            "penalty": 3,
+            "val": 30055903,
+            "score": 30055903,
+            "color": "D",
+            "inspection": "x",
+            "objective": "htm",
+            "mode": "cfop",
+            "target": "full",
+            "preSolvePairs": 2,
+            "actualRootMask": 10,
+            "preSolveSource": "normalized-face",
+            "searchMode": "automatic",
+            "provedOptimal": false,
+            "mccProved": false,
+            "proofScope": "bounded target search",
+            "engine": "target-aware"
+          }
+        ]
+      }
+    }
+  ]
+}

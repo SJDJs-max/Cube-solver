@@ -1,0 +1,1130 @@
+import * as C from '../src/cube.mjs';
+import * as S from '../src/solver.mjs';
+import { inspectPreSolve } from '../src/presearch.mjs';
+import { validateResult, compareResults, allowedAlgorithm } from '../src/search-task.mjs';
+import { searchProfile } from '../src/search-profiles.mjs';
+import { formatSolutionText } from './solution-text.mjs';
+import { COLORS, COLOR_CN, faceletColors, viewAt, completedSlots } from './cube-view.mjs';
+import { presentResult, rankByColor, resultType, resultNotes } from './result-view.mjs';
+import { buttonContent } from './ui-icons.mjs';
+import { installLanguageMenu, sourceText } from './i18n.mjs';
+
+// MCC from trangium's algSpeed (MIT), loaded as a classic script before this module.
+if (typeof window !== 'undefined' && typeof window.algSpeed === 'function') {
+  S.setMccFn((alg) => { try { return window.algSpeed(alg); } catch (e) { return null; } });
+}
+
+const $ = (id) => document.getElementById(id);
+const FACE_SET = ['U', 'R', 'F', 'D', 'L', 'B', 'r', 'l', 'u', 'd', 'f', 'b', 'M', 'E', 'S'];
+const PRE_TARGETS = { cross: 0, 'cross-marked': 0, xc: 1, 'xc-marked': 1, xxc: 2, 'xxc-marked': 2, xxxc: 3, xxxxc: 4 };
+const PRE_XCROSS = { '0': 0, '1': 1, marked: 1, marked0: 0, '2': 2, marked2: 2, '3': 3, '4': 4, any: -1 };
+const PRE_MARKED = new Set(['marked', 'marked0', 'marked2']);
+const SEARCH_ENGINE = new URLSearchParams(location.search).get('engine') === 'legacy' ? 'legacy' : 'target-aware';
+const retainedResults = new Map();
+const HISTORY_STORAGE = 'cube-best-results-v1';
+let bestHistory = {};
+try { bestHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE) || '{}'); } catch {}
+const seedKey = (scramble, color, o) => JSON.stringify([scramble, color, o.target, o.xcross, !!o.xcrossMarked, o.objective, o.mode || 'zb', o.preMaxDepth, o.extensions || [], o.preSolveInput || null]);
+const historyKey = (scramble, color, o) => JSON.stringify([seedKey(scramble, color, o), o.faces ? [...o.faces].sort() : null, o.maxRot, o.maxHtm]);
+function recordBest(scramble, color, opts, result) {
+  if (!result) return;
+  const key = historyKey(scramble, color, opts), prior = bestHistory[key];
+  if (prior && compareResults(prior.result, result, opts.objective) <= 0) return;
+  const { equivalents, ...plain } = result;
+  bestHistory[key] = { date: new Date().toISOString(), result: plain };
+  const keys = Object.keys(bestHistory);
+  if (keys.length > 32) delete bestHistory[keys[0]];
+  try { localStorage.setItem(HISTORY_STORAGE, JSON.stringify(bestHistory)); } catch {}
+}
+function historyForUI() {
+  const opts = optsFromUI(), scramble = normalizedScramble();
+  const colors=resultColor&&candidates.some(c=>c.result.color===resultColor)?[resultColor]:selectedColors();
+  return colors.map(color => bestHistory[historyKey(scramble, color, opts)])
+    .filter(entry => entry && validateResult(scramble, entry.result, { ...opts, humanF2L: true }))
+    .sort((a, b) => compareResults(a.result, b.result, opts.objective))[0];
+}
+function refreshHistory() {
+  const entry = historyForUI();
+  $('restoreBest').hidden = !entry && !historyReturnView;
+  setAction('restoreBest', historyReturnView ? '返回' : '查看历史最佳', historyReturnView ? 'back' : 'history');
+  $('restoreBest').disabled = !!activeSearch;
+}
+function rememberResults(scramble, color, opts, list) {
+  const key = seedKey(scramble, color, opts), seen = new Set();
+  const valid = [...(retainedResults.get(key) || []), ...list].flatMap(r => [r, ...(r.equivalents || [])]).map(r=>presentResult(scramble,r)).filter(r => {
+    const signature = `${r.inspection}|${r.steps.map(s => s.alg).join(' ')}`;
+    if (seen.has(signature) || !validateResult(scramble, r, { ...opts, color, humanF2L: true })) return false;
+    seen.add(signature); return true;
+  });
+  const kept = S.deduplicateSolutions(scramble, valid, 64);
+  retainedResults.set(key, kept);
+  recordBest(scramble, color, opts, kept[0]);
+  if (retainedResults.size > 16) retainedResults.delete(retainedResults.keys().next().value);
+  return kept;
+}
+
+let lastResult = null;
+let wcaScramble = null;   // cubing.js randomScrambleForEvent
+let wcaPool = [];         // offline fallback
+let activeSearch = null;
+let retainedSolverWorker = null;
+const acquireSolverWorker = () => {
+  const worker = retainedSolverWorker || new Worker('./solver-worker.mjs', { type: 'module' });
+  retainedSolverWorker = null; return worker;
+};
+let candidates = [];
+let activeKey = null;
+let resultColor = null;
+const selectedByColor = new Map();
+let historyReturnView = null;
+let scrambleRevision = 0;
+
+function setAction(id, text, name) { buttonContent($(id), text, name); }
+function colorBadge(color, bottom = true) {
+  const badge = document.createElement('span'); badge.className = 'color-badge'; badge.dataset.color = color;
+  const square = document.createElement('span'); square.className = 'color-swatch'; square.style.setProperty('--cube-color',COLORS[color]); square.setAttribute('aria-hidden','true');
+  badge.append(square,document.createTextNode(`${COLOR_CN[color]}${bottom?'底':''}`)); return badge;
+}
+function orderedResults(scramble, list, count) { return rankByColor(scramble,list,count,selectedColors(),optsFromUI()); }
+function storeCandidates(scramble,list,count) {
+  candidates=orderedResults(scramble,list,count).map(result=>({key:`${result.color}|${result.inspection}|${result.steps.map(s=>s.alg).join(' ')}`,result}));
+}
+function visibleCandidates() { return candidates.filter(c=>c.result.color===resultColor); }
+function activeCandidate() { return visibleCandidates().find(c=>c.key===activeKey)||visibleCandidates()[0]; }
+function refreshResultColors() {
+  const filter=$('resultColorFilter'), box=$('resultColors');
+  filter.hidden=!candidates.length;
+  const colors=[...new Set([...selectedColors(),...candidates.map(c=>c.result.color)])];
+  const signature=JSON.stringify([resultColor,colors.map(color=>[color,candidates.filter(c=>c.result.color===color).length])]);
+  if(box.dataset.signature===signature) return;
+  box.dataset.signature=signature; box.replaceChildren();
+  for(const color of colors) {
+    const count=candidates.filter(c=>c.result.color===color).length;
+    const button=document.createElement('button'); button.type='button'; button.className='result-color-option'; button.dataset.color=color;
+    button.disabled=!count; button.setAttribute('aria-pressed',String(color===resultColor));
+    button.setAttribute('aria-label',`${COLOR_CN[color]}底解法`);
+    button.appendChild(colorBadge(color));
+    button.onclick=()=>switchResultColor(color); box.appendChild(button);
+  }
+}
+function switchResultColor(color) {
+  if(color===resultColor) return;
+  const group=candidates.filter(c=>c.result.color===color); if(!group.length) return;
+  if(resultColor&&activeKey) selectedByColor.set(resultColor,activeKey);
+  resultColor=color;
+  activeKey=group.find(c=>c.key===selectedByColor.get(color))?.key||group[0].key;
+  if(activeSearch) activeSearch.selectionPinned=true;
+  updateCandidates(); selectCandidate(activeKey); $('solutions').scrollTop=0;
+}
+function refreshSolutionNavigation() {
+  const group=visibleCandidates(),index=group.findIndex(c=>c.key===activeKey),r=lastResult;
+  const position=$('solutionPosition'); position.replaceChildren();
+  if(index>=0 && r) {
+    position.append(colorBadge(resultColor),document.createTextNode(`· ${index+1}/${group.length}`));
+    position.dataset.index=String(index+1); position.dataset.total=String(group.length);
+  } else { position.textContent='暂无解法'; delete position.dataset.index; delete position.dataset.total; }
+  $('prevSolution').disabled=index<=0;
+  $('nextSolution').disabled=index<0||index>=group.length-1;
+  refreshResultColors();
+}
+async function copyText(button,text,iconOnly=false) {
+  try {
+    await navigator.clipboard.writeText(text);
+    buttonContent(button,iconOnly?'':'已复制','check'); button.title='已复制';
+    setTimeout(()=>{
+      if(!button.isConnected) return;
+      buttonContent(button,iconOnly?'':'复制解法','copy'); button.title=button.getAttribute('aria-label')||'复制解法';
+    },1200);
+  } catch { $('status').textContent='复制失败，请检查剪贴板权限'; }
+}
+function appendCopy(row,text,label) {
+  const b=document.createElement('button'); b.type='button'; b.className='icon-button copy-inline';
+  b.title=b.ariaLabel=label; buttonContent(b,'','copy');
+  b.onclick=e=>{e.stopPropagation();copyText(b,text,true);}; row.querySelector('.len').appendChild(b);
+}
+
+function renderNet(st, centers) {
+  const net = $('net');
+  net.innerHTML = '';
+  const faces = faceletColors(st, centers);
+  const layout = [[null, 'U', null, null], ['L', 'F', 'R', 'B'], [null, 'D', null, null]];
+  for (const row of layout) {
+    for (const f of row) {
+      const div = document.createElement('div');
+      div.className = 'face' + (f ? '' : ' hidden');
+      if (f) {
+        div.dataset.face = f;
+        faces[f].forEach((color, i) => {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.style.background = COLORS[color]; cell.dataset.color = color; cell.dataset.index = i;
+          cell.title = `${f}${i + 1} · ${COLOR_CN[color]}`;
+          div.appendChild(cell);
+        });
+      }
+      net.appendChild(div);
+    }
+  }
+}
+function stateAt(scramble, steps, upto, inspection) {
+  return viewAt([scramble, inspection || '', ...steps.slice(0, upto).map(s => s.alg)].filter(Boolean).join(' '));
+}
+function stepTag(s) {
+  const stage = s.stage;
+  if (stage === 'F2L') return `F2L - ${s.slot}${s.marked ? ' - 标态' : ''}${s.newPairs > 1 ? ' - 多组×' + s.newPairs : ''}`;
+  if (stage === 'ZBLS') return `ZBLS - ${s.slot}`;
+  if (stage === 'ZBLL') {
+    const m = /^([A-Za-z]+)(\d+)$/.exec(s.caseId || '');
+    return m ? `ZBLL - ${m[1].toUpperCase()} ${m[2]}` : 'ZBLL';
+  }
+  if (stage === 'OLL') return `OLL - ${String(s.caseId || '').replace(/^OLL\s*/i, '') || '?'}`;
+  if (stage === 'PLL') return `PLL - ${s.caseId || '?'}`;
+  if (stage === 'COLL') return `COLL - ${String(s.caseId || '').replace(/^COLL\s*/i, '') || '?'}`;
+  if (stage === 'OLLCP') {
+    const m = /^OLLCP(\d+)\s+(\d+)$/i.exec(s.caseId || '');
+    return m ? `OLLCP ${m[1]}-${m[2]}` : 'OLLCP';
+  }
+  if (stage === '1LLL') {
+    const m = /^1LLL\s+(\d+)\s+(\d+)$/i.exec(s.caseId || '');
+    return m ? `1LLL ${m[1]}-${m[2]}` : '1LLL';
+  }
+  if (['VLS', 'WV', 'SV', 'CLS', 'OLS'].includes(stage)) {
+    const rest = String(s.caseId || '').replace(new RegExp('^' + stage + '\\s*', 'i'), '');
+    return rest ? `${stage} - ${rest}` : stage;
+  }
+  return stage;
+}
+function renderSteps(res) {
+  const box = $('steps');
+  highlightedMove = -1; highlightedToken = null; highlightedStep = null;
+  box.innerHTML = '';
+  if (!res) { box.innerHTML = '<div class="empty">没有找到解。</div>'; return; }
+  const inspection = document.createElement('div');
+  inspection.className = 'step Inspection';
+  inspection.innerHTML = `<div class="tag">观察转体</div><div class="alg">${res.inspection || '无需转体'}</div><div class="len">0</div>`;
+  inspection.dataset.move = moveForStage(0);
+  if (res.inspection) renderMoveTokens(inspection.querySelector('.alg'), res.inspection, 0);
+  inspection.onclick = () => seekPlaybackMove(+inspection.dataset.move);
+  if(res.inspection) appendCopy(inspection,res.inspection,'复制观察转体');
+  box.appendChild(inspection);
+  if (!res.steps.length) {
+    const done = document.createElement('div');
+    done.className = 'step Cross';
+    done.innerHTML = '<div class="tag">目标</div><div class="alg">已完成</div><div class="len">0</div>';
+    box.appendChild(done);
+  }
+  let rootPath=[normalizedScramble(),res.inspection||''].filter(Boolean).join(' ');
+  res.steps.forEach((s, i) => {
+    rootPath=[rootPath,s.alg].filter(Boolean).join(' ');
+    const div = document.createElement('div');
+    div.className = 'step ' + s.stage;
+    const tag = stepTag(s) + (s.internalRotation ? ' - 内部转体' : '');
+    const h = S.htmOf(s.alg.split(' '));
+    const extra = s.actualPairs > (res.preSolvePairs ?? 4) ? ` - 顺带多解 ${s.actualPairs - res.preSolvePairs} 组` : '';
+    const shortTag = s.stage;
+    const slots = s.stage.endsWith('Cross') ? completedSlots(rootPath) : [];
+    const detail = s.stage.endsWith('Cross') ? slots.join('+') : s.stage === 'F2L'
+      ? [s.slot||'',s.marked ? '标态' : '',s.newPairs>1?`多组×${s.newPairs}`:'',s.internalRotation?'内部转体':''].filter(Boolean).join(' · ')
+      : tag.replace(shortTag, '').replace(/^\s*[-·]\s*/, '');
+    div.innerHTML = `<div class="tag">${shortTag}<small>${[detail,extra.replace(/^\s*-\s*/,'')].filter(Boolean).join(' · ')}</small></div><div class="alg">${s.alg}</div><div class="len">${h}</div>`;
+    if(slots.length) div.querySelector('small').title='预解完成后的实际槽位';
+    div.dataset.move = moveForStage(i + 1);
+    renderMoveTokens(div.querySelector('.alg'), s.alg, moveForStage(i));
+    div.onclick = () => seekPlaybackMove(+div.dataset.move);
+    appendCopy(div,s.alg,`复制 ${s.stage} 解法`);
+    box.appendChild(div);
+  });
+  renderStageMarkers();
+}
+function renderMoveTokens(container, alg, offset) {
+  container.replaceChildren();
+  alg.split(/\s+/).filter(Boolean).forEach((token, i) => {
+    if (i) container.appendChild(document.createTextNode(' '));
+    const span = document.createElement('span'); span.className = 'move-token';
+    span.dataset.move = offset + i + 1; span.textContent = token; container.appendChild(span);
+  });
+}
+function updateMoveHighlight() {
+  let move = playbackMove;
+  if (twistyView === '3d' && !twistyRefreshing && twistySignature === `${normalizedScramble()}|${twistyAlg()}` &&
+      twistyTimestamp > (twistyTimes[twistyMove] ?? 0) + 0.001) move = twistyMove + 1;
+  if (highlightedMove === move) return;
+  highlightedToken?.classList.remove('current-move'); highlightedToken?.removeAttribute('aria-current');
+  highlightedStep?.classList.remove('current-phase');
+  highlightedMove = move;
+  highlightedToken = $('steps').querySelector(`.move-token[data-move="${move}"]`);
+  highlightedStep = highlightedToken?.closest('.step') || null;
+  highlightedToken?.classList.add('current-move'); highlightedToken?.setAttribute('aria-current', 'true');
+  highlightedStep?.classList.add('current-phase');
+}
+function replay() {
+  seekPlaybackMove(+$('stepRange').value);
+}
+function seekPlaybackMove(move) {
+  if (!lastResult) return;
+  const result = lastResult;
+  pausePlayback();
+  showPlaybackMove(move);
+  if (twistyView === '3d') refreshTwisty().then(() => { if (lastResult === result) seekTwistyMove(move); });
+}
+
+// ---------- 2D / 3D view ----------
+let twisty = null, twistyLoading = null, twistyIndexer = null, twistyRange = null;
+let twistyTotal = 0, twistyView = '2d', twistyMove = 0, twistyTimes = [], twistyTimestamp = 0;
+let twistySignature = '', twistyRefresh = null, twistyRevision = 0, twistyPlaying = false;
+let playbackMove = 0, twistyRefreshing = false;
+let playback2dTimer = null;
+let highlightedMove = -1, highlightedToken = null, highlightedStep = null;
+const twistyAlg = () => !lastResult ? '' : [lastResult.inspection, ...lastResult.steps.map(s => s.alg)].filter(Boolean).join(' ');
+const playbackTokens = () => twistyAlg().split(/\s+/).filter(Boolean);
+const normalizedScramble = () => $('scramble').value.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' ');
+function moveForStage(stepIndex) {
+  if (!lastResult) return 0;
+  return [lastResult.inspection, ...lastResult.steps.slice(0, stepIndex).map(s => s.alg)].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+}
+function renderStageMarkers() {
+  const box = $('stageMarkers'); box.replaceChildren();
+  if (!lastResult) return;
+  const total = playbackTokens().length, nodes = new Map([[0, '起点']]);
+  const inspection = moveForStage(0);
+  if (inspection) nodes.set(inspection, '观察完成');
+  lastResult.steps.forEach((step, i) => nodes.set(moveForStage(i + 1), `${stepTag(step)} 完成`));
+  const list = [...nodes];
+  list.forEach(([move, label], i) => {
+    const button = document.createElement('button'); button.type = 'button';
+    button.className = 'stage-marker'; button.dataset.move = move;
+    button.style.left = `${total ? move / total * 100 : 0}%`;
+    const gap = Math.min(i ? move - list[i - 1][0] : Infinity, i + 1 < list.length ? list[i + 1][0] - move : Infinity);
+    button.style.setProperty('--hit-width', `${total && Number.isFinite(gap) ? gap / total * 100 : 100}%`);
+    button.title = `${label} · ${move}/${total}`; button.setAttribute('aria-label', button.title);
+    button.onclick = () => seekPlaybackMove(move); box.appendChild(button);
+  });
+}
+function showPlaybackMove(k) {
+  const tokens = playbackTokens();
+  playbackMove = Math.max(0, Math.min(k, tokens.length));
+  const prefix = tokens.slice(0, playbackMove).join(' ');
+  const view = stateAt(normalizedScramble(), prefix ? [{ alg: prefix }] : [], prefix ? 1 : 0, '');
+  renderNet(view.st, view.centers);
+  $('stepRange').value = playbackMove;
+  $('stepLabel').textContent = `${playbackMove}/${tokens.length}`;
+  $('stepLabel').title = playbackMove <= moveForStage(0) ? '观察转体'
+    : lastResult?.steps.find((_, i) => moveForStage(i + 1) >= playbackMove)?.stage || 'start';
+  $('stepRange').closest('.timeline-track').style.setProperty('--playback-progress', `${tokens.length ? playbackMove / tokens.length * 100 : 0}%`);
+  for (const marker of $('stageMarkers').children) {
+    marker.classList.toggle('past', +marker.dataset.move < playbackMove);
+    marker.classList.toggle('current', +marker.dataset.move === playbackMove);
+    if (+marker.dataset.move === playbackMove) marker.setAttribute('aria-current', 'step'); else marker.removeAttribute('aria-current');
+  }
+  updateMoveHighlight();
+  updatePlaybackButtons();
+}
+function updatePlaybackButtons() {
+  const hasMoves = !!twistyAlg();
+  const playing = twistyView === '2d' ? playback2dTimer !== null : twistyPlaying;
+  $('prevMove').disabled = !hasMoves || playing || (twistyView === '3d' ? twistyTimestamp <= (twistyRange?.start ?? 0) : playbackMove <= 0);
+  $('nextMove').disabled = !hasMoves || playing || (twistyView === '3d' ? twistyMove >= twistyTotal : playbackMove >= playbackTokens().length);
+  $('playMoves').disabled = !hasMoves || playing;
+  $('pauseMoves').disabled = !playing;
+}
+function pausePlayback() {
+  clearTimeout(playback2dTimer); playback2dTimer = null;
+  twisty?.pause();
+  updatePlaybackButtons();
+}
+function play2d() {
+  pausePlayback();
+  const result = lastResult;
+  if (!result || !playbackTokens().length) return;
+  if (playbackMove >= playbackTokens().length) showPlaybackMove(0);
+  const advance = () => {
+    if (lastResult !== result || twistyView !== '2d') { pausePlayback(); return; }
+    showPlaybackMove(playbackMove + 1);
+    if (playbackMove >= playbackTokens().length) pausePlayback();
+    else playback2dTimer = setTimeout(advance, 600);
+  };
+  playback2dTimer = setTimeout(advance, 600);
+  updatePlaybackButtons();
+}
+function moveAtTimestamp(timestamp) {
+  let index = 0;
+  while (index < twistyTotal && twistyTimes[index + 1] <= timestamp + 0.001) index++;
+  return index;
+}
+async function ensureTwisty() {
+  if (twisty) return twisty;
+  if (!twistyLoading) twistyLoading = (async () => {
+    const m = await import('./vendor/cubing/twisty/index.js');
+    twisty = new m.TwistyPlayer({ puzzle: '3x3x3', visualization: '3D', controlPanel: 'none', background: 'none' });
+    twisty.indexer = 'simple';
+    twisty.style.width = '100%'; twisty.style.height = '100%';
+    $('twisty').appendChild(twisty);
+    twisty.experimentalModel.playingInfo.addFreshListener(info => {
+      twistyPlaying = info.playing;
+      updatePlaybackButtons();
+    });
+    twisty.experimentalModel.detailedTimelineInfo.addFreshListener(info => {
+      twistyTimestamp = info.timestamp;
+      twistyMove = moveAtTimestamp(info.timestamp);
+      if (twistyView === '3d' && lastResult && !twistyRefreshing && playbackMove !== twistyMove) showPlaybackMove(twistyMove);
+      if (twistyView === '3d' && lastResult) updateMoveHighlight();
+      updatePlaybackButtons();
+    });
+    return twisty;
+  })();
+  return twistyLoading;
+}
+async function refreshTwisty() {
+  if (!twisty) return;
+  const scramble = normalizedScramble(), alg = twistyAlg(), signature = `${scramble}|${alg}`;
+  if (scramble.split(' ').filter(Boolean).some(t => !C.MOVES.has(t))) return;
+  if (signature === twistySignature && twistyRefresh) return twistyRefresh;
+  twistySignature = signature;
+  const revision = ++twistyRevision;
+  twistyRefreshing = true;
+  twisty.pause();
+  twisty.experimentalSetupAlg = scramble;
+  twisty.experimentalSetupAnchor = 'start';
+  twisty.alg = alg;
+  twisty.timestamp = 0;
+  twistyRefresh = (async () => {
+    const [indexer, timeline] = await Promise.all([twisty.experimentalModel.indexer.get(), twisty.experimentalModel.detailedTimelineInfo.get()]);
+    if (revision !== twistyRevision) return;
+    twistyIndexer = indexer;
+    twistyTotal = indexer.numAnimatedLeaves();
+    twistyRange = timeline.timeRange;
+    twistyTimes = Array.from({ length: twistyTotal + 1 }, (_, i) => i === twistyTotal ? timeline.timeRange.end : indexer.indexToMoveStartTimestamp(i));
+    twistyMove = 0; twistyTimestamp = 0;
+    twistyRefreshing = false;
+    updatePlaybackButtons();
+  })();
+  return twistyRefresh;
+}
+function seekTwistyMove(k) {
+  if (!twisty || !twistyIndexer) return;
+  k = Math.max(0, Math.min(Number.isFinite(k) ? k : 0, twistyTotal));
+  twisty.pause();
+  twistyMove = k;
+  twistyTimestamp = twistyTimes[k] ?? 0;
+  twisty.timestamp = twistyTimestamp;
+  showPlaybackMove(k);
+  updatePlaybackButtons();
+}
+function stepBy(dir) {
+  pausePlayback();
+  if (lastResult) showPlaybackMove(playbackMove + dir);
+}
+async function animateTwistyMove(direction) {
+  const result = lastResult;
+  await refreshTwisty();
+  if (!result || lastResult !== result || twistyView !== '3d') return;
+  const info = await twisty.experimentalModel.detailedTimelineInfo.get();
+  if ((direction > 0 && info.atEnd) || (direction < 0 && info.atStart)) return;
+  twisty.pause();
+  await twisty.experimentalModel.playingInfo.get();
+  if (lastResult !== result || twistyView !== '3d') return;
+  // Use cubing.js's own forward/backward animation and move boundaries.
+  twisty.experimentalModel.playingInfo.set({ playing: true, direction, untilBoundary: 'move', loop: false });
+}
+async function setView(view) {
+  const move = playbackMove, result = lastResult;
+  pausePlayback();
+  twistyView = view;
+  for (const b of $('viewToggle').querySelectorAll('button')) b.classList.toggle('on', b.dataset.view === view);
+  $('net').style.display = view === '2d' ? 'grid' : 'none';
+  $('twisty').style.display = view === '3d' ? 'block' : 'none';
+  $('twisty').hidden = view !== '3d';
+  if (view === '3d') {
+    await ensureTwisty();
+    await refreshTwisty();
+    if (twistyView === '3d' && lastResult === result) seekTwistyMove(move);
+  } else if (lastResult) showPlaybackMove(move);
+  updatePlaybackButtons();
+}
+$('viewToggle').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); };
+$('playMoves').onclick = async () => {
+  if (twistyView === '2d') { play2d(); return; }
+  const result = lastResult;
+  await ensureTwisty();
+  await refreshTwisty();
+  if (!twistyTotal || twistyView !== '3d' || lastResult !== result) return;
+  if (twistyMove >= twistyTotal) seekTwistyMove(0);
+  twisty.play();
+};
+$('pauseMoves').onclick = pausePlayback;
+$('prevMove').onclick = async () => {
+  if (twistyView !== '3d') return stepBy(-1);
+  await animateTwistyMove(-1);
+};
+$('nextMove').onclick = async () => {
+  if (twistyView !== '3d') return stepBy(1);
+  await animateTwistyMove(1);
+};
+const selectedColors = () => [...document.querySelectorAll('#colors input:checked')].map((x) => x.value);
+function facesSet() {
+  const all = [...document.querySelectorAll('#faces input')];
+  const on = all.filter((x) => x.checked).map((x) => x.value);
+  return on.length === all.length ? null : new Set(on);
+}
+function readPreMaxDepth() {
+  const input = $('preMaxDepth');
+  const value = Number(input.value);
+  const depth = Number.isFinite(value) && value >= 1 ? Math.min(18, Math.trunc(value)) : 12;
+  input.value = String(depth);
+  return depth;
+}
+function readTargetMaxHtm() {
+  const input=$('preMaxDepth'),value=Number(input.value);
+  const limit=Number.isFinite(value)&&value>=0?Math.min(120,Math.trunc(value)):12;
+  input.value=String(limit);return limit;
+}
+$('preMaxDepth').addEventListener('change',()=>Object.hasOwn(PRE_TARGETS,$('target').value)?readTargetMaxHtm():readPreMaxDepth());
+function optsFromUI(scale = 1) {
+  const e = +$('effort').value;
+  const profile = searchProfile(e);
+  const target = $('target').value;
+  const crossOnly = Object.hasOwn(PRE_TARGETS, target);
+  const marked = target.endsWith('-marked') || (!crossOnly && PRE_MARKED.has($('xc').value));
+  const totalHtm=crossOnly?readTargetMaxHtm():+$('maxhtm').value;
+  return {
+    ...profile, beam: Math.round(profile.beam * scale), crossCand: [2, 3, 4, 6, 10][e - 1],
+    maxRot: +$('maxrot').value, maxHtm: totalHtm,
+    faces: facesSet(), xcross: crossOnly ? PRE_TARGETS[target] : (PRE_XCROSS[$('xc').value] ?? 0), xcrossMarked: marked, compute: true,
+    target: crossOnly ? 'cross' : target, resultCount: Math.max(1, Math.min(50, +$('resultCount').value || 1)),
+    mode: crossOnly ? 'zb' : $('mode').value,
+    directWide: true,
+    preContinueToDepth: false,
+    preMaxDepth: crossOnly?Math.min(18,totalHtm||18):readPreMaxDepth(),
+    preThreads: 4,
+    engine: SEARCH_ENGINE,
+    extensions: crossOnly ? [] : [...document.querySelectorAll('#cfopExtensions input:checked')].map(x => x.value),
+    wMcc: +$('objective').value,
+    objective: +$('objective').value === 1 ? 'mcc' : 'htm',
+  };
+}
+function paint(res, dt) {
+  pausePlayback();
+  playbackMove = 0;
+  lastResult = res;
+  const displayed = candidates.find(c => c.result === res || (c.result.equivalents || []).includes(res));
+  if (displayed) {
+    resultColor=displayed.result.color;
+    activeKey = displayed.key;
+    selectedByColor.set(resultColor,activeKey);
+    for (const row of $('solutions').querySelectorAll('.item')) row.classList.toggle('active', row.dataset.key === activeKey);
+  }
+  $('copyResult').disabled = !res; $('exportResults').disabled = !res;
+  renderEquivalents(res); refreshHistory();
+  refreshSolutionNavigation();
+  if (!res) {
+    $('status').innerHTML = '<span class="err">没找到符合条件的解（可加底色、提高强度或放宽限制）。</span>';
+    $('sTotal').textContent = '–'; $('sMcc').textContent = '–';
+    renderSteps(null); $('stageMarkers').replaceChildren(); $('sliderWrap').style.display = 'none';
+    if (twisty) refreshTwisty();
+    updatePlaybackButtons();
+    return;
+  }
+  $('sTotal').textContent = res.htm;
+  $('sMcc').textContent = res.mcc != null ? res.mcc : '–';
+  $('status').textContent = `${activeSearch ? '搜索中 · ' : ''}${dt ? dt + ' ms · ' : ''}${res.color ? COLOR_CN[res.color] + '底 · ' : ''}${res.steps.length} 段 · 转体 ${res.rot}`;
+  renderSteps(res);
+  const r = $('stepRange');
+  r.max = playbackTokens().length; r.value = moveForStage(0);
+  $('sliderWrap').style.display = 'flex';
+  replay();
+}
+async function runPreSolve() {
+  const scramble = $('scramble').value.trim().replace(/\s+/g, ' '), colors = selectedColors();
+  if (!scramble || !colors.length) { $('status').textContent = '请输入打乱并选择底色。'; return; }
+  const k = PRE_TARGETS[$('target').value];
+  const xcrossMarked = $('target').value.endsWith('-marked');
+  const {preMaxDepth:maxDepth,maxHtm}=optsFromUI();
+  const resultCount = Math.max(1, Math.min(50, +$('resultCount').value || 1));
+  const objective = +$('objective').value === 1 ? 'mcc' : 'htm';
+  const maxRot = Math.max(0, Math.min(12, +$('maxrot').value || 0));
+  const effort = +$('effort').value || 3;
+  const budgetMs = [2000, 5000, 10000, 20000, 40000][effort - 1];
+  pausePlayback(); historyReturnView = null;
+  const search = { worker: new Worker(SEARCH_ENGINE === 'legacy' ? './legacy-presearch-worker.mjs' : './exhaustive-worker.mjs', { type: 'module' }), deep: false, cancelled: false, resolve: null };
+  activeSearch = search; candidates = [];
+  setAction('solve','停止','stop'); $('deep').disabled = true;
+  activeKey = null; $('solutions').replaceChildren(); $('solutionsWrap').style.display = 'none'; collapseSolutions();
+  updateCandidates();
+  $('status').textContent = '搜索中'; $('preDiagnostics').textContent = '';
+  $('searchProgress').textContent = '';
+  let error = null;
+  try {
+    for (const color of colors) {
+      if (search.cancelled) break;
+      const preOpts = { target: 'cross', xcross: k, xcrossMarked, objective, mode: 'zb', preMaxDepth: maxDepth, maxRot, maxHtm, faces: facesSet() };
+      const reply = await new Promise(resolve => {
+        search.resolve = resolve;
+        search.worker.onmessage = ({ data }) => {
+          if (search.cancelled) return;
+          if (!data.progress) { search.resolve = null; resolve(data); return; }
+          const incoming=(data.results||[]).map(r=>({...r,color,target:'cross',objective}));
+          rememberResults(scramble, color, preOpts, incoming);
+          const other = candidates.filter(c => c.result.color !== color);
+          storeCandidates(scramble,[...other.map(c=>c.result),...incoming],resultCount);
+          updateCandidates();
+          if (activeCandidate()&&!search.selectionPinned) paint(activeCandidate().result, 0);
+          if (data.diagnostics) {
+            const d = data.diagnostics;
+            const ok = d.provedOptimal ? `已证明 ≤${Math.max(0, d.provedDepth)} 步无解` : `已搜至 ${Math.max(0, d.provedDepth)} 步（未证完）`;
+            $('preDiagnostics').textContent = d.kind === 'target-aware' ? `${d.provedOptimal ? '预解步数最优已证' : '当前最佳，未证明最优'} · 上限 ${d.maxDepth} 步 · ${d.nodes} 节点 · ${d.framesTried} 个观察朝向 · ${d.generatedRoots} 个预解 · 建表 ${d.warmupMs} ms` : `${ok} · 正在搜索第 ${Math.max(0, d.lastDepth)} 步 · ${d.nodes} 节点 · ${d.ms} ms · ${d.solutions} 个候选`;
+          }
+          $('status').textContent = '搜索中';
+        };
+        search.worker.onerror = event => { search.resolve = null; resolve({ error: event.message || '搜索线程出错' }); };
+        search.worker.postMessage({ scramble, color, k, xcrossMarked, maxDepth, faces: facesSet() ? [...facesSet()] : null, resultCount, objective, maxRot, maxHtm, budgetMs, ...searchProfile(effort), seedResults: rememberResults(scramble, color, preOpts, []) });
+      });
+      if (reply.error) { error = reply.error; break; }
+      if (reply.results) {
+        rememberResults(scramble, color, preOpts, reply.results);
+        storeCandidates(scramble,[...candidates.filter(c=>c.result.color!==color).map(c=>c.result),...reply.results.map(r=>({...r,color,target:'cross',objective}))],resultCount);
+        updateCandidates(); if (activeCandidate()&&!search.selectionPinned) paint(activeCandidate().result, 0);
+      }
+      if (reply.diagnostics) {
+        const d = reply.diagnostics;
+        $('preDiagnostics').textContent = `${d.provedOptimal ? '步数最优已证' : '未证明最优'} · 证明深度 ${Math.max(0, d.provedDepth)} 步 · ${d.nodes} 节点 · ${d.ms} ms · ${d.generatedRoots ?? d.solutions} 个预解 · 建表 ${d.warmupMs ?? 0} ms${d.complete ? ' · 搜索范围完成' : ' · 未覆盖部分仍受预算限制'}`;
+      }
+    }
+  } finally {
+    search.worker.terminate(); activeSearch = null;
+    setAction('solve','求解','search'); $('deep').disabled = false;
+    refreshHistory();
+  }
+  if ($('scramble').value.trim().replace(/\s+/g, ' ') !== scramble) return;
+  if (error) $('status').textContent = `搜索出错：${error}`;
+  else if (search.cancelled) $('status').textContent = '已停止，结果未搜索完整';
+  else $('status').textContent = '搜索结束（按所选目标与动作集合；初始观察转体不计分）';
+}
+
+async function run(deep, preSolveInput = null) {
+  if (activeSearch) {
+    if (deep === activeSearch.deep) {
+      activeSearch.cancelled = true;
+      activeSearch.worker.terminate();
+      if (activeSearch.resolve) activeSearch.resolve({ cancelled: true });
+    }
+    return;
+  }
+  if (deep) return runContinuous();
+  if (SEARCH_ENGINE==='legacy' && Object.hasOwn(PRE_TARGETS, $('target').value)) return runPreSolve();
+  const sc = $('scramble').value.trim().replace(/\s+/g, ' ');
+  if (!sc) return;
+  const colors = selectedColors();
+  if (!colors.length) { $('status').textContent = '请选择至少一个底色。'; return; }
+  pausePlayback(); historyReturnView = null;
+  const search = { worker: acquireSolverWorker(), deep, cancelled: false, resolve: null };
+  activeSearch = search;
+  $('solve').disabled = deep;
+  setAction('solve',deep?'求解':'停止',deep?'search':'stop');
+  $('deep').disabled = !deep;
+  setAction('deep',deep?'停止':'极限',deep?'stop':'spark');
+  $('status').textContent = deep ? '持续搜索中' : '搜索中';
+  const t0 = performance.now();
+  candidates = [];
+  activeKey = null; $('solutions').replaceChildren();
+  $('solutionsWrap').style.display = 'none'; collapseSolutions();
+  updateCandidates();
+  $('preDiagnostics').textContent = '';
+  $('searchProgress').textContent = '';
+  let best = null;
+  let error = null;
+  const diagnosticLines = [];
+  const showDiagnostics = (items, color) => {
+    for (const d of items || []) {
+      const kind = d.k < 0 ? '自动比较' : d.k ? `${'X'.repeat(d.k)}Cross` : 'Cross';
+      if (d.zbTotal?.searches) diagnosticLines.push(`${COLOR_CN[color]}底 ZBLS 全场：${d.zbTotal.searches} 状态 · ${d.zbTotal.nodes} 节点 · ${d.zbTotal.hits} 命中 · 缓存 ${d.zbTotal.cached}`);
+      if (d.kind === 'target-aware') {
+        const name = d.target === 'f2l' ? 'F2L' : d.target === 'full' ? '完整复原' : kind;
+        diagnosticLines.push(`${COLOR_CN[color]}底 ${name}：${d.nodes} 节点 · ${d.framesTried} 个观察朝向 · 生成 ${d.generatedRoots} / 评估 ${d.evaluatedRoots} 个预解 · F2L展开 ${d.macroNodes} / 末层评估 ${d.llEvaluations} · 搜索 ${d.ms} ms / 建表 ${d.warmupMs} ms · ${d.provedOptimal?'当前最短 HTM 已证；候选采样另计':'当前最佳，未证明全局最优'}`);
+      } else if (d.kind === 'wide') {
+        const reason = { nodes: '达到节点预算', candidates: '达到候选上限', depth: '完成设定深度' }[d.stopped] || d.stopped;
+        const complete = d.completedDepth < 0 ? '无' : `${d.completedDepth} 步`;
+        diagnosticLines.push(`${COLOR_CN[color]}底 ${kind} 宽层搜索（${d.threads || 1} 线程，${d.elapsedMs ?? '–'} ms）：${d.nodes} 节点，尝试至 ${d.lastDepth} 步，本策略完成至 ${complete}；${reason}，${d.solutions} 个预解${d.maxEvaluation ? `（最多继续评估 ${d.maxEvaluation} 个）` : ''}`);
+      } else if (d.kind === 'face') {
+        const capped = d.combos.filter(c => c.stopped === 'nodes').length;
+        const candidateCapped = d.combos.filter(c => c.stopped === 'candidates').length;
+        const depth = Math.max(0, ...d.combos.map(c => c.lastDepth));
+        diagnosticLines.push(`${COLOR_CN[color]}底 ${kind} 面转搜索（${d.elapsedMs ?? '–'} ms）：${d.combos.reduce((n, c) => n + c.nodes, 0)} 节点，尝试至 ${depth} 步；${capped} 组触及节点上限，${candidateCapped} 组触及候选上限`);
+      }
+    }
+    $('preDiagnostics').textContent = diagnosticLines.slice(-12).join('\n');
+  };
+  const incorporate = (results, color, opts) => {
+    if (search.cancelled || $('scramble').value.trim().replace(/\s+/g, ' ') !== sc) return;
+    rememberResults(sc, color, opts, results || []);
+    const incoming=(results||[]).map(r=>({...r,color,target:opts.target,objective:opts.objective}));
+    // A later message can add equivalent executions to an unchanged primary
+    // algorithm. Merge the whole group rather than skipping its repeated key.
+    storeCandidates(sc,[...candidates.map(c=>c.result),...incoming],opts.resultCount);
+    updateCandidates();
+    best = activeCandidate()?.result || null;
+    if (best && !search.selectionPinned) paint(best, Math.round(performance.now() - t0));
+  };
+  const askWorker = (color, opts) => new Promise(resolve => {
+    const seeds = rememberResults(sc, color, opts, []);
+    if (seeds.length) incorporate(seeds, color, opts);
+    search.resolve = resolve;
+    search.worker.onmessage = event => {
+      if (search.cancelled) return;
+      if (event.data.progress) { showDiagnostics(event.data.diagnostics, color); incorporate(event.data.results, color, opts); return; }
+      search.resolve = null; resolve(event.data);
+    };
+    search.worker.onerror = event => { search.resolve = null; resolve({ error: event.message || '求解线程出错' }); };
+    search.worker.postMessage({ scramble: sc, color, opts: { ...opts, seedResults: seeds } });
+  });
+  try {
+    for (let round = 0; !search.cancelled && round === 0; round++) {
+      for (const color of colors) {
+        if (search.cancelled) break;
+        const opts = optsFromUI();
+        if (preSolveInput) opts.preSolveInput = preSolveInput;
+        const reply = await askWorker(color, opts);
+        if (reply.cancelled) break;
+        if (reply.error) { error = reply.error; search.cancelled = true; break; }
+        showDiagnostics(reply.diagnostics, color);
+        incorporate(reply.results, color, opts);
+      }
+    }
+  } finally {
+    if (!search.cancelled && !error) {
+      search.worker.onmessage = search.worker.onerror = null;
+      retainedSolverWorker = search.worker;
+    } else search.worker.terminate();
+    activeSearch = null;
+    $('solve').disabled = false;
+    setAction('solve','求解','search');
+    $('deep').disabled = false;
+    setAction('deep','极限','spark');
+    refreshHistory();
+  }
+  if ($('scramble').value.trim().replace(/\s+/g, ' ') !== sc) return;
+  if ((best || !search.cancelled) && !search.selectionPinned) paint(best, Math.round(performance.now() - t0));
+  else $('status').textContent = search.cancelled?'已停止':'搜索结束';
+  if (search.cancelled && !error) {
+    $('status').textContent = '已停止，结果未搜索完整';
+    diagnosticLines.push('搜索由用户停止；当前分支可能尚未完成。');
+    $('preDiagnostics').textContent = diagnosticLines.slice(-12).join('\n');
+  }
+  if (error) $('status').textContent = `求解出错：${error}`;
+  else if(!search.cancelled&&Object.hasOwn(PRE_TARGETS,$('target').value)) $('status').textContent='搜索结束（按所选目标与动作集合；初始观察转体不计分）';
+}
+async function runContinuous() {
+  const scramble = normalizedScramble(), colors = selectedColors(), opts = optsFromUI();
+  if (!scramble || !colors.length) { $('status').textContent = '请输入打乱并选择底色。'; return; }
+  pausePlayback(); historyReturnView = null;
+  const search = { worker: acquireSolverWorker(), deep: true,
+    cancelled: false, paused: false, resolve: null, diagnostics: [], elapsedMs: 0 };
+  activeSearch = search; candidates = []; activeKey = null; lastResult = null;
+  updateCandidates(); collapseSolutions();
+  $('solve').disabled = true; setAction('deep','停止','stop');
+  $('continuousControls').hidden = false; $('pauseSearch').disabled = false; setAction('pauseSearch','暂停','pause');
+  $('status').textContent = '持续搜索初始化中'; $('preDiagnostics').textContent = '';
+  $('searchProgress').textContent = '建立搜索任务，保留各分支进度';
+  let error = null, finalReply = null;
+  try {
+    await new Promise(resolve => {
+      search.resolve = resolve;
+      search.worker.onmessage = ({ data }) => {
+        if (search.cancelled || activeSearch !== search) return;
+        if (data.error) { error = data.error; resolve(); return; }
+        search.paused = !!data.paused; search.diagnostics = data.diagnostics || [];
+        $('pauseSearch').disabled = !!data.initializing; setAction('pauseSearch',search.paused?'继续':'暂停',search.paused?'play':'pause');
+        storeCandidates(scramble,[...candidates.map(c=>c.result),...(data.results||[])],opts.resultCount);
+        updateCandidates();
+        const combined=candidates.map(c=>c.result);
+        for (const color of colors) rememberResults(scramble, color, opts, combined.filter(r => r.color === color));
+        const best = visibleCandidates()[0]?.result;
+        if (best) {
+          if (!search.selectionPinned) {
+            // Do not reset playback every time a progress counter arrives.
+            const execution = r => r && [r.inspection, ...r.steps.map(s => s.alg)].join('|');
+            if (execution(lastResult) !== execution(best)) paint(best, 0);
+            else { lastResult = best; renderEquivalents(best); }
+          }
+        }
+        refreshSolutionNavigation(); refreshHistory();
+        const ds = search.diagnostics, sum = name => ds.reduce((n, d) => n + (d[name] || 0), 0);
+        search.elapsedMs = sum('ms');
+        $('searchProgress').textContent = `有效搜索 ${Math.round(search.elapsedMs / 1000)} 秒 · 预解 ${sum('distinctRoots')} · 末层 ${sum('llEvaluations')}`;
+        $('status').textContent = data.initializing ? `建立${COLOR_CN[data.initializing]}底首批候选，可随时停止` : `${search.paused ? '已暂停，进度保留' : '搜索中'} · ${best ? `最佳 ${best.htm} HTM · ` : ''}未证明最优`;
+        $('preDiagnostics').textContent = ds.map(d => `${COLOR_CN[d.color]}底：新增预解节点 ${d.nodes} · 不同预解 ${d.distinctRoots} · 已续解预解 ${d.evaluatedRoots} · 等价预解合并 ${d.equivalentRoots}\nF2L 状态 ${d.macroNodes} · 插入尝试 ${d.macroCandidates} · 末层评估 ${d.llEvaluations} · 完成续解任务 ${d.tasksCompleted} · 分支轮换 ${d.continuationSwitches}\n待处理 ${d.queuedRoots} · 活动 ${d.activeRoots} · 保留 ${d.retainedRootContexts}/${d.rootCapacity} · 状态记录 ${d.retainedLabels}/${d.labelCapacity} · 保留 DFS 栈 ${d.retainedStacks} · 完成枚举任务 ${d.completedRootJobs}/${d.rootJobs}\n初始搜索 ${d.bootstrapMs} ms / ${d.bootstrapNodes} 节点（同会话有结果时复用，否则只运行一次） · 停止原因 ${d.stopped || '继续中'}`).join('\n\n');
+        if (data.finished) { finalReply = data; resolve(); }
+      };
+      search.worker.onerror = e => { error = e.message; resolve(); };
+      const seeds = colors.flatMap(color => rememberResults(scramble, color, opts, []));
+      search.worker.postMessage({ command: 'continuous-start', scramble, colors, opts: { ...opts, seedResults: seeds } });
+    });
+  } finally {
+    search.worker.terminate();
+    if (activeSearch === search) activeSearch = null;
+    $('solve').disabled = false; setAction('deep','极限','spark'); $('continuousControls').hidden = true;
+    refreshHistory();
+  }
+  if (normalizedScramble() !== scramble) return;
+  if (error) $('status').textContent = `搜索出错：${error}`;
+  else if (finalReply?.diagnostics.some(d => d.stopped === 'memory')) $('status').textContent = '达到内存记录上限，已保留当前最佳；未证明最优';
+  else $('status').textContent = search.cancelled ? '已停止，保留当前最佳；未证明最优' : '设定的预解与宏搜索范围已完成；未证明全局最优';
+}
+$('pauseSearch').onclick = () => {
+  if (!activeSearch?.deep) return;
+  $('pauseSearch').disabled = true;
+  activeSearch.worker.postMessage({ command: activeSearch.paused ? 'continuous-resume' : 'continuous-pause' });
+};
+function renderEquivalents(res) {
+  const group = candidates.find(c => c.result === res || (c.result.equivalents || []).includes(res))?.result || res;
+  const variants = group ? [group, ...(group.equivalents || [])].slice(0, 3) : [];
+  const box = $('equivalents'); box.replaceChildren();
+  $('equivalentsWrap').hidden = variants.length < 2;
+  if (variants.length < 2) { $('equivalentsWrap').open = false; return; }
+  $('equivalentsSummary').textContent = `等价手法 · ${variants.length} 种（同一方案）`;
+  variants.forEach((variant, i) => {
+    const button = document.createElement('button'); button.type = 'button';
+    button.className = 'item' + (variant === res ? ' active' : '');
+    button.textContent = `${i === 0 ? '主手法' : '手法 ' + (i + 1)} · ${variant.htm} HTM · MCC ${variant.mcc} · ${[variant.inspection, ...variant.steps.map(s => s.alg)].filter(Boolean).join(' / ')}`;
+    button.title = button.textContent; button.onclick = () => { if (activeSearch) activeSearch.selectionPinned = true; paint(variant, 0); }; box.appendChild(button);
+  });
+}
+$('copyResult').onclick = async () => {
+  if (!lastResult) return;
+  copyText($('copyResult'),formatSolutionText(normalizedScramble(),lastResult));
+};
+$('exportResults').onclick = () => {
+  if (!lastResult) return;
+  const opts = optsFromUI();
+  const blob = new Blob([JSON.stringify({ scramble: normalizedScramble(), options: { ...opts, faces: opts.faces ? [...opts.faces] : null },
+    selected: lastResult, results: candidates.map(c => c.result), diagnostics: $('preDiagnostics').textContent, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'cube-solutions.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('restoreBest').onclick = () => {
+  if (activeSearch) return;
+  pausePlayback();
+  if (historyReturnView) {
+    const saved = historyReturnView; historyReturnView = null;
+    candidates = saved.candidates; activeKey = saved.activeKey;
+    resultColor=saved.resultColor; selectedByColor.clear();
+    for(const [color,key] of saved.selections) selectedByColor.set(color,key);
+    updateCandidates();
+    if (saved.result) {
+      paint(saved.result, 0); showPlaybackMove(saved.move ?? saved.step);
+      if (twistyView === '3d') refreshTwisty().then(() => {
+        if (lastResult !== saved.result) return;
+        if (saved.view === '3d') twisty.timestamp = saved.timestamp;
+        else seekTwistyMove(saved.move ?? saved.step);
+      });
+    } else {
+      lastResult = null; $('steps').innerHTML = saved.emptySteps;
+      $('sTotal').textContent = '–'; $('sMcc').textContent = '–'; $('sliderWrap').style.display = 'none';
+      $('copyResult').disabled = true; $('exportResults').disabled = true;
+      renderEquivalents(null); refreshHistory();
+      const view = stateAt(normalizedScramble(), [], 0, ''); renderNet(view.st, view.centers);
+      $('stageMarkers').replaceChildren();
+      if (twisty) refreshTwisty(); updatePlaybackButtons();
+      refreshSolutionNavigation();
+    }
+    collapseSolutions(); if (saved.solutionsOpen) $('solutionsToggle').click();
+    $('solutions').scrollTop = saved.scrollTop;
+    $('equivalentsWrap').open = saved.equivalentsOpen;
+    $('status').textContent = saved.status;
+    return;
+  }
+  const entry = historyForUI(); if (!entry) return;
+  historyReturnView = { candidates, activeKey, result: lastResult, step: +$('stepRange').value,
+    resultColor,selections:[...selectedByColor],
+    timestamp: twistyTimestamp, move: playbackMove, view: twistyView, status: sourceText($('status')), emptySteps: $('steps').innerHTML,
+    solutionsOpen: !$('solutions').hidden, scrollTop: $('solutions').scrollTop,
+    equivalentsOpen: $('equivalentsWrap').open };
+  const historical=presentResult(normalizedScramble(),entry.result);
+  candidates = [{ key: `history|${entry.date}`, result: historical }]; activeKey = candidates[0].key;
+  updateCandidates(); paint(historical, 0); $('status').textContent = '已载入此配置的历史最佳';
+};
+function candidateLabel(item, i) {
+  const r = item.result;
+  const extra = r.steps.map(s => ({ COLL: 'coll', OLLCP: 'ollcp', '1LLL': '1lll', WV: 'wv', SV: 'sv', CLS: 'cls', VLS: 'vls' }[s.stage])).filter(Boolean);
+  const notes=resultNotes(r,normalizedScramble());
+  const techniques = ` · ${resultType(r)}${r.target==='full'?extra.map(x=>' · '+x).join(''):''}${notes?' · '+notes:''}`;
+  const flags = r.provedOptimal ? ' · 步数最优' : r.mccProved ? ' · MCC已证' : '';
+  const rootIndex=r.steps.findIndex(s=>s.stage.endsWith('Cross'));
+  const pairNames=rootIndex>=0?completedSlots([normalizedScramble(),r.inspection,...r.steps.slice(0,rootIndex+1).map(s=>s.alg)].filter(Boolean).join(' ')).join('+'):'';
+  return `${i + 1}. ${COLOR_CN[r.color]}底 · HTM ${r.htm} · MCC ${r.mcc}${pairNames ? ' · ' + pairNames : ''}${flags}${techniques}`;
+}
+function selectCandidate(key) {
+  const item = candidates.find(c => c.key === key);
+  if (!item||item.result.color!==resultColor) return;
+  if (activeSearch) activeSearch.selectionPinned = true;
+  activeKey = key;
+  const status = sourceText($('status'));
+  paint(item.result, 0);
+  if(activeSearch?.paused) $('status').textContent=`已暂停，进度保留 · ${COLOR_CN[item.result.color]}底 · ${item.result.htm} HTM`;
+  else if (/^(已停止|搜索结束)/.test(status)) $('status').textContent = status;
+  for (const el of $('solutions').querySelectorAll('.item')) el.classList.toggle('active', el.dataset.key === key);
+}
+function updateCandidates() {
+  const box = $('solutions');
+  box.replaceChildren();
+  if(!candidates.some(c=>c.result.color===resultColor)) resultColor=candidates[0]?.result.color||null;
+  const items=visibleCandidates();
+  if(activeSearch&&!activeSearch.selectionPinned) activeKey=items[0]?.key||null;
+  else if(!items.some(c=>c.key===activeKey)) activeKey=items.find(c=>c.key===selectedByColor.get(resultColor))?.key||items[0]?.key||null;
+  if(resultColor&&activeKey) selectedByColor.set(resultColor,activeKey);
+  if(items.length) {
+    const color=resultColor;
+    const group=document.createElement('div'); group.className='candidate-group'; group.dataset.color=color;
+    group.setAttribute('role','group'); group.setAttribute('aria-label',`${COLOR_CN[color]}底 TOP 排行`);
+    const heading=document.createElement('div'); heading.className='candidate-group-heading'; heading.appendChild(colorBadge(color));
+    const total=document.createElement('span'); total.className='group-total'; total.textContent=`TOP ${items.length}`; heading.appendChild(total);
+    group.appendChild(heading);
+    const columns=document.createElement('div'); columns.className='candidate-columns'; columns.setAttribute('aria-hidden','true');
+    ['#','HTM','MCC','方法','备注'].forEach((text,i)=>{
+      const span=document.createElement('span'); span.textContent=text;
+      span.className=['candidate-rank','candidate-metric','candidate-metric','candidate-method','candidate-notes'][i]; columns.appendChild(span);
+    }); group.appendChild(columns);
+    items.forEach((item, i) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'item candidate-row' + (item.key === activeKey ? ' active' : '');
+    row.dataset.key = item.key;
+    const label = candidateLabel(item, i);
+    const r = item.result;
+    [i + 1, r.htm, r.mcc ?? '–', r.target==='full'?resultType(r):'–', resultNotes(r,normalizedScramble())].forEach((value, col) => {
+      const span = document.createElement('span'); span.textContent = String(value);
+      span.className = ['candidate-rank', 'candidate-metric', 'candidate-metric', 'candidate-method', 'candidate-notes'][col];
+      row.appendChild(span);
+    });
+    row.title = label;
+    row.setAttribute('aria-label', label);
+    row.onclick = () => selectCandidate(item.key);
+    group.appendChild(row);
+  });
+    box.appendChild(group);
+  }
+  $('solutionCount').textContent = items.length ? String(items.length) : '';
+  $('solutionCount').title = `已找到 ${items.length} 条独立解法，最多显示 ${optsFromUI().resultCount} 条；数量受约束和搜索预算影响`;
+  $('solutionsWrap').style.display = items.length ? 'block' : 'none';
+  refreshSolutionNavigation();
+  // A pinned row may leave TOP as better answers arrive. Keep the displayed
+  // solution and navigation consistent by falling back within this color.
+  if(activeSearch?.selectionPinned&&lastResult?.color===resultColor&&items.length) {
+    const execution=r=>[r.inspection,...r.steps.map(s=>s.alg)].join('|');
+    if(!items.some(c=>[c.result,...c.result.equivalents||[]].some(r=>execution(r)===execution(lastResult)))) paint(activeCandidate().result,0);
+  }
+}
+function collapseSolutions() {
+  $('solutions').hidden = true;
+  $('solutionsToggle').classList.remove('open');
+  $('solutionsToggle').setAttribute('aria-expanded', 'false');
+  $('solutionsArrow').textContent = '▸';
+}
+$('solutionsToggle').onclick = () => {
+  const open = $('solutions').hidden;
+  $('solutions').hidden = !open;
+  $('solutionsToggle').classList.toggle('open', open);
+  $('solutionsToggle').setAttribute('aria-expanded', String(open));
+  $('solutionsArrow').textContent = open ? '▾' : '▸';
+};
+function chips(box, items, defaults) {
+  for (const it of items) {
+    const label = document.createElement('label');
+    label.className = 'chip' + (defaults.includes(it.v) ? ' on' : '');
+    label.innerHTML = `<input type="checkbox" ${defaults.includes(it.v) ? 'checked' : ''} value="${it.v}">`;
+    label.append(box.id==='colors'?colorBadge(it.v,false):document.createTextNode(it.label));
+    label.querySelector('input').onchange = (e) => { label.classList.toggle('on', e.target.checked); if(box.id==='colors') syncColorSelection(); };
+    box.appendChild(label);
+  }
+}
+async function newScramble() {
+  const revision=++scrambleRevision;
+  let s = null;
+  let source = '';
+  if (wcaScramble) {
+    try { s = String(await wcaScramble('333')).trim(); if (s) source = 'WCA 随机状态打乱（cubing.js）'; } catch (e) { console.warn('cubing.js scramble failed', e); }
+  }
+  if (!s && wcaPool.length) { s = wcaPool[(Math.random() * wcaPool.length) | 0]; source = 'WCA 随机状态打乱（cubing.js 离线池）'; }
+  if (!s) {
+    $('status').textContent = 'WCA 打乱生成器和离线打乱池均不可用。';
+    return;
+  }
+  if(revision!==scrambleRevision) return;
+  $('scramble').value = s;
+  syncScramblePreview();
+  $('status').textContent = source;
+}
+function syncScramblePreview() {
+  scrambleRevision++;
+  retainedSolverWorker?.terminate(); retainedSolverWorker = null;
+  if (activeSearch) {
+    activeSearch.cancelled = true;
+    activeSearch.worker.terminate();
+    activeSearch.resolve?.({ cancelled: true });
+  }
+  pausePlayback();
+  historyReturnView = null; lastResult = null; candidates = []; activeKey = null; playbackMove = 0;
+  resultColor=null; selectedByColor.clear();
+  $('solutions').replaceChildren(); $('solutionsWrap').style.display = 'none'; collapseSolutions();
+  $('solutionCount').textContent='';
+  $('steps').innerHTML = '<div class="empty">点「求解」开始。</div>';
+  $('sTotal').textContent = '–'; $('sMcc').textContent = '–';
+  $('stepRange').value = 0; $('sliderWrap').style.display = 'none';
+  $('stageMarkers').replaceChildren(); $('stepLabel').textContent = '0/0';
+  $('preDiagnostics').textContent = '';
+  $('searchProgress').textContent = ''; $('equivalentsWrap').hidden = true;
+  $('copyResult').disabled = true; $('exportResults').disabled = true; refreshHistory();
+  $('copyScramble').disabled=!normalizedScramble(); refreshSolutionNavigation();
+  const scramble = normalizedScramble();
+  const valid = scramble.split(' ').filter(Boolean).every(t => C.MOVES.has(t));
+  if (valid) $('scramble').removeAttribute('aria-invalid');
+  else $('scramble').setAttribute('aria-invalid', 'true');
+  if (valid) {
+    const view = stateAt(scramble, [], 0, '');
+    renderNet(view.st, view.centers);
+    if (twisty) refreshTwisty();
+  }
+  updatePlaybackButtons();
+  $('status').textContent = '就绪';
+}
+async function boot() {
+  try {
+    // WCA scramble: official cubing.js implementation (vendored, offline)
+    try {
+      const mod = await import('../web/vendor/cubing-scramble.mjs');
+      wcaScramble = mod.randomScrambleForEvent;
+    } catch (e) { console.warn('cubing.js unavailable, using local pool', e); }
+    try { wcaPool = (await (await fetch('./public/wca-cubing.json')).json()).scrambles || []; } catch (e) { wcaPool = []; }
+    await new Promise((r) => setTimeout(r, 20));
+    $('status').textContent = '就绪';
+    syncScramblePreview();
+  } catch (e) {
+    if ($('badge')) $('badge').textContent = '数据加载失败';
+    $('status').innerHTML = '<span class="err">' + e.message + '</span>';
+  }
+}
+chips($('colors'), ['U', 'D', 'F', 'B', 'R', 'L'].map((v) => ({ v, label: COLOR_CN[v] })), ['U']);
+chips($('faces'), FACE_SET.map((v) => ({ v, label: v })), ['U', 'R', 'F', 'D', 'L', 'B', 'r']);
+function syncColorSelection() {
+  const inputs=[...$('colors').querySelectorAll('input')], count=inputs.filter(i=>i.checked).length;
+  $('colorsAll').checked=count===inputs.length; $('colorsAll').indeterminate=count>0&&count<inputs.length;
+  inputs.forEach(i=>i.closest('.chip').classList.toggle('on',i.checked));
+}
+$('colorsAll').onchange=()=>{
+  $('colors').querySelectorAll('input').forEach(i=>{i.checked=$('colorsAll').checked;});
+  syncColorSelection(); refreshHistory();
+};
+syncColorSelection();
+const saved = localStorage.getItem('zb-theme');
+document.documentElement.dataset.theme = saved==='dark'?'dark':'light';
+function refreshThemeButton() {
+  const dark=document.documentElement.dataset.theme==='dark';
+  buttonContent($('theme'),'',dark?'sun':'moon'); $('theme').title=$('theme').ariaLabel=dark?'切换到浅色':'切换到深色';
+}
+refreshThemeButton();
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('zb-theme', t);
+  refreshThemeButton();
+};
+for(const [id,name] of Object.entries({random:'random',solve:'search',deep:'spark',pauseSearch:'pause',copyResult:'copy',exportResults:'export',restoreBest:'history',clearTask:'clear',probePreSolve:'check',continuePreSolve:'play'})) {
+  setAction(id,$(id).textContent.trim(),name);
+}
+setAction('prevSolution','','previous'); setAction('nextSolution','','next');
+buttonContent($('copyScramble'),'','copy');
+$('copyScramble').onclick=()=>copyText($('copyScramble'),normalizedScramble(),true);
+$('clearTask').onclick=()=>{
+  $('scramble').value=''; $('probeInspection').value=''; $('probeAlg').value=''; $('probeResult').textContent='';
+  retainedResults.clear(); syncScramblePreview(); $('status').textContent='已清空'; $('scramble').focus();
+};
+function navigateSolution(direction) {
+  const group=visibleCandidates(),index=group.findIndex(c=>c.key===activeKey),next=group[index+direction];
+  if(next) selectCandidate(next.key);
+}
+$('prevSolution').onclick=()=>navigateSolution(-1);
+$('nextSolution').onclick=()=>navigateSolution(1);
+$('solve').onclick = () => run(false);
+$('deep').onclick = () => run(true);
+$('random').onclick = () => newScramble();
+$('scramble').addEventListener('input', syncScramblePreview);
+$('effort').oninput = () => { $('effortLabel').textContent = $('effort').value; };
+$('stepRange').oninput = replay;
+const objectiveHome=$('objective').closest('.field').parentElement;
+const objectiveField=$('objective').closest('.field');
+let mergedCrossLimit=false;
+let fullPreDepth=12,fullTotalHtm=0;
+function refreshTargetControls() {
+  const target=$('target').value,partial=Object.hasOwn(PRE_TARGETS,target),plain=partial;
+  // Every Cross target, including a free pair, uses one total HTM cap.
+  // Root enumeration may reach that cap; the insertion shares the same cap.
+  if(plain&&!mergedCrossLimit) {
+    const total=+$('maxhtm').value;
+    fullPreDepth=readPreMaxDepth();fullTotalHtm=total;
+    if(total>0) $('preMaxDepth').value=String(total);
+    $('maxhtm').value='0';
+  } else if(!partial&&mergedCrossLimit) {
+    $('preMaxDepth').value=String(fullPreDepth);$('maxhtm').value=String(fullTotalHtm);
+  }
+  mergedCrossLimit=plain;
+  $('preSolveField').hidden=partial; $('xc').disabled=partial;
+  $('mode').closest('.field').hidden=target!=='full';
+  $('maxrot').closest('.field').hidden=partial;
+  $('maxhtm').closest('.field').hidden=plain;
+  $('preSolveCheck').hidden=partial;
+  $('deep').hidden=false;
+  $('cfopExtensions').hidden=target!=='full'||$('mode').value==='zb';
+  $('preMaxDepth').previousElementSibling.textContent=plain?'总 HTM 上限':'预解段 HTM 上限';
+  $('preMaxDepth').min=partial?'0':'1';$('preMaxDepth').max=partial?'120':'18';
+  $('preMaxDepth').previousElementSibling.title=plain?'目标完成时的总 HTM 上限，包含标态插入；0 表示不限总步数，仍受搜索范围与预算限制':'从打乱到预解结束的 HTM 上限，不含后续 F2L 和末层';
+  $('limitOptions').classList.toggle('cross-limits',partial);
+  $('limitOptions').style.gridTemplateColumns=plain?'repeat(2,minmax(0,1fr))':'';
+  if(partial) $('limitOptions').prepend(objectiveField); else objectiveHome.append(objectiveField);
+  $('preSolveOptions').hidden=partial;
+}
+$('target').onchange=refreshTargetControls;
+$('target').onchange();
+document.querySelector('main > .card').addEventListener('change', () => {syncColorSelection();refreshHistory();});
+$('probePreSolve').onclick = () => {
+  try {
+    const colors = selectedColors();
+    if (!colors.length) throw new Error('请选择至少一个底色');
+    $('probeResult').textContent = colors.map(color => {
+      const result = inspectPreSolve($('scramble').value, $('probeInspection').value, $('probeAlg').value, color);
+      if (!allowedAlgorithm($('probeAlg').value.trim().split(/\s+/).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' '), facesSet())) throw new Error('预解包含未勾选的转动');
+      const moves = result.wideOrSlice.length ? `；宽层／中层：${result.wideOrSlice.join(' ')}` : '';
+      return `${COLOR_CN[color]}底：${result.htm} HTM，Cross ${result.cross ? '完成' : '未完成'}，已完成 ${result.pairs.length} 组${result.pairs.length ? '（' + result.pairs.join('、') + '）' : ''}${moves}`;
+    }).join('\n');
+  } catch (error) { $('probeResult').textContent = `检查失败：${error.message}`; }
+};
+$('mode').onchange = () => { $('cfopExtensions').hidden = $('target').value!=='full' || $('mode').value === 'zb'; };
+$('continuePreSolve').onclick = () => {
+  if (!['f2l', 'full'].includes($('target').value)) { $('probeResult').textContent = '请选择 F2L 或完整复原后继续。'; return; }
+  if (SEARCH_ENGINE === 'legacy') { $('probeResult').textContent = '从指定预解继续需要使用新版搜索。'; return; }
+  run(false, { inspection: $('probeInspection').value.trim(), alg: $('probeAlg').value.trim() });
+};
+export function searchSnapshot() { return { engine: SEARCH_ENGINE, running: !!activeSearch, paused: !!activeSearch?.paused, diagnostics: activeSearch?.diagnostics || [], results: candidates.map(c => c.result), viewColor:resultColor,visibleResults:visibleCandidates().map(c=>c.result),selected:lastResult }; }
+function refreshStatusTone() {
+  const text = sourceText($('status'));
+  $('status').dataset.state = /出错|失败|没找到|请输入|请选择/.test(text) ? 'error'
+    : /暂停|已停止|达到.*上限/.test(text) ? 'paused'
+    : /搜索中|初始化|建立.*首批/.test(text) ? 'searching'
+    : text === '就绪' ? 'ready' : lastResult ? 'finished' : 'ready';
+}
+function decorateColorText(container) {
+  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT), nodes=[];
+  while(walker.nextNode()) if(!walker.currentNode.parentElement.closest('.color-badge')) nodes.push(walker.currentNode);
+  for(const node of nodes) {
+    const matches=[...node.textContent.matchAll(/[白黄红橙绿蓝]底/g)]; if(!matches.length) continue;
+    const fragment=document.createDocumentFragment(); let offset=0;
+    for(const m of matches) {
+      fragment.appendChild(document.createTextNode(node.textContent.slice(offset,m.index)));
+      const color=Object.keys(COLOR_CN).find(c=>COLOR_CN[c]===m[0][0]); fragment.appendChild(colorBadge(color)); offset=m.index+2;
+    }
+    fragment.appendChild(document.createTextNode(node.textContent.slice(offset))); node.replaceWith(fragment);
+  }
+}
+for(const id of ['status','probeResult','preDiagnostics']) new MutationObserver(()=>{
+  if(id==='status') refreshStatusTone(); decorateColorText($(id));
+}).observe($(id),{childList:true,characterData:true,subtree:true});
+updatePlaybackButtons();
+installLanguageMenu();
+boot();

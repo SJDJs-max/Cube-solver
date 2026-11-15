@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "description": "Known-best witnesses with recorded provenance. Automatic regressions receive only the scramble and configuration; witness moves are never search inputs.",
+  "cases": [
+    {
+      "id": "white-f2l-14",
+      "label": "默认打乱：白底 XXC+F2L，14 步且候选须语义去重",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": { "target": "f2l", "xcross": 2, "mode": "auto", "objective": "htm", "maxRot": 4, "preMaxDepth": 12 },
+      "requireDistinctPlans": true,
+      "reference": {
+        "source": "verified-automatic-result-before-dedup",
+        "htm": 14,
+        "inspection": "x2 y",
+        "steps": [
+          { "stage": "XXCross", "alg": "F' u2 L D2 R' L2 D' B2 L' D'" },
+          { "stage": "F2L", "slot": "FL", "alg": "U' r' F' r" }
+        ]
+      }
+    },
+    {
+      "id": "white-xxc-8",
+      "label": "默认打乱：白底单独 XXC",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": { "target": "cross", "xcross": 2, "mode": "zb", "objective": "htm", "maxRot": 4, "preMaxDepth": 12 },
+      "reference": {
+        "source": "user-provided",
+        "htm": 8,
+        "inspection": "x' z'",
+        "steps": [{ "stage": "XXCross", "alg": "U r U r2 F2 D' R D'" }]
+      }
+    },
+    {
+      "id": "white-full-22",
+      "label": "默认打乱：白底 XXC 接续，全解 22 步并跳过 ZBLL",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": { "target": "full", "xcross": 2, "mode": "auto", "objective": "htm", "maxRot": 4, "preMaxDepth": 12 },
+      "requireLastLayerSkip": true,
+      "reference": {
+        "source": "user-provided",
+        "htm": 22,
+        "inspection": "x",
+        "steps": [
+          { "stage": "XXCross", "alg": "U2 r' F' U' r l' F' D2 R" },
+          { "stage": "F2L", "alg": "y R' U2 R" },
+          { "stage": "ZBLS", "alg": "U2 y' F U R' U' F' U R2 U R'" }
+        ]
+      }
+    },
+    {
+      "id": "red-full-23",
+      "label": "红底 XC+标态，全解 23 步",
+      "scramble": "U L' D2 L2 D' R2 F2 D B2 U2 F2 R2 L' F' L2 F' L R' B2",
+      "color": "R",
+      "options": { "target": "full", "xcross": 1, "xcrossMarked": true, "mode": "zb", "objective": "htm", "maxRot": 4, "preMaxDepth": 12 },
+      "reference": {
+        "source": "user-provided",
+        "htm": 23,
+        "inspection": "x z",
+        "steps": [
+          { "stage": "XCross", "alg": "L2 D2 U' B2 D'" },
+          { "stage": "F2L", "alg": "L F' L' F", "marked": true },
+          { "stage": "F2L", "alg": "R U R2 U R" },
+          { "stage": "ZBLS", "alg": "U R U2 R' U F' U' F" },
+          { "stage": "AUF", "alg": "U2" }
+        ]
+      }
+    }
+  ]
+}
