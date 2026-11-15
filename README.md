@@ -1,5 +1,7 @@
 # 魔方求解器（ZB / CFOP）
 
+**简体中文** | [English](README.en.md)
+
 一个本地运行的 3×3×3 魔方求解器，支持 **ZB** 与 **CFOP** 两条完整路线，也支持只求 Cross / XCross / XXCross / XXXC / XXXXC / F2L 等部分目标。公式数据、cubing.js 和 3D 展示资源都在项目内，首次打开和求解不需要联网。
 
 主要能力：

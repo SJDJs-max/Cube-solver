@@ -1,0 +1,328 @@
+# Rubik's Cube Solver (ZB / CFOP)
+
+[简体中文](README.md) | **English**
+
+A local 3×3×3 Rubik's Cube solver with complete **ZB** and **CFOP** routes, plus partial targets such as Cross / XCross / XXCross / XXXC / XXXXC / F2L. Formula data, cubing.js, and the 3D viewer assets are bundled locally: the first page load and solving do not require internet access.
+
+Highlights:
+
+- Multiple cross colors, 24 inspection orientations, face / wide / slice move sets, and an execution-rotation limit;
+- Target-aware pre-solve search (Cross, XCross, XXCross, XXXC, XXXXC, plus “+ Free pair” insertions);
+- F2L library plus on-the-fly computed macros, empty-slot / multi-slot insertions, and beam search;
+- ZB route: F2L → ZBLS (table + computed fallback) → ZBLL / LL skip;
+- CFOP route: OLL / PLL, with optional COLL, OLLCP, 1LLL, and OLS (VLS / WV / SV / CLS);
+- Computed OLS search outside the supplied formula sheet; an OLS can skip the last layer entirely;
+- Continuous Extreme mode with pause/resume, including an experimental “non-table ZBLS + shorter ZB suffix” total-move search in Extreme ZB mode;
+- HTM / MCC objectives, candidate deduplication, equivalent-execution expansion, per-color ranking, copy / export / historical best.
+
+> Search is **budgeted heuristic search**, not an exhaustive enumeration of the 3×3 state space. “No solution” means “not found within the current scope/budget”, not “mathematically impossible”. Different parameters produce different results; see [Parameters and result differences](#parameters-and-result-differences-important).
+
+## Quick start
+
+### Requirements
+
+- Node.js 18 or newer (the project uses only Node built-ins; **no `npm install` required**).
+- Optional: Chrome, only for browser UI tests.
+- Runtime formula tables, cubing.js, and three.js are already in `web/public` and `web/vendor`.
+
+### Run
+
+From the project root, either:
+
+```powershell
+npm start
+# or
+node web/serve.mjs . 8787
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8787/web/
+```
+
+On Windows you can also double-click `启动求解器.bat`.
+
+`web/serve.mjs` serves the project root as the static site, so the relative paths under `web/`, `src/`, and `web/public/` all work. Solving and Extreme search run in background workers; click “Stop” to cancel, and already-found candidates are retained.
+
+> For pure static hosting such as GitHub Pages, verify that `.mjs` MIME types and module workers load correctly first; the most reliable way to run the app is still `node web/serve.mjs . 8787`.
+
+## UI configuration
+
+### Search scope
+
+- **Cross colors**: white, yellow, red, orange, green, blue; multi-select. Each color has its own ranking and candidate list.
+- **Allowed moves**: face / wide / slice. Moves that are not selected will not appear in solutions; pre-solve, free-pair, F2L, last-layer, and formula rewrites all check the set.
+- The move set is an allowed range; a solution may use only a subset.
+
+### Search settings
+
+- **Search effort 1–5**: roughly 2 / 5 / 10 / 20 / 40 seconds of hot search, plus node, macro, and last-layer evaluation budgets; first-time formula loading and table warmup are separate.
+- **Target**:
+
+| Target | Meaning |
+|---|---|
+| Cross | Cross only |
+| Cross + Free pair | Cross plus one free-pair insertion of at most 4 moves |
+| XCross | Cross plus one pair |
+| XCross + Free pair | XCross plus one free pair |
+| XXCross | Cross plus two pairs |
+| XXCross + Free pair | XXCross plus one free pair |
+| XXXCross / XXXXCross | Three / four pairs; hot-search resources default to XXCross and can be configured up to 1.25× |
+| F2L | First two layers only |
+| Full solve | Score the complete solution |
+
+- **Result limit**: up to 50 results per cross color. It limits the displayed list, not the internal search width.
+- **Method**:
+  - `Auto`: compare ZB / CFOP, preferring ZB;
+  - `ZB`: F2L → ZBLS → ZBLL;
+  - `CFOP`: F2L → OLL / PLL, with optional extensions.
+
+### Limits and pre-solve
+
+- **Rotation limit**: execution rotations allowed; inspection rotations cost no HTM and do not count against this limit.
+- **Pre-solve HTM limit** (F2L / Full solve): HTM from the scramble to the end of the pre-solve, default 12, range 1–18.
+- **Total HTM limit** (F2L / Full solve): HTM for the whole solution; 0 means no total length cap, but search budgets still apply.
+- **Cross-type targets**: Cross / XCross / XXCross / XXXC / XXXXC and their “+ Free pair” variants show only a **total HTM limit**, default 12, range 0–120. The total cap covers both the root and the free-pair insertion; 0 removes the length limit only, not the compute budget.
+- **Pre-solve** (when the target is F2L / Full solve):
+
+| Option | Meaning |
+|---|---|
+| Cross | Cross only, then F2L |
+| Cross + Free pair | Cross plus one free pair |
+| XCross | Cross plus one pair |
+| XCross + Free pair | XCross plus one free pair |
+| XXCross | Cross plus two pairs |
+| XXCross + Free pair | XXCross plus one free pair |
+| XXXCross / XXXXCross | Three / four pairs |
+| Auto compare (Cross / XC / XXC) | Compare Cross, XCross, XXCross, and XC / XXC + Free pair |
+
+“Free pair” here means one insertion of **at most 4 moves** that completes a new pair without disturbing completed work. It counts against the pre-solve / total HTM limit.
+
+- **Check a pre-solve**: enter an inspection rotation and pre-solve moves to check the resulting state and move set; after choosing F2L / Full solve you can “Continue from here”. This entry point is separate from automatic search.
+
+### Result area
+
+- HTM / MCC, solution index, and previous / next navigation;
+- “Copy solution”, “Export results”, “Historical best”;
+- Results grouped by cross color, each group ranked from 1; rows show index / HTM / MCC / method / notes;
+- Notes reflect the actual state: `LL skip`, `OLL skip`, `PLL skip`, `F2L skip`, `multi-pair insertion`, `free pair`, `OLS`, `ZBLS`, etc.;
+- One physical plan is shown once; up to three equivalent executions can be expanded. Each equivalent is re-validated against the move set, rotation limit, and state;
+- 2D / 3D playback, single-step navigation, stage markers, per-row copy, light/dark themes, and a Chinese/English menu.
+
+## Solver details
+
+### Targets and pre-solve
+
+Search is target-aware: a pre-solve (Cross / XC / XXC / XXXC / XXXXC) is not merely the shortest cross; it is ranked together with the following F2L. The pre-solve stage enumerates/samples within the selected target, move set, rotation limit, and HTM limits, then hands each root to the F2L beam search.
+
+- **Cross-type targets**: stop at the requested pre-solve and do not enter F2L / last layer; “+ Free pair” executes and displays one free-pair insertion.
+- **F2L**: continue from the pre-solve with the F2L library, empty-slot / multi-slot formulas, recognized short triggers, and computed macros until four pairs are complete.
+- **Full solve**: evaluate the last layer at the method boundary, then run beam filtering; rank by the complete solution.
+
+### F2L
+
+- Verified F2L library;
+- Empty-slot / multi-slot insertions;
+- On-the-fly computed short triggers (`genMacros`, with pair-distance pruning and a node budget);
+- Legal variants: `U` adjustment insertions, alternative `R U' R'` endings, rotation exchange, and wide-move rewrites;
+- Beam search orders the whole F2L without predicting last-layer difficulty; for Full solve it keeps nodes that are slightly longer now but make later pairs / the last layer shorter.
+
+F2L and pre-solve obey the move set, rotation limit, and pre-solve / total HTM caps; candidates still pass physical state validation.
+
+### ZB route
+
+Full-solve ZB flow:
+
+1. F2L to three pairs;
+2. **ZBLS**: insert the last pair while orienting the four top edges;
+3. **ZBLL / LL skip**: finish with one last-layer algorithm, or skip it if the cube is already solved.
+
+ZBLS handling:
+
+- First look up the bundled ZBLS table (slot, AUF, top-edge orientation key, etc.);
+- When `compute` is on and the last pair is at most 4 moves away, `genMacros` (iterative-deepening DFS with pair-distance pruning) enumerates short insertions; only insertions that satisfy `f2lDone && eoDone` become ZBLS candidates;
+- If neither the table nor short insertions work, `computeZbls` falls back: F2L library / computed insertions + two standard edge-orientation algorithms (`F R U R' U' F'`, `F U R U' R' F'`) + U adjustments, up to two layers, then ZBLL / LL skip.
+
+ZBLS is therefore **not table-only**, but it is also not an unlimited enumeration of arbitrary ZBLS algorithms: it is table-first with a bounded computed fallback.
+
+#### Extreme-mode non-table ZBLS total search
+
+Extreme ZB mode adds a low-priority total-move search (normal mode does not run it):
+
+- Only entered in `Extreme + ZB + Full solve`;
+- First compute the table / `computeZbls` result `base`;
+- If `base` already has an LL skip, or the ZBLL/AUF suffix after ZBLS is shorter than 6 moves, skip the search;
+- Otherwise search non-table ZBLS algorithms with the goal `f2lDone && eoDone`, using pair distance + exact edge-orientation distance as the heuristic;
+- Every hit is passed to `finishLL` and scored by the **ZBLS + complete ZB suffix** total; it is accepted only if it beats `base`;
+- Budgets: per effort, state count, nodes per state, total nodes per session, and depth (effort 3 defaults: 24 states / 300k nodes per state / 4.8M nodes per session / depth 12);
+- This is a “lucky find” search: a probe found a non-table ZBLS improving 36 → 35, but the hit rate is low and it adds Extreme-mode time. Normal search is unaffected.
+
+### CFOP route
+
+Full-solve CFOP flow:
+
+1. F2L to four pairs;
+2. OLL: last-layer orientation;
+3. PLL: last-layer permutation;
+4. Optional extensions: COLL, OLLCP, 1LLL, OLS (VLS / WV / SV / CLS).
+
+- **OLL / PLL** use the bundled formulas; `OLL skip`, `PLL skip`, and `LL skip` are noted from the actual state;
+- **COLL / OLLCP / 1LLL** join the candidate pool when selected; the 1LLL table does not cover every theoretical last-layer state, so it falls back to OLL / PLL when necessary;
+- **OLS**: insert the last pair while completing last-layer orientation.
+  - First look up VLS / WV / SV / CLS;
+  - When OLS and `compute` are enabled, a bounded IDA* searches for non-table algorithms that reach “last pair inserted + last layer oriented”;
+  - Each OLS result is passed to `finishCFOP` for PLL or LL skip, so an OLS can skip the last layer;
+  - The search has attempt, per-state node, depth, and cache limits; effort 3 defaults to 24 attempts / 60k nodes, effort 5 to 48 / 100k;
+  - This is a budgeted supplement; no result means the current budget did not cover it.
+
+### HTM and MCC
+
+- **HTM**: in this project, face, wide, and slice moves each count 1; rotations count 0; 180° turns count 1. This convention may differ from other tools.
+- **MCC**: real MCC from the bundled `algSpeed`; different executions can have different MCC at the same HTM.
+- **HTM first / MCC first**: sorting is (HTM, MCC, tie-breakers) or (MCC, HTM). For the same physical plan, the solver prefers `y` followed by RU / LU, `r U(') r'`, and similar ergonomic forms, then recomputes MCC.
+
+### Candidates, equivalence, and deduplication
+
+- One physical plan (same stage-boundary states) is kept once;
+- Different inspection rotations, slot notations, independent regrips, and trailing AUF are folded into “equivalent executions” (up to three);
+- Expanded equivalents are re-checked against the move set, rotation limit, and physical state;
+- Colors are ranked separately; solutions for different colors are not mixed.
+
+### Extreme mode
+
+Extreme mode is continuous search:
+
+- Keeps the pre-solve DFS / continuation cursors, beam state, and LL cache; pause resumes at the retained position;
+- Supports normal → Extreme handoff without restarting from scratch;
+- Stops at the memory record limit and keeps the current best instead of silently discarding and re-searching;
+- Extreme ZB additionally runs the non-table ZBLS total search described above;
+- Longer runs may improve further, but global optimality is not guaranteed.
+
+## Parameters and result differences (important)
+
+**The same scramble can give different results with different parameters.** This is expected: the solver is a budgeted heuristic search, not a fixed lookup. Results depend on:
+
+1. **Effort / time budget**: effort 1–5 corresponds to about 2/5/10/20/40 seconds. A scramble that fails at effort 3 may succeed at effort 5; changing the budget can also change which branches are retained, producing another solution with the same or a different HTM.
+2. **Machine speed and load**: time budgets use wall-clock time; a slower CPU, background load, or a throttled browser worker can change results for the same settings.
+3. **Cold start vs same-session reuse**: the same page/worker may reuse earlier results or caches; refresh the page or use a fresh browser profile for a cold start. Extreme pause/resume also retains progress.
+4. **Cross color**: white, yellow, etc. are separate search spaces; failure on white does not imply failure on yellow.
+5. **Move set**: unchecking B / L / wide / slice can make some solutions illegal or unobtainable; widening the set adds paths but can also change beam ordering.
+6. **Rotation limit**: a lower execution-rotation limit excludes some executions; inspection rotations do not count.
+7. **Pre-solve / total HTM limits**: lower limits shrink the search space; 0 removes the length cap, not the compute limit.
+8. **Target / pre-solve choice**: Cross, XC, XXC, XXXC, XXXXC, F2L, and Full solve are different targets; “+ Free pair” adds a free-pair insertion and differs from plain Cross / XC.
+9. **Method / extensions**: ZB, CFOP, and Auto use different last layers; OLS, COLL, OLLCP, and 1LLL change the candidate pool and cost. More extensions usually add candidates, but not every candidate is shorter.
+10. **HTM vs MCC**: the two objectives choose different primary executions; shorter HTM is not necessarily better MCC.
+11. **Result limit**: affects display / retention only, not internal search width; increasing it does not make the solver stronger.
+12. **Extreme run time**: Extreme can improve over time and can differ between short normal searches and long/paused runs.
+
+Therefore:
+
+- When comparing two results, keep the **scramble, color, move set, rotation limit, pre-solve, target, method, extensions, effort/time, and HTM convention** identical; otherwise the difference may come from parameters rather than the algorithm.
+- A `0` limit is not an infinite budget; “no solution” means “not found within the current scope/budget”.
+- For reproducible comparisons, use the fixed node / LL budgets in the test scripts or `deterministic` mode; the normal web search uses time budgets and is not guaranteed to be identical on every run.
+- The same physical plan may appear with different inspection / rotation / wide-move notation; compare plans and equivalent executions, not only raw strings.
+
+## Verification and tests
+
+No dependencies to install. Run directly:
+
+```powershell
+# Core regression
+npm test
+
+# Or individually
+node tools/test-cfop.mjs
+node tools/test-target-search-updates.mjs
+node tools/test-ols-search.mjs
+node tools/test-continuous-zbls-total.mjs
+node tools/test-continuous-search.mjs
+node tools/test-known-best.mjs
+node tools/test-budget-regressions.mjs
+node tools/test-ui-result-model.mjs
+node tools/test-solution-equivalence.mjs
+node tools/test-target-contract.mjs
+```
+
+`npm test` runs the non-browser core regression; see the scripts under `tools/` for the full list.
+
+Browser UI tests require Chrome and currently look for the default Windows Chrome path:
+
+```powershell
+node tools/test-target-search-browser.mjs
+node tools/test-continuous-browser.mjs
+node tools/test-ui-improvements-browser.mjs
+node tools/test-known-best-browser.mjs white-f2l-14
+```
+
+These start a local static server and a headless Chrome, then verify layout, pause/resume, language switching, candidate navigation, etc. If Chrome is not at the default path, adjust the script or set the environment variable. Browser tests use Node’s global `WebSocket`, so Node 22+ is recommended; the solver itself runs on Node 18+.
+
+Tests may rewrite regression / verification JSON or screenshots under `docs/`; those are verification artifacts, not runtime dependencies.
+
+## Data and rebuilding
+
+Runtime needs only:
+
+- `web/public/data.json`: compiled F2L / ZBLL / ZBLS / OLL / PLL data;
+- `web/public/cfop.json`: CFOP extension formulas;
+- `web/public/wca.json`, `web/public/wca-cubing.json`: offline WCA scramble pools;
+- `web/vendor/`: cubing.js, three.js, algSpeed.
+
+`data/` stores formula sources / intermediate tables / regression cases:
+
+- `data/*.json`: F2L, ZBLS, ZBLL sources, known-best results, and regression cases;
+- `data/tables/`: ZBLL / ZBLS intermediate tables read by audits such as `audit-zbls-samples`;
+- `resorce/` contains raw third-party formula material (docx / xlsx / SCDB) and is only needed to rebuild the CFOP table; normal runs use the generated `web/public/cfop.json`.
+
+Rebuild order (requires the corresponding `data/` / `resorce/` originals):
+
+```powershell
+node tools/build-tables.mjs
+node tools/build-demo-data.mjs
+node tools/build-cfop-tables.mjs
+```
+
+Normal runs and tests use the generated `web/public/data.json` / `cfop.json` and do not depend on those raw paths.
+
+## Project layout
+
+```text
+.
+├─ web/                 Web entry, workers, 2D/3D viewer, runtime data and vendor
+│  ├─ index.html
+│  ├─ app.mjs
+│  ├─ solver-worker.mjs
+│  ├─ public/           data.json / cfop.json / WCA pools
+│  └─ vendor/           cubing / three / algSpeed
+├─ src/                 Cube model, solver core, target search, continuous search
+├─ tools/               Tests, build, audit, benchmark, and diagnostic scripts
+├─ data/                Formula sources, intermediate tables, regression cases
+├─ docs/                Implementation reports, history, and verification notes
+├─ README.md
+├─ LICENSE
+├─ THIRD_PARTY_NOTICES.md
+├─ package.json
+└─ 启动求解器.bat
+```
+
+## Known limitations
+
+- Search has node, candidate, macro, last-layer, and time budgets; restricted move sets, low step limits, or rotation limits can make a solution unfindable. “Not found” does not mean “unsolvable”.
+- Extreme mode retains progress and keeps trying, but is still limited by macro range, memory records, and table coverage; it cannot guarantee global optimality.
+- ZBLS / OLS computed searches are budgeted supplements; no result means the current budget did not cover it.
+- OLS / ZBLS non-table search currently uses face turns in a fixed coordinate frame; table entries using `y` / `r` / `M` may not be fully reproducible by the computed search.
+- Human-ergonomics scoring is heuristic; HTM-optimal is not always MCC-optimal.
+- The 1LLL table does not cover every theoretical last-layer state and falls back to OLL / PLL.
+- ZBLL COLL group numbers follow the local explorer’s case order, not a separately verified universal COLL naming.
+- The web UI uses time budgets, so the same settings may produce different results on different machines or cold/warm starts; use the tests’ fixed budgets for reproducible comparisons.
+
+## License and third parties
+
+This project includes third-party components and is **distributed under GPL-3.0** (primarily because `web/vendor/cubing` contains cubing.js and its dependencies). See [LICENSE](LICENSE) for the full text and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party components and data sources.
+
+- `web/vendor/cubing/`: cubing.js (GPL-3.0, including min2phase and other components; see the notices in the vendored files);
+- `web/vendor/three/`: three.js (MIT);
+- `web/vendor/algSpeed.js`: trangium algSpeed (MIT);
+- Formula data comes from `data/` and third-party formula tables / reconstruction data; verify the source terms before public redistribution.
+
+If you want a different license, first confirm compatibility with the vendored cubing.js and retain the corresponding copyright and license notices.
