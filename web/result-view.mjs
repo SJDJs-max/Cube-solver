@@ -4,11 +4,50 @@ import { correctCenterOrientation } from '../src/centers.mjs';
 import { validateResult, solvedMask, crossSolved, popcount, compareResults } from '../src/search-task.mjs';
 import { COLOR_ROT, reframeState } from '../src/orientation.mjs';
 import { faceletColors } from './cube-view.mjs';
+import { logicalSteps, joinStageTurns } from '../src/stage-boundaries.mjs';
 
 const rotation=t=>/^[xyz](2|')?$/.test(t);
 const tokens=alg=>String(alg||'').trim().split(/\s+/).filter(Boolean);
 const canonical=alg=>C.stateKey(C.applyAlg(C.solvedState(),correctCenterOrientation(alg)));
 const presentations=new WeakSet();
+const rowCache=new WeakMap();
+
+// A borrowed layer can be open across several displayed F2L rows. The
+// solver still validates its original checkpoints when ranking or restoring it.
+export function solutionRows(result) {
+  if (!result) return [];
+  if (rowCache.has(result)) return rowCache.get(result);
+  const steps=result.steps, trace=steps.map(()=>[]);
+  if (steps.some(s=>s.logicalAlg!==undefined)) {
+    joinStageTurns(logicalSteps(steps),(stage,index,joined)=>trace[stage].push({index,joined}));
+  }
+  const rows=[];
+  let move=tokens(result.inspection).length;
+  steps.forEach((step,i)=>{
+    const isInsertion=step.stage==='Keyhole';
+    const asF2L=isInsertion || step.stage==='KeyholeSetup';
+    const blocks=isInsertion && step.insertions?.length ? step.insertions.map((alg,j)=>[
+      j===0 && step.opening, alg, j===step.insertions.length-1 && step.correction
+    ].filter(Boolean).join(' ')) : [step.logicalAlg??step.alg];
+    const words=tokens(step.alg), owners=trace[i];
+    let at=0, logicalEnd=0;
+    for (const [part,block] of blocks.entries()) {
+      logicalEnd+=tokens(block).length;
+      const start=at, underlined=[];
+      while (at<words.length && (part===blocks.length-1 || (owners[at]?.index??at)<logicalEnd)) {
+        if (owners[at]?.joined) underlined.push(at-start);
+        at++;
+      }
+      const endMove=move+at-start;
+      rows.push({...step,stage:asF2L?'F2L':step.stage,sourceStage:step.stage,keyhole:asF2L||!!step.opening||step.source==='keyhole-presolve',
+        ...(step.partial && part<blocks.length-1?{newPairs:0}:{}),
+        alg:words.slice(start,at).join(' '),logicalAlg:block,underlined,startMove:move,endMove});
+      move=endMove;
+    }
+  });
+  if (presentations.has(result)) rowCache.set(result,rows);
+  return rows;
+}
 function aufSteps(step) {
   const ts=tokens(step.alg);
   if(step.stage!=='AUF'||!ts.some(rotation)) return [{...step}];
@@ -26,7 +65,8 @@ function aufSteps(step) {
 }
 export function presentResult(scramble,result) {
   if(!result||presentations.has(result)) return result;
-  let steps=result.steps.flatMap(aufSteps);
+  const joined=result.steps.some(s=>s.logicalAlg!==undefined);
+  let steps=(joined?logicalSteps(result.steps):result.steps).flatMap(aufSteps);
   while(steps.length) {
     const last=steps.at(-1),ts=tokens(last.alg);
     while(ts.length&&rotation(ts.at(-1))) ts.pop();
@@ -36,6 +76,7 @@ export function presentResult(scramble,result) {
   const opts={...result,target:result.target||'full',xcross:result.preSolvePairs??0,
     preMaxDepth:18,maxHtm:0,maxRot:Infinity,faces:null,humanF2L:false,xcrossMarked:false};
   // A standalone pre-solve still has to end with the requested bottom down.
+  if(joined)steps=joinStageTurns(steps)||steps;
   if(!validateResult(scramble,{...result,steps},opts)) steps=result.steps.map(s=>({...s}));
   const alg=steps.map(s=>s.alg).join(' '),ts=tokens(alg);
   const out={...result,steps,htm:S.htmOf(ts),rot:S.rotCount(ts),mcc:S.mccOf(alg,ts)};
@@ -55,6 +96,7 @@ export function preferredExecutions(scramble,result,opts) {
   const variants=[result,...result.equivalents||[]],plan=S.solutionPlanKey(scramble,result);
   for(let i=0;i<result.steps.length&&variants.length<16;i++) {
     const step=result.steps[i];
+    if(step.source==='keyhole-presolve')continue;
     if(!step.stage.endsWith('Cross')&&!['F2L','ZBLS'].includes(step.stage))continue;
     // A paired yaw may lose its terminal inverse when the target is already
     // complete. Generate it first, then enforce the actual displayed budget.
@@ -91,6 +133,11 @@ const notesCache=new WeakMap();
 export function resultNotes(result,scramble=null) {
   if(scramble!==null&&notesCache.get(result)?.scramble===scramble)return notesCache.get(result).notes;
   const stages=result.steps.map(s=>s.stage),notes=[];
+  if (result.steps[0]?.source==='keyhole-presolve') notes.push(result.steps[0].technique==='pseudo pair'?'伪对预解':'Keyhole 预解');
+  if (result.steps.some(s=>s.emptySlot)) notes.push('借空槽');
+  if (stages.includes('Keyhole')) notes.push('Keyhole');
+  if (stages.includes('KeyholeSetup')) notes.push('先归角');
+  for (const stage of ['PseudoZBLS','PseudoOLS']) if(stages.includes(stage)) notes.push(stage);
   let physical=null;
   if(scramble!==null&&COLOR_ROT[result.color]!==undefined) {
     let path=[scramble,result.inspection].filter(Boolean).join(' '),maxMarked=0,multi=false,lastF2L=null,pllSkip=false;
@@ -112,9 +159,9 @@ export function resultNotes(result,scramble=null) {
     };
     observeMarked(initial);
     for(const step of result.steps) {
-      path=[path,step.alg].filter(Boolean).join(' ');const after=state();
+      path=[path,step.logicalAlg??step.alg].filter(Boolean).join(' ');const after=state();
       if(step.stage.endsWith('Cross')||['F2L','ZBLS'].includes(step.stage))observeMarked(after);
-      if(['F2L','ZBLS'].includes(step.stage)&&popcount(solvedMask(after))-popcount(solvedMask(before))>=2)multi=true;
+      if((step.opening||['F2L','ZBLS'].includes(step.stage))&&popcount(solvedMask(after))-popcount(solvedMask(before))>=2)multi=true;
       if(crossSolved(after)&&solvedMask(after)===15&&!['OLL','PLL','ZBLL','COLL','OLLCP','1LLL','AUF'].includes(step.stage))lastF2L=after;
       if(['OLL','COLL','OLLCP'].includes(step.stage)&&['','U',"U'",'U2'].some(auf=>C.isSolved(C.applyAlg(C.cloneState(after),auf))))pllSkip=true;
       before=after;
@@ -135,4 +182,27 @@ export function resultNotes(result,scramble=null) {
   if(result.steps.some(s=>s.marked)&&!notes.some(n=>n.startsWith('标态×'))) notes.push('标态');
   if(result.provedOptimal) notes.push('步数最优');
   const text=notes.join(' · ');if(scramble!==null)notesCache.set(result,{scramble,notes:text});return text;
+}
+// Heuristic inspection-friendliness score (0..100) for teaching/keyhole pre-solves.
+// Penalizes early B turns, x/z flips, long pre-solves and deep multi-slot keyhole chains.
+export function inspectionEase(result) {
+  if (!result?.steps?.length) return { score: 100, label: '易观察' };
+  const preSteps = [];
+  for (const s of result.steps) {
+    if (s.stage.endsWith('Cross') || s.stage === 'Keyhole' || s.stage === 'KeyholeSetup') preSteps.push(s);
+    else if (preSteps.length) break;
+  }
+  const tokens = preSteps.flatMap(s => (s.alg || '').split(/\s+/).filter(Boolean));
+  let score = 100;
+  score -= Math.max(0, tokens.length - 6) * 5;
+  for (const t of tokens.slice(0, 4)) if (t[0] === 'B' || t[0] === 'b') score -= 9;
+  for (const t of tokens) {
+    if (t[0] === 'B' || t[0] === 'b') score -= 4;
+    if (t[0] === 'x' || t[0] === 'z') score -= 10;
+    if ('MES'.includes(t[0])) score -= 5;
+  }
+  const keyholeRows = result.steps.filter(s => s.keyhole || s.stage === 'Keyhole' || s.source === 'keyhole-presolve').length;
+  if (keyholeRows > 2) score -= (keyholeRows - 2) * 8;
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  return { score, label: score >= 72 ? '易观察' : score >= 45 ? '中等' : '偏难' };
 }

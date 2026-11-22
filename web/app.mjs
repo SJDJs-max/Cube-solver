@@ -1,13 +1,15 @@
 import * as C from '../src/cube.mjs';
 import * as S from '../src/solver.mjs';
 import { inspectPreSolve } from '../src/presearch.mjs';
-import { validateResult, compareResults, allowedAlgorithm } from '../src/search-task.mjs';
+import { validateResult, compareResults, allowedAlgorithm, isPseudoPreSolve } from '../src/search-task.mjs';
 import { searchProfile } from '../src/search-profiles.mjs';
 import { formatSolutionText } from './solution-text.mjs';
 import { COLORS, COLOR_CN, faceletColors, viewAt, completedSlots } from './cube-view.mjs';
-import { presentResult, rankByColor, resultType, resultNotes } from './result-view.mjs';
+import { presentResult, rankByColor, resultType, resultNotes, solutionRows, inspectionEase } from './result-view.mjs';
 import { buttonContent } from './ui-icons.mjs';
-import { installLanguageMenu, sourceText } from './i18n.mjs';
+import { english, installLanguageMenu, sourceText } from './i18n.mjs';
+import { SearchPool } from './search-pool.mjs';
+import { createCandidateArchive } from '../src/candidate-archive.mjs';
 
 // MCC from trangium's algSpeed (MIT), loaded as a classic script before this module.
 if (typeof window !== 'undefined' && typeof window.algSpeed === 'function') {
@@ -21,11 +23,45 @@ const PRE_XCROSS = { '0': 0, '1': 1, marked: 1, marked0: 0, '2': 2, marked2: 2, 
 const PRE_MARKED = new Set(['marked', 'marked0', 'marked2']);
 const SEARCH_ENGINE = new URLSearchParams(location.search).get('engine') === 'legacy' ? 'legacy' : 'target-aware';
 const retainedResults = new Map();
+const archives = new Map();
+let savedArchives = {};
+try { savedArchives=JSON.parse(localStorage.getItem('cube-candidate-archives-v1')||'{}') || {}; } catch {}
+let groupRoots = false, includeArchive = false, keyholePreOnly=false;
 const HISTORY_STORAGE = 'cube-best-results-v1';
 let bestHistory = {};
 try { bestHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE) || '{}'); } catch {}
 const seedKey = (scramble, color, o) => JSON.stringify([scramble, color, o.target, o.xcross, !!o.xcrossMarked, o.objective, o.mode || 'zb', o.preMaxDepth, o.extensions || [], o.preSolveInput || null]);
 const historyKey = (scramble, color, o) => JSON.stringify([seedKey(scramble, color, o), o.faces ? [...o.faces].sort() : null, o.maxRot, o.maxHtm]);
+function archiveFor(scramble,color,opts) {
+  const key=historyKey(scramble,color,opts);
+  if(!archives.has(key)) {
+    const bank=createCandidateArchive(Math.max(50,opts.resultCount||1),r=>S.solutionPlanKey(scramble,r));
+    const saved=(savedArchives[key]||[]).filter(r=>validateResult(scramble,r,opts));
+    for(const r of saved) bank.add(r);
+    // Earlier archives contain the physical hands but no promotion rank.
+    // Rebuild the leading plan ranks once using this archive's own settings.
+    if (saved.length && !saved.some(r=>r.archiveRank)) {
+      const ranks=new Map(), limit=Math.max(12,(opts.resultCount||1)*2);
+      for (const r of saved.sort((a,b)=>compareResults(a,b,opts.objective))) {
+        const plan=S.solutionPlanKey(scramble,r);
+        if (!ranks.has(plan) && ranks.size<limit) ranks.set(plan,ranks.size+1);
+        if (ranks.has(plan)) bank.promote(r,ranks.get(plan));
+      }
+    }
+    if(archives.size>=12)archives.delete(archives.keys().next().value);
+    archives.set(key,bank);
+  }
+  return archives.get(key);
+}
+function saveArchive(scramble,color,opts,list) {
+  const bank=archiveFor(scramble,color,opts), key=historyKey(scramble,color,opts);
+  for(const r of list)if(r.color===color && bank.considers(r) && validateResult(scramble,r,opts))bank.add(r);
+  delete savedArchives[key]; savedArchives[key]=bank.results();
+  while(Object.keys(savedArchives).length>8)delete savedArchives[Object.keys(savedArchives)[0]];
+  while(Object.keys(savedArchives).length)try{
+    localStorage.setItem('cube-candidate-archives-v1',JSON.stringify(savedArchives));break;
+  }catch{if(Object.keys(savedArchives).length===1)break;delete savedArchives[Object.keys(savedArchives)[0]];}
+}
 function recordBest(scramble, color, opts, result) {
   if (!result) return;
   const key = historyKey(scramble, color, opts), prior = bestHistory[key];
@@ -69,7 +105,7 @@ let wcaPool = [];         // offline fallback
 let activeSearch = null;
 let retainedSolverWorker = null;
 const acquireSolverWorker = () => {
-  const worker = retainedSolverWorker || new Worker('./solver-worker.mjs', { type: 'module' });
+  const worker = retainedSolverWorker || new SearchPool();
   retainedSolverWorker = null; return worker;
 };
 let candidates = [];
@@ -89,7 +125,21 @@ function orderedResults(scramble, list, count) { return rankByColor(scramble,lis
 function storeCandidates(scramble,list,count) {
   candidates=orderedResults(scramble,list,count).map(result=>({key:`${result.color}|${result.inspection}|${result.steps.map(s=>s.alg).join(' ')}`,result}));
 }
-function visibleCandidates() { return candidates.filter(c=>c.result.color===resultColor); }
+function visibleCandidates() {
+  const ranked=candidates.filter(c=>c.result.color===resultColor);
+  if ((!includeArchive && !keyholePreOnly) || !ranked.length) return ranked;
+  const opts=optsFromUI(), sc=normalizedScramble(), bank=archiveFor(sc,resultColor,opts);
+  const eligible=r=>r.steps[0]?.source==='keyhole-presolve';
+  if (keyholePreOnly && !bank.hasKeyholePreSolve() && !ranked.some(c=>eligible(c.result))) keyholePreOnly=false;
+  if (!includeArchive && !keyholePreOnly) return ranked;
+  const seen=new Map(ranked.filter(c=>!keyholePreOnly||eligible(c.result)).map(c=>[c.key,c]));
+  for(const r of bank.results()) {
+    if (keyholePreOnly && !eligible(r)) continue;
+    const result=presentResult(sc,r), key=[resultColor,result.inspection,result.steps.map(s=>s.alg).join(' ')].join('|');
+    if(!seen.has(key))seen.set(key,{key,result});
+  }
+  return [...seen.values()].sort((a,b)=>compareResults(a.result,b.result,opts.objective));
+}
 function activeCandidate() { return visibleCandidates().find(c=>c.key===activeKey)||visibleCandidates()[0]; }
 function refreshResultColors() {
   const filter=$('resultColorFilter'), box=$('resultColors');
@@ -169,8 +219,15 @@ function renderNet(st, centers) {
 function stateAt(scramble, steps, upto, inspection) {
   return viewAt([scramble, inspection || '', ...steps.slice(0, upto).map(s => s.alg)].filter(Boolean).join(' '));
 }
+function slotSummary(color,s) {
+  if (!s) return '';
+  const items=[['连续入槽',s.chains],['提前归位',s.earlyCloses],['借空槽',s.emptySlots],['PseudoZBLS',s.PseudoZBLS],['PseudoOLS',s.PseudoOLS],['先归角',s.cornerSetups],['表外候选',s.offTable],['末层缓存命中',s.endingCacheHits]];
+  const counts=items.filter(([,count])=>count).map(([name,count])=>name+' '+count);
+  return counts.length?[COLOR_CN[color]+'底',...counts].join(' · '):'';
+}
 function stepTag(s) {
   const stage = s.stage;
+  if (s.keyhole) return stage+' - '+(s.technique||'keyhole');
   if (stage === 'F2L') return `F2L - ${s.slot}${s.marked ? ' - 标态' : ''}${s.newPairs > 1 ? ' - 多组×' + s.newPairs : ''}`;
   if (stage === 'ZBLS') return `ZBLS - ${s.slot}`;
   if (stage === 'ZBLL') {
@@ -202,9 +259,11 @@ function renderSteps(res) {
   const inspection = document.createElement('div');
   inspection.className = 'step Inspection';
   inspection.innerHTML = `<div class="tag">观察转体</div><div class="alg">${res.inspection || '无需转体'}</div><div class="len">0</div>`;
-  inspection.dataset.move = moveForStage(0);
+  inspection.dataset.move = inspectionMoves(res);
   if (res.inspection) renderMoveTokens(inspection.querySelector('.alg'), res.inspection, 0);
-  inspection.onclick = () => seekPlaybackMove(+inspection.dataset.move);
+  inspection.onclick = () => { inspection.classList.add('revealed'); seekPlaybackMove(+inspection.dataset.move); };
+  const ease = inspectionEase(res);
+  inspection.title = `观察友好度 ${ease.score}/100（${ease.label}）`;
   if(res.inspection) appendCopy(inspection,res.inspection,'复制观察转体');
   box.appendChild(inspection);
   if (!res.steps.length) {
@@ -214,34 +273,56 @@ function renderSteps(res) {
     box.appendChild(done);
   }
   let rootPath=[normalizedScramble(),res.inspection||''].filter(Boolean).join(' ');
-  res.steps.forEach((s, i) => {
-    rootPath=[rootPath,s.alg].filter(Boolean).join(' ');
+  const rows=solutionRows(res);
+  rows.forEach((s,rowIndex) => {
+    rootPath=[rootPath,s.logicalAlg ?? s.alg].filter(Boolean).join(' ');
     const div = document.createElement('div');
     div.className = 'step ' + s.stage;
     const tag = stepTag(s) + (s.internalRotation ? ' - 内部转体' : '');
     const h = S.htmOf(s.alg.split(' '));
-    const extra = s.actualPairs > (res.preSolvePairs ?? 4) ? ` - 顺带多解 ${s.actualPairs - res.preSolvePairs} 组` : '';
+    const extra = !s.keyhole && s.actualPairs > (res.preSolvePairs ?? 4) ? ` - 顺带多解 ${s.actualPairs - res.preSolvePairs} 组` : '';
     const shortTag = s.stage;
-    const slots = s.stage.endsWith('Cross') ? completedSlots(rootPath) : [];
-    const detail = s.stage.endsWith('Cross') ? slots.join('+') : s.stage === 'F2L'
-      ? [s.slot||'',s.marked ? '标态' : '',s.newPairs>1?`多组×${s.newPairs}`:'',s.internalRotation?'内部转体':''].filter(Boolean).join(' · ')
+    const slots = !s.keyhole && s.stage.endsWith('Cross') ? completedSlots([rootPath,s.correction].filter(Boolean).join(' ')) : [];
+    const detail = s.keyhole ? s.technique||'keyhole' : s.stage.endsWith('Cross') ? slots.join('+') : s.stage === 'F2L'
+      ? [s.slot||'',s.borrowedSlots?.length?'借空槽 '+s.borrowedSlots.join('+'):'',s.marked ? '标态' : '',s.newPairs>1?`多组×${s.newPairs}`:'',s.internalRotation?'内部转体':''].filter(Boolean).join(' · ')
+      : s.source==='slot-search' ? [s.slot,s.caseId].filter(Boolean).join(' · ')
       : tag.replace(shortTag, '').replace(/^\s*[-·]\s*/, '');
     div.innerHTML = `<div class="tag">${shortTag}<small>${[detail,extra.replace(/^\s*-\s*/,'')].filter(Boolean).join(' · ')}</small></div><div class="alg">${s.alg}</div><div class="len">${h}</div>`;
     if(slots.length) div.querySelector('small').title='预解完成后的实际槽位';
-    div.dataset.move = moveForStage(i + 1);
-    renderMoveTokens(div.querySelector('.alg'), s.alg, moveForStage(i));
-    div.onclick = () => seekPlaybackMove(+div.dataset.move);
+    div.dataset.move = s.endMove;
+    renderMoveTokens(div.querySelector('.alg'), s.alg, s.startMove, s.underlined);
+    if (isPseudoPreSolve(s.stage) && s.underlined.length) {
+      const next=rows[rowIndex+1];
+      if (next?.source==='keyhole-presolve') for (const turn of div.querySelectorAll('.joined-turn'))
+        turn.title+='\n原分段 '+s.logicalAlg+' | '+next.logicalAlg;
+    }
+    const metric=div.querySelector('.len');
+    metric.tabIndex=0;
+    const showMetric=()=>{
+      const d=globalThis.algSpeedDetails?.(s.alg);
+      if(!d)return;
+      const wide=s.alg.split(/\s+/).filter(t=>/^[rlufbd]/.test(t)).length;
+      const label=`MCC ${d.score} · 换手 ${d.regrips} (+${d.regripCost.toFixed(1)}) · 宽层 ${wide} · 动作惩罚 ${S.humanPenalty([s]).toFixed(1)}`;
+      metric.title=document.documentElement.lang==='en'?english(label):label;
+    };
+    metric.onmouseenter=metric.onfocus=showMetric;
+    div.onclick = () => { div.classList.add('revealed'); seekPlaybackMove(+div.dataset.move); };
     appendCopy(div,s.alg,`复制 ${s.stage} 解法`);
     box.appendChild(div);
   });
-  renderStageMarkers();
+  renderStageMarkers(rows);
 }
-function renderMoveTokens(container, alg, offset) {
+function renderMoveTokens(container, alg, offset, underlined=[]) {
   container.replaceChildren();
   alg.split(/\s+/).filter(Boolean).forEach((token, i) => {
     if (i) container.appendChild(document.createTextNode(' '));
     const span = document.createElement('span'); span.className = 'move-token';
-    span.dataset.move = offset + i + 1; span.textContent = token; container.appendChild(span);
+    if (underlined.includes(i)) span.classList.add('joined-turn');
+    const moveIdx = offset + i + 1;
+    span.dataset.move = moveIdx; span.textContent = token;
+    span.title = `跳到第 ${moveIdx} 步`;
+    span.onclick = e => { e.stopPropagation(); seekPlaybackMove(moveIdx); };
+    container.appendChild(span);
   });
 }
 function updateMoveHighlight() {
@@ -273,22 +354,19 @@ let twisty = null, twistyLoading = null, twistyIndexer = null, twistyRange = nul
 let twistyTotal = 0, twistyView = '2d', twistyMove = 0, twistyTimes = [], twistyTimestamp = 0;
 let twistySignature = '', twistyRefresh = null, twistyRevision = 0, twistyPlaying = false;
 let playbackMove = 0, twistyRefreshing = false;
-let playback2dTimer = null;
+let playback2dTimer = null, playbackSpeed = 1;
 let highlightedMove = -1, highlightedToken = null, highlightedStep = null;
 const twistyAlg = () => !lastResult ? '' : [lastResult.inspection, ...lastResult.steps.map(s => s.alg)].filter(Boolean).join(' ');
 const playbackTokens = () => twistyAlg().split(/\s+/).filter(Boolean);
 const normalizedScramble = () => $('scramble').value.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' ');
-function moveForStage(stepIndex) {
-  if (!lastResult) return 0;
-  return [lastResult.inspection, ...lastResult.steps.slice(0, stepIndex).map(s => s.alg)].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
-}
-function renderStageMarkers() {
+const inspectionMoves = r => (r?.inspection||'').split(/\s+/).filter(Boolean).length;
+function renderStageMarkers(rows) {
   const box = $('stageMarkers'); box.replaceChildren();
   if (!lastResult) return;
   const total = playbackTokens().length, nodes = new Map([[0, '起点']]);
-  const inspection = moveForStage(0);
+  const inspection = inspectionMoves(lastResult);
   if (inspection) nodes.set(inspection, '观察完成');
-  lastResult.steps.forEach((step, i) => nodes.set(moveForStage(i + 1), `${stepTag(step)} 完成`));
+  rows.forEach(step => nodes.set(step.endMove, `${stepTag(step)} 完成`));
   const list = [...nodes];
   list.forEach(([move, label], i) => {
     const button = document.createElement('button'); button.type = 'button';
@@ -308,8 +386,8 @@ function showPlaybackMove(k) {
   renderNet(view.st, view.centers);
   $('stepRange').value = playbackMove;
   $('stepLabel').textContent = `${playbackMove}/${tokens.length}`;
-  $('stepLabel').title = playbackMove <= moveForStage(0) ? '观察转体'
-    : lastResult?.steps.find((_, i) => moveForStage(i + 1) >= playbackMove)?.stage || 'start';
+  $('stepLabel').title = playbackMove <= inspectionMoves(lastResult) ? '观察转体'
+    : solutionRows(lastResult).find(s=>s.endMove>=playbackMove)?.stage || 'start';
   $('stepRange').closest('.timeline-track').style.setProperty('--playback-progress', `${tokens.length ? playbackMove / tokens.length * 100 : 0}%`);
   for (const marker of $('stageMarkers').children) {
     marker.classList.toggle('past', +marker.dataset.move < playbackMove);
@@ -337,13 +415,14 @@ function play2d() {
   const result = lastResult;
   if (!result || !playbackTokens().length) return;
   if (playbackMove >= playbackTokens().length) showPlaybackMove(0);
+  const stepMs = () => Math.round(600 / playbackSpeed);
   const advance = () => {
     if (lastResult !== result || twistyView !== '2d') { pausePlayback(); return; }
     showPlaybackMove(playbackMove + 1);
     if (playbackMove >= playbackTokens().length) pausePlayback();
-    else playback2dTimer = setTimeout(advance, 600);
+    else playback2dTimer = setTimeout(advance, stepMs());
   };
-  playback2dTimer = setTimeout(advance, 600);
+  playback2dTimer = setTimeout(advance, stepMs());
   updatePlaybackButtons();
 }
 function moveAtTimestamp(timestamp) {
@@ -357,6 +436,7 @@ async function ensureTwisty() {
     const m = await import('./vendor/cubing/twisty/index.js');
     twisty = new m.TwistyPlayer({ puzzle: '3x3x3', visualization: '3D', controlPanel: 'none', background: 'none' });
     twisty.indexer = 'simple';
+    twisty.tempoScale = playbackSpeed;
     twisty.style.width = '100%'; twisty.style.height = '100%';
     $('twisty').appendChild(twisty);
     twisty.experimentalModel.playingInfo.addFreshListener(info => {
@@ -442,6 +522,15 @@ async function setView(view) {
   updatePlaybackButtons();
 }
 $('viewToggle').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); };
+$('speedToggle').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const next = Number(b.dataset.speed);
+  if (!Number.isFinite(next) || next <= 0) return;
+  playbackSpeed = next;
+  for (const btn of $('speedToggle').querySelectorAll('button')) btn.classList.toggle('on', btn === b);
+  if (twisty) twisty.tempoScale = playbackSpeed;
+};
 $('playMoves').onclick = async () => {
   if (twistyView === '2d') { play2d(); return; }
   const result = lastResult;
@@ -526,10 +615,10 @@ function paint(res, dt) {
   }
   $('sTotal').textContent = res.htm;
   $('sMcc').textContent = res.mcc != null ? res.mcc : '–';
-  $('status').textContent = `${activeSearch ? '搜索中 · ' : ''}${dt ? dt + ' ms · ' : ''}${res.color ? COLOR_CN[res.color] + '底 · ' : ''}${res.steps.length} 段 · 转体 ${res.rot}`;
+  $('status').textContent = `${activeSearch ? '搜索中 · ' : ''}${dt ? dt + ' ms · ' : ''}${res.color ? COLOR_CN[res.color] + '底 · ' : ''}${solutionRows(res).length} 段 · 转体 ${res.rot}`;
   renderSteps(res);
   const r = $('stepRange');
-  r.max = playbackTokens().length; r.value = moveForStage(0);
+  r.max = playbackTokens().length; r.value = inspectionMoves(res);
   $('sliderWrap').style.display = 'flex';
   replay();
 }
@@ -637,6 +726,8 @@ async function run(deep, preSolveInput = null) {
     for (const d of items || []) {
       const kind = d.k < 0 ? '自动比较' : d.k ? `${'X'.repeat(d.k)}Cross` : 'Cross';
       if (d.zbTotal?.searches) diagnosticLines.push(`${COLOR_CN[color]}底 ZBLS 全场：${d.zbTotal.searches} 状态 · ${d.zbTotal.nodes} 节点 · ${d.zbTotal.hits} 命中 · 缓存 ${d.zbTotal.cached}`);
+      const slotDetails=slotSummary(color,d.slotSearch);
+      if (slotDetails) diagnosticLines.push(slotDetails);
       if (d.kind === 'target-aware') {
         const name = d.target === 'f2l' ? 'F2L' : d.target === 'full' ? '完整复原' : kind;
         diagnosticLines.push(`${COLOR_CN[color]}底 ${name}：${d.nodes} 节点 · ${d.framesTried} 个观察朝向 · 生成 ${d.generatedRoots} / 评估 ${d.evaluatedRoots} 个预解 · F2L展开 ${d.macroNodes} / 末层评估 ${d.llEvaluations} · 搜索 ${d.ms} ms / 建表 ${d.warmupMs} ms · ${d.provedOptimal?'当前最短 HTM 已证；候选采样另计':'当前最佳，未证明全局最优'}`);
@@ -664,31 +755,22 @@ async function run(deep, preSolveInput = null) {
     best = activeCandidate()?.result || null;
     if (best && !search.selectionPinned) paint(best, Math.round(performance.now() - t0));
   };
-  const askWorker = (color, opts) => new Promise(resolve => {
-    const seeds = rememberResults(sc, color, opts, []);
-    if (seeds.length) incorporate(seeds, color, opts);
-    search.resolve = resolve;
-    search.worker.onmessage = event => {
-      if (search.cancelled) return;
-      if (event.data.progress) { showDiagnostics(event.data.diagnostics, color); incorporate(event.data.results, color, opts); return; }
-      search.resolve = null; resolve(event.data);
-    };
-    search.worker.onerror = event => { search.resolve = null; resolve({ error: event.message || '求解线程出错' }); };
-    search.worker.postMessage({ scramble: sc, color, opts: { ...opts, seedResults: seeds } });
-  });
+  const opts = optsFromUI();
+  if (preSolveInput) opts.preSolveInput = preSolveInput;
   try {
-    for (let round = 0; !search.cancelled && round === 0; round++) {
-      for (const color of colors) {
-        if (search.cancelled) break;
-        const opts = optsFromUI();
-        if (preSolveInput) opts.preSolveInput = preSolveInput;
-        const reply = await askWorker(color, opts);
-        if (reply.cancelled) break;
-        if (reply.error) { error = reply.error; search.cancelled = true; break; }
-        showDiagnostics(reply.diagnostics, color);
-        incorporate(reply.results, color, opts);
-      }
-    }
+    await search.worker.solveColors(sc,colors,opts,color => {
+      const seeds = rememberResults(sc,color,opts,[]);
+      if (seeds.length) incorporate(seeds,color,opts);
+      return seeds;
+    },(color,reply) => {
+      if (search.cancelled) return;
+      if(reply.archive)saveArchive(sc,color,opts,reply.archive);
+      showDiagnostics(reply.diagnostics,color);
+      if (reply.results?.length) incorporate(reply.results,color,opts);
+    });
+  } catch (cause) {
+    error = cause.message;
+    search.cancelled = true;
   } finally {
     if (!search.cancelled && !error) {
       search.worker.onmessage = search.worker.onerror = null;
@@ -733,25 +815,51 @@ async function runContinuous() {
         if (data.error) { error = data.error; resolve(); return; }
         search.paused = !!data.paused; search.diagnostics = data.diagnostics || [];
         $('pauseSearch').disabled = !!data.initializing; setAction('pauseSearch',search.paused?'继续':'暂停',search.paused?'play':'pause');
-        storeCandidates(scramble,[...candidates.map(c=>c.result),...(data.results||[])],opts.resultCount);
-        updateCandidates();
+        const incoming=data.results||[];
+        const layout=r=>r && [r.inspection,...r.steps.map(s=>[s.stage,s.alg,s.logicalAlg,...(s.insertions||[])].join(':'))].join('|');
+        const fingerprint=incoming.flatMap(r=>[r,...r.equivalents||[]]).map(r=>
+          [r.color,r.htm,r.mcc,layout(r)].join('|')).join('\n');
+        const changed=search.lastRanking!==fingerprint;
+        if(changed){
+          search.lastRanking=fingerprint;
+          storeCandidates(scramble,[...candidates.map(c=>c.result),...incoming],opts.resultCount);
+          updateCandidates();
+        }
         const combined=candidates.map(c=>c.result);
-        for (const color of colors) rememberResults(scramble, color, opts, combined.filter(r => r.color === color));
+        if(changed)for (const color of colors) rememberResults(scramble, color, opts, combined.filter(r => r.color === color));
         const best = visibleCandidates()[0]?.result;
-        if (best) {
+        if (best && changed) {
           if (!search.selectionPinned) {
             // Do not reset playback every time a progress counter arrives.
             const execution = r => r && [r.inspection, ...r.steps.map(s => s.alg)].join('|');
             if (execution(lastResult) !== execution(best)) paint(best, 0);
-            else { lastResult = best; renderEquivalents(best); }
+            else {
+              const changedRows=layout(lastResult)!==layout(best);
+              lastResult=best;
+              if (changedRows) { renderSteps(best); showPlaybackMove(playbackMove); }
+              renderEquivalents(best);
+            }
           }
         }
-        refreshSolutionNavigation(); refreshHistory();
+        if(changed){refreshSolutionNavigation();refreshHistory();}
         const ds = search.diagnostics, sum = name => ds.reduce((n, d) => n + (d[name] || 0), 0);
-        search.elapsedMs = sum('ms');
-        $('searchProgress').textContent = `有效搜索 ${Math.round(search.elapsedMs / 1000)} 秒 · 预解 ${sum('distinctRoots')} · 末层 ${sum('llEvaluations')}`;
+        search.elapsedMs = data.elapsedMs ?? sum('ms');
+        const secs = Math.max(0.1, search.elapsedMs / 1000);
+        const nodesK = Math.round(sum('nodes') / 1000);
+        const hits = sum('llCacheHits');
+        search.cpuGuard = data.cpuGuard || search.cpuGuard;
+        const guardTag = data.cpuGuard
+          ? ` · ${data.cpuGuard.workers} 线程${data.cpuGuard.mode === 'throttled' ? '（负载保护）' : data.cpuGuard.mode === 'background' ? '（后台节能）' : ''}`
+          : '';
+        $('searchProgress').textContent = `有效搜索 ${Math.round(search.elapsedMs / 1000)} 秒 · 预解 ${sum('distinctRoots')} · 末层 ${sum('llEvaluations')}${hits ? ` (+${hits} 命中)` : ''}${nodesK ? ` · ${nodesK}k 节点 (${Math.round(nodesK / secs)}k/s)` : ''}${guardTag}`;
         $('status').textContent = data.initializing ? `建立${COLOR_CN[data.initializing]}底首批候选，可随时停止` : `${search.paused ? '已暂停，进度保留' : '搜索中'} · ${best ? `最佳 ${best.htm} HTM · ` : ''}未证明最优`;
         $('preDiagnostics').textContent = ds.map(d => `${COLOR_CN[d.color]}底：新增预解节点 ${d.nodes} · 不同预解 ${d.distinctRoots} · 已续解预解 ${d.evaluatedRoots} · 等价预解合并 ${d.equivalentRoots}\nF2L 状态 ${d.macroNodes} · 插入尝试 ${d.macroCandidates} · 末层评估 ${d.llEvaluations} · 完成续解任务 ${d.tasksCompleted} · 分支轮换 ${d.continuationSwitches}\n待处理 ${d.queuedRoots} · 活动 ${d.activeRoots} · 保留 ${d.retainedRootContexts}/${d.rootCapacity} · 状态记录 ${d.retainedLabels}/${d.labelCapacity} · 保留 DFS 栈 ${d.retainedStacks} · 完成枚举任务 ${d.completedRootJobs}/${d.rootJobs}\n初始搜索 ${d.bootstrapMs} ms / ${d.bootstrapNodes} 节点（同会话有结果时复用，否则只运行一次） · 停止原因 ${d.stopped || '继续中'}`).join('\n\n');
+        if(data.archive)search.archive=data.archive;
+        const creative=ds.filter(d=>d.creative).map(d=>`${COLOR_CN[d.color]}底 · 新分支 ${d.creative.probes} · Keyhole ${d.creative.pseudoRoots} · 联合命中 ${d.creative.jointHits} · 宽层 ${d.creative.wideHits} · 淘汰分支 ${d.retiredRoots||0}`);
+        if(creative.length)$('preDiagnostics').append(document.createTextNode('\n'+creative.join('\n')));
+        const slotDetails=ds.map(d=>slotSummary(d.color,d.slotSearch)).filter(Boolean);
+        if(slotDetails.length)$('preDiagnostics').append(document.createTextNode('\n'+slotDetails.join('\n')));
+        if (data.paused || data.finished) for(const color of colors)saveArchive(scramble,color,opts,[...(search.archive||[]),...combined]);
         if (data.finished) { finalReply = data; resolve(); }
       };
       search.worker.onerror = e => { error = e.message; resolve(); };
@@ -760,6 +868,7 @@ async function runContinuous() {
     });
   } finally {
     search.worker.terminate();
+    for(const color of colors)saveArchive(scramble,color,opts,[...(search.archive||[]),...candidates.map(c=>c.result)]);
     if (activeSearch === search) activeSearch = null;
     $('solve').disabled = false; setAction('deep','极限','spark'); $('continuousControls').hidden = true;
     refreshHistory();
@@ -767,6 +876,7 @@ async function runContinuous() {
   if (normalizedScramble() !== scramble) return;
   if (error) $('status').textContent = `搜索出错：${error}`;
   else if (finalReply?.diagnostics.some(d => d.stopped === 'memory')) $('status').textContent = '达到内存记录上限，已保留当前最佳；未证明最优';
+  else if(finalReply?.diagnostics.some(d=>d.stopped==='bounded'||d.retiredRoots)) $('status').textContent='搜索预算已用尽，保留已找到的解法';
   else $('status').textContent = search.cancelled ? '已停止，保留当前最佳；未证明最优' : '设定的预解与宏搜索范围已完成；未证明全局最优';
 }
 $('pauseSearch').onclick = () => {
@@ -784,7 +894,22 @@ function renderEquivalents(res) {
   variants.forEach((variant, i) => {
     const button = document.createElement('button'); button.type = 'button';
     button.className = 'item' + (variant === res ? ' active' : '');
-    button.textContent = `${i === 0 ? '主手法' : '手法 ' + (i + 1)} · ${variant.htm} HTM · MCC ${variant.mcc} · ${[variant.inspection, ...variant.steps.map(s => s.alg)].filter(Boolean).join(' / ')}`;
+    const rows=solutionRows(variant), multiline=variant.steps.some(s=>s.insertions?.length>1);
+    button.classList.toggle('keyhole-variant',multiline);
+    button.append(`${i === 0 ? '主手法' : '手法 ' + (i + 1)} · ${variant.htm} HTM · MCC ${variant.mcc}`);
+    if (variant.inspection) button.append((multiline?'\n':' · ')+variant.inspection);
+    let hasAlg=!!variant.inspection;
+    for (const row of rows) {
+      if (!row.alg) continue;
+      button.append(multiline?'\n'+row.stage+(row.keyhole?' · '+(row.technique||'keyhole'):'')+'   ':hasAlg?' / ':' · ');
+      if (!row.underlined.length) button.append(row.alg);
+      else row.alg.split(' ').forEach((token,j)=>{
+        if (j) button.append(' ');
+        if (!row.underlined.includes(j)) { button.append(token); return; }
+        const turn=document.createElement('span'); turn.className='joined-turn'; turn.textContent=token; button.append(turn);
+      });
+      hasAlg=true;
+    }
     button.title = button.textContent; button.onclick = () => { if (activeSearch) activeSearch.selectionPinned = true; paint(variant, 0); }; box.appendChild(button);
   });
 }
@@ -795,8 +920,11 @@ $('copyResult').onclick = async () => {
 $('exportResults').onclick = () => {
   if (!lastResult) return;
   const opts = optsFromUI();
+  const withRows = r => ({...r,displaySteps:solutionRows(r).map(s=>({stage:s.stage,alg:s.alg,
+    ...(s.keyhole?{note:'keyhole'}:{}),...(s.underlined.length?{underlined:s.underlined}:{})})),
+    ...(r.equivalents?{equivalents:r.equivalents.map(withRows)}:{})});
   const blob = new Blob([JSON.stringify({ scramble: normalizedScramble(), options: { ...opts, faces: opts.faces ? [...opts.faces] : null },
-    selected: lastResult, results: candidates.map(c => c.result), diagnostics: $('preDiagnostics').textContent, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+    selected: withRows(lastResult), results: candidates.map(c => withRows(c.result)), diagnostics: $('preDiagnostics').textContent, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'cube-solutions.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $('restoreBest').onclick = () => {
@@ -852,7 +980,7 @@ function candidateLabel(item, i) {
   return `${i + 1}. ${COLOR_CN[r.color]}底 · HTM ${r.htm} · MCC ${r.mcc}${pairNames ? ' · ' + pairNames : ''}${flags}${techniques}`;
 }
 function selectCandidate(key) {
-  const item = candidates.find(c => c.key === key);
+  const item = visibleCandidates().find(c => c.key === key);
   if (!item||item.result.color!==resultColor) return;
   if (activeSearch) activeSearch.selectionPinned = true;
   activeKey = key;
@@ -875,13 +1003,26 @@ function updateCandidates() {
     const group=document.createElement('div'); group.className='candidate-group'; group.dataset.color=color;
     group.setAttribute('role','group'); group.setAttribute('aria-label',`${COLOR_CN[color]}底 TOP 排行`);
     const heading=document.createElement('div'); heading.className='candidate-group-heading'; heading.appendChild(colorBadge(color));
-    const total=document.createElement('span'); total.className='group-total'; total.textContent=`TOP ${items.length}`; heading.appendChild(total);
+    const total=document.createElement('span'); total.className='group-total'; total.textContent=`${keyholePreOnly?'Keyhole 预解':includeArchive?'已保留解法':'TOP'} ${items.length}`; heading.appendChild(total);
+    const views=[
+      ['按预解分组',groupRoots,()=>{groupRoots=!groupRoots;}],
+      ['已保留解法',includeArchive,()=>{keyholePreOnly=false;includeArchive=!includeArchive;}]
+    ];
+    if (archiveFor(normalizedScramble(),color,optsFromUI()).hasKeyholePreSolve() ||
+        items.some(c=>c.result.steps[0]?.source==='keyhole-presolve'))
+      views.push(['Keyhole 预解',keyholePreOnly,()=>{keyholePreOnly=!keyholePreOnly;includeArchive=false;}]);
+    for(const [label,pressed,toggle] of views){
+      const button=document.createElement('button');button.type='button';button.className='candidate-view';
+      button.textContent=label;button.setAttribute('aria-pressed',String(pressed));
+      button.onclick=()=>{toggle();updateCandidates();if(label==='Keyhole 预解')selectCandidate(activeKey);};heading.append(button);
+    }
     group.appendChild(heading);
     const columns=document.createElement('div'); columns.className='candidate-columns'; columns.setAttribute('aria-hidden','true');
     ['#','HTM','MCC','方法','备注'].forEach((text,i)=>{
       const span=document.createElement('span'); span.textContent=text;
       span.className=['candidate-rank','candidate-metric','candidate-metric','candidate-method','candidate-notes'][i]; columns.appendChild(span);
     }); group.appendChild(columns);
+    const rootGroups=new Map();
     items.forEach((item, i) => {
     const row = document.createElement('button');
     row.type = 'button';
@@ -897,12 +1038,23 @@ function updateCandidates() {
     row.title = label;
     row.setAttribute('aria-label', label);
     row.onclick = () => selectCandidate(item.key);
-    group.appendChild(row);
+    if(groupRoots) {
+      const r=item.result, idx=r.steps.findIndex(s=>s.stage.endsWith('Cross') && !isPseudoPreSolve(s.stage));
+      const root=idx<0?[]:r.steps.slice(0,idx+1);
+      const key=S.solutionPlanKey(normalizedScramble(),{...r,steps:root});
+      if(!rootGroups.has(key)){
+        const block=document.createElement('details');block.open=true;
+        const rootAlg=isPseudoPreSolve(root[0]?.stage)?root.map(s=>s.alg).filter(Boolean).join(' / '):root.at(-1)?.logicalAlg??root.at(-1)?.alg;
+        const head=document.createElement('summary');head.textContent=[r.inspection,rootAlg].filter(Boolean).join(' · ')||'Cross skip';
+        block.append(head);group.append(block);rootGroups.set(key,block);
+      }
+      rootGroups.get(key).append(row);
+    }else group.appendChild(row);
   });
     box.appendChild(group);
   }
   $('solutionCount').textContent = items.length ? String(items.length) : '';
-  $('solutionCount').title = `已找到 ${items.length} 条独立解法，最多显示 ${optsFromUI().resultCount} 条；数量受约束和搜索预算影响`;
+  $('solutionCount').title = keyholePreOnly ? `Keyhole 预解 ${items.length}` : includeArchive ? `已保留解法 ${items.length}` : `已找到 ${items.length} 条独立解法，最多显示 ${optsFromUI().resultCount} 条；数量受约束和搜索预算影响`;
   $('solutionsWrap').style.display = items.length ? 'block' : 'none';
   refreshSolutionNavigation();
   // A pinned row may leave TOP as better answers arrive. Keep the displayed
@@ -929,9 +1081,12 @@ function chips(box, items, defaults) {
   for (const it of items) {
     const label = document.createElement('label');
     label.className = 'chip' + (defaults.includes(it.v) ? ' on' : '');
+    if (box.id === 'faces') {
+      label.dataset.kind = 'URFDLB'.includes(it.v) ? 'face' : 'MES'.includes(it.v) ? 'slice' : 'wide';
+    }
     label.innerHTML = `<input type="checkbox" ${defaults.includes(it.v) ? 'checked' : ''} value="${it.v}">`;
     label.append(box.id==='colors'?colorBadge(it.v,false):document.createTextNode(it.label));
-    label.querySelector('input').onchange = (e) => { label.classList.toggle('on', e.target.checked); if(box.id==='colors') syncColorSelection(); };
+    label.querySelector('input').onchange = (e) => { label.classList.toggle('on', e.target.checked); if(box.id==='colors') syncColorSelection(); if(box.id==='faces') syncFaceSelection(); };
     box.appendChild(label);
   }
 }
@@ -1001,8 +1156,9 @@ async function boot() {
     $('status').innerHTML = '<span class="err">' + e.message + '</span>';
   }
 }
+const DEFAULT_FACES = ['U', 'R', 'F', 'D', 'L', 'B', 'r'];
 chips($('colors'), ['U', 'D', 'F', 'B', 'R', 'L'].map((v) => ({ v, label: COLOR_CN[v] })), ['U']);
-chips($('faces'), FACE_SET.map((v) => ({ v, label: v })), ['U', 'R', 'F', 'D', 'L', 'B', 'r']);
+chips($('faces'), FACE_SET.map((v) => ({ v, label: v })), DEFAULT_FACES);
 function syncColorSelection() {
   const inputs=[...$('colors').querySelectorAll('input')], count=inputs.filter(i=>i.checked).length;
   $('colorsAll').checked=count===inputs.length; $('colorsAll').indeterminate=count>0&&count<inputs.length;
@@ -1013,6 +1169,17 @@ $('colorsAll').onchange=()=>{
   syncColorSelection(); refreshHistory();
 };
 syncColorSelection();
+function syncFaceSelection() {
+  const inputs=[...$('faces').querySelectorAll('input')], count=inputs.filter(i=>i.checked).length;
+  $('facesAll').checked=count===inputs.length; $('facesAll').indeterminate=count>0&&count<inputs.length;
+  inputs.forEach(i=>i.closest('.chip').classList.toggle('on',i.checked));
+}
+$('facesAll').onchange=()=>{
+  const all=$('facesAll').checked;
+  $('faces').querySelectorAll('input').forEach(i=>{i.checked=all||DEFAULT_FACES.includes(i.value);});
+  syncFaceSelection(); refreshHistory();
+};
+syncFaceSelection();
 const saved = localStorage.getItem('zb-theme');
 document.documentElement.dataset.theme = saved==='dark'?'dark':'light';
 function refreshThemeButton() {
@@ -1042,11 +1209,31 @@ function navigateSolution(direction) {
 }
 $('prevSolution').onclick=()=>navigateSolution(-1);
 $('nextSolution').onclick=()=>navigateSolution(1);
+$('blindPractice').onclick=()=>{
+  const on=$('steps').classList.toggle('blind-mode');
+  $('blindPractice').classList.toggle('on',on);
+  $('blindPractice').setAttribute('aria-pressed',String(on));
+  if(on) for(const s of $('steps').querySelectorAll('.step')) s.classList.remove('revealed');
+};
 $('solve').onclick = () => run(false);
 $('deep').onclick = () => run(true);
 $('random').onclick = () => newScramble();
 $('scramble').addEventListener('input', syncScramblePreview);
 $('effort').oninput = () => { $('effortLabel').textContent = $('effort').value; };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select, [contenteditable]')) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('solve').click(); }
+    return;
+  }
+  if (!lastResult) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); $('prevMove').click(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); $('nextMove').click(); }
+  else if (e.key === ' ') {
+    e.preventDefault();
+    const playing = twistyView === '2d' ? playback2dTimer !== null : twistyPlaying;
+    (playing ? $('pauseMoves') : $('playMoves')).click();
+  }
+});
 $('stepRange').oninput = replay;
 const objectiveHome=$('objective').closest('.field').parentElement;
 const objectiveField=$('objective').closest('.field');
@@ -1082,7 +1269,7 @@ function refreshTargetControls() {
 }
 $('target').onchange=refreshTargetControls;
 $('target').onchange();
-document.querySelector('main > .card').addEventListener('change', () => {syncColorSelection();refreshHistory();});
+document.querySelector('main > .card').addEventListener('change', () => {syncColorSelection();syncFaceSelection();refreshHistory();});
 $('probePreSolve').onclick = () => {
   try {
     const colors = selectedColors();
@@ -1101,7 +1288,7 @@ $('continuePreSolve').onclick = () => {
   if (SEARCH_ENGINE === 'legacy') { $('probeResult').textContent = '从指定预解继续需要使用新版搜索。'; return; }
   run(false, { inspection: $('probeInspection').value.trim(), alg: $('probeAlg').value.trim() });
 };
-export function searchSnapshot() { return { engine: SEARCH_ENGINE, running: !!activeSearch, paused: !!activeSearch?.paused, diagnostics: activeSearch?.diagnostics || [], results: candidates.map(c => c.result), viewColor:resultColor,visibleResults:visibleCandidates().map(c=>c.result),selected:lastResult }; }
+export function searchSnapshot() { return { engine: SEARCH_ENGINE, running: !!activeSearch, paused: !!activeSearch?.paused, diagnostics: activeSearch?.diagnostics || [], cpuGuard: activeSearch?.cpuGuard || null, results: candidates.map(c => c.result), viewColor:resultColor,visibleResults:visibleCandidates().map(c=>c.result),selected:lastResult }; }
 function refreshStatusTone() {
   const text = sourceText($('status'));
   $('status').dataset.state = /出错|失败|没找到|请输入|请选择/.test(text) ? 'error'

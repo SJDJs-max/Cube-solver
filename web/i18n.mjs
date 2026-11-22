@@ -1,11 +1,17 @@
 // Translate presentation text only. Move notation, form values, stored results
 // and the Chinese source strings used by the application remain unchanged.
 const messages = {
+  'Keyhole 预解':'Keyhole pre-solves','伪对预解':'Pseudo-pair pre-solve','短插入':'Short insert',
+  '按预解分组':'Group by pre-solve','已保留解法':'Saved candidates','原分段':'Original stage',
+  '先归角':'Corner first','借空槽':'Use empty slot','连续入槽':'Chained insertions','提前归位':'Early realignment','末层缓存命中':'Last-layer cache hits','归位':'realign','表外候选':'Computed candidates','表内':'Library','表外':'Computed',
+  '新分支':'Endgame probes','联合命中':'Joint-slot hits','淘汰分支':'Retired roots',
+  '换手':'Regrips','宽层':'Wide moves','动作惩罚':'Ergonomic penalty','搜索预算已用尽，保留已找到的解法':'Search budget exhausted; discovered solutions retained',
+  '新分支':'Creative branches','淘汰分支':'Retired branches','联合命中':'Joint hits',
   '语言 ▾':'Language ▾','语言':'Language','中文':'Chinese','英文':'English',
   '切换到浅色':'Switch to light mode','切换到深色':'Switch to dark mode',
   '打乱':'Scramble','解法':'Solution','清空':'Clear','复制打乱':'Copy scramble',
   'WCA 随机':'Random','求解':'Solve','极限':'Extreme','暂停':'Pause','继续':'Resume','停止':'Stop',
-  '搜索范围':'Search scope','求解底色':'Cross colors','全选':'Select all','转动集合':'Allowed moves','面转 / 双层 / 中层':'Face / wide / slice',
+  '搜索范围':'Search scope','求解底色':'Cross colors','全选':'Select all','转动集合':'Allowed moves','面转 / 双层 / 中层':'Face / wide / slice','转动预设':'Move presets','面转':'Face','全部':'All','播放速度':'Playback speed',
   '搜索设置':'Search settings','思考强度':'Search effort','目标':'Target','候选数量':'Result limit','求解模式':'Method','自动':'Auto',
   '约束与预解':'Limits & pre-solve','转体上限':'Rotation limit','总 HTM 上限':'Total HTM limit',
   '目标步数上限':'Target HTM limit','Cross 部分上限':'Cross HTM limit','预解段 HTM 上限':'Pre-solve HTM limit',
@@ -78,7 +84,10 @@ const fragments = {
   '已证明':'Proven','无解':'no solution','已搜至':'Searched depth','未证完':'unproven','正在搜索第':'Searching depth',
   '复制':'Copy','解法':'solution','排行':'ranking','无':'None',
   '已找到':'Found','条独立解法，最多显示':'distinct solutions; display limit','条；数量受约束和搜索预算影响':'results; constrained by scope and budget',
-  '个预解':'roots','个候选':'candidates','个观察朝向':'inspection frames','步':'moves','条':'results',
+  '盲练':'Practice','遮住公式自行练习，点击步骤逐段揭晓':'Blur moves to practice; click each step to reveal',
+  '观察友好度':'Inspection ease','易观察':'Easy','中等':'Medium','偏难':'Hard',
+  '个预解':'roots','个候选':'candidates','个观察朝向':'inspection frames','步':'moves','条':'results','约':'~','命中':'hits','跳到第':'Jump to move',
+  '（负载保护）':' (CPU protection)','（后台节能）':' (Background throttle)',
 };
 const sources=new WeakMap(), attributes=new WeakMap();
 const entries=Object.entries({...messages,...fragments}).sort((a,b)=>b[0].length-a[0].length);

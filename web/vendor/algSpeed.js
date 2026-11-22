@@ -1,4 +1,4 @@
-function algSpeed(sequence, ignoreErrors=false, ignoreauf=false, wristMult=0.8, pushMult=1.3, ringMult=1.4, destabilize=0.5, addRegrip=1, double=1.65, sesliceMult=1.25, overWorkMult=2.25, moveblock=0.8, rotation=3.5) {
+function algSpeed(sequence, ignoreErrors=false, ignoreauf=false, wristMult=0.8, pushMult=1.3, ringMult=1.4, destabilize=0.5, addRegrip=1, double=1.65, sesliceMult=1.25, overWorkMult=2.25, moveblock=0.8, rotation=3.5, trace=null) {
     function test(splitSeq, lGrip, rGrip, speed) {
         let lThumb = [-1, "home"]; // -1 to represent the time during AUF that you can set your fingers up
         let lIndex = [-1, "home"];
@@ -686,6 +686,10 @@ function algSpeed(sequence, ignoreErrors=false, ignoreauf=false, wristMult=0.8, 
             else if (compTest[0] > bestTest[0] && bestTest[0] != -1) { bestTest = compTest }
             else if (compTest[0] == bestTest[0] && compTest[1] < bestTest[1] && bestTest[0] != -1) { bestTest = compTest }
         }
+        if (trace && bestTest.gripCost !== undefined) {
+            trace.regrips += bestTest.hands;
+            trace.regripCost += bestTest.gripCost;
+        }
         if (bestTest[0] == -1) { return Math.round(bestTest[1] * 10) / 10 }
         tests = [];
 
@@ -713,11 +717,15 @@ function algSpeed(sequence, ignoreErrors=false, ignoreauf=false, wristMult=0.8, 
                     if (leftMatch || doubleRegrip) {
                         let rHandLatency = Math.max(0, 2 - (bestTest[1] - bestTest[5])); // time between last right hand motion and now
                         penalty = Math.max(rHandLatency, rMoveLatency, lMoveLatency*2)
-                        tests.push(test(splitSeq.slice(bestTest[0]), leftWrist, rightWrist, bestTest[1] + penalty + addRegrip))
+                        const trial = test(splitSeq.slice(bestTest[0]), leftWrist, rightWrist, bestTest[1] + penalty + addRegrip);
+                        if (trace && Array.isArray(trial)) { trial.gripCost = penalty + addRegrip; trial.hands = doubleRegrip ? 2 : 1; }
+                        tests.push(trial)
                     } else if (rightMatch || doubleRegrip) {
                         let lHandLatency = Math.max(0, 2 - (bestTest[1] - bestTest[4])); // time between last right hand motion and now
                         penalty = Math.max(lHandLatency, lMoveLatency, rMoveLatency*2)
-                        tests.push(test(splitSeq.slice(bestTest[0]), leftWrist, rightWrist, bestTest[1] + penalty + addRegrip))
+                        const trial = test(splitSeq.slice(bestTest[0]), leftWrist, rightWrist, bestTest[1] + penalty + addRegrip);
+                        if (trace && Array.isArray(trial)) { trial.gripCost = penalty + addRegrip; trial.hands = 1; }
+                        tests.push(trial)
                     }
                 }
             }
@@ -726,3 +734,8 @@ function algSpeed(sequence, ignoreErrors=false, ignoreauf=false, wristMult=0.8, 
     }
 }
 globalThis.algSpeed = algSpeed;
+globalThis.algSpeedDetails = function(sequence) {
+    const trace = {regrips:0, regripCost:0};
+    const score = algSpeed(sequence, false, false, 0.8, 1.3, 1.4, 0.5, 1, 1.65, 1.25, 2.25, 0.8, 3.5, trace);
+    return { ...trace, score };
+};

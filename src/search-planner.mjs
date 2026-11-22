@@ -7,7 +7,10 @@ import { createTargetSearch } from './search-session.mjs';
 import { COLOR_ROT, ORIENTATIONS, DOWN_FRAMES, reframeState, simplifyRotation, orientationIndex, executionVariants, executionAutomaton } from './orientation.mjs';
 import { correctCenterOrientation } from './centers.mjs';
 import { representativeMoveSubsets } from './search-portfolio.mjs';
-import { normalizeTask, crossSolved, solvedMask, popcount, compareResults, validateResult, tokensOf, isRotation } from './search-task.mjs';
+import { createCandidateArchive } from './candidate-archive.mjs';
+import { createSlotSearch, recordSlotRank } from './slot-search.mjs';
+import { createKeyholePreSolveSearch } from './keyhole-presolve.mjs';
+import { normalizeTask, crossSolved, solvedMask, popcount, pairStateIndex, compareResults, validateResult, tokensOf, isRotation } from './search-task.mjs';
 
 const ALL = [...C.MOVES.keys()].filter(t => !isRotation(t));
 const CACHE = new Map();
@@ -21,10 +24,7 @@ export function preSolveBranches(task) {
     ? [{ k: 0 }, { k: 1 }, { k: 1, marked: true }, { k: 2 }, { k: 2, marked: true }]
     : [{ k: task.xcross, marked: !!task.xcrossMarked }];
 }
-const pairEstimate = (st, slot) => {
-  const s = S.SLOTS[slot], dist = S.pairDistTable(slot);
-  return dist[(st.cpos[s.c] * 24 + st.crot[s.c]) * 288 + st.epos[s.e] * 24 + st.erot[s.e]];
-};
+const pairEstimate = (st, slot) => S.pairDistTable(slot)[pairStateIndex(st,slot)];
 const rootEstimate = root => {
   // This sum is a scheduling heuristic, NOT an admissible pruning bound.
   let h = root.htm;
@@ -51,14 +51,20 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     provedDepth: -1, provedOptimal: false, complete: false, stopped: 'depth', combos: [],
     warmupMs: 0, ms: 0, maxDepth: task.preMaxDepth, k: task.xcross, evaluationsMs: 0 };
   const results = [], resultKeys = new Set(), rootKeys = new Set(), pending = [], resultPlans = new Map();
+  const preResults=[], preKeys=new Set(), prePlans=new Map();
   const continuations = new Map(), rootRecords = [], deferred = [];
   const rootRecordCapacity = options.continuousClosedCapacity ?? 50000;
   const llCache = new Map();
   const resultCapacity = Math.max(1, options.resultPoolCapacity ?? 64);
+  const archive = createCandidateArchive(Math.max(task.resultCount,48),r=>S.solutionPlanKey(scramble,r));
+  const leftContexts=new Set();
+  const validatedExecutions=new Set();
   const cacheKey = JSON.stringify([scramble, color, task.target, task.xcross, !!task.xcrossMarked,
     task.objective, task.mode || 'zb', task.extensions || [], task.preMaxDepth, task.preSolveInput || null]);
-  const accept = (candidate, root, mode) => {
+  const acceptOne = (candidate, root, mode) => {
     if (!candidate) return;
+    const teaching=candidate.steps[0]?.source==='keyhole-presolve';
+    const pool=teaching?preResults:results, keys=teaching?preKeys:resultKeys, plans=teaching?prePlans:resultPlans;
     candidate = { ...candidate, steps: candidate.steps.map(s => ({ ...s })), color,
       inspection: root?.inspection ?? candidate.inspection ?? COLOR_ROT[color],
       objective: task.objective, mode: mode || candidate.mode || 'zb', target: task.target,
@@ -68,35 +74,64 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
       searchMode: task.preSolveInput ? 'provided' : 'automatic',
       provedOptimal: false, mccProved: false, proofScope: 'bounded target search', engine: 'target-aware' };
     const ts = tokensOf(candidate.steps.map(s => s.alg).join(' '));
+    const execution=[mode,candidate.inspection,candidate.preSolvePairs,...candidate.steps.map(s=>
+      [s.stage,s.slot,s.marked,s.logicalAlg,s.alg].join(':'))].join('|');
+    if(!candidate.equivalents?.length && validatedExecutions.has(execution))return;
     candidate.htm = S.htmOf(ts); candidate.rot = S.rotCount(ts);
     candidate.mcc = ts.length ? S.mccOf(ts.join(' '), ts) : 0;
     candidate.penalty = S.humanPenalty(candidate.steps);
     // Compatibility field only; all new comparisons use the tuple comparator.
     candidate.score = task.objective === 'mcc' ? candidate.mcc * 1e6 + candidate.htm * 1e3 + candidate.penalty : candidate.htm * 1e6 + candidate.mcc * 1e3 + candidate.penalty;
-    if (results.length >= resultCapacity && compareResults(candidate, results.at(-1), task.objective) >= 0) return;
+    const outside = pool.length >= resultCapacity && compareResults(candidate, pool.at(-1), task.objective) >= 0;
+    const archived = archive.considers(candidate);
+    if (outside && !archived) return;
     if (!validateResult(scramble, candidate, task)) { stats.rejectedResults++; return; }
+    if(validatedExecutions.size>=8192)validatedExecutions.delete(validatedExecutions.values().next().value);
+    validatedExecutions.add(execution);
     candidate.equivalents = (candidate.equivalents || []).filter(e => validateResult(scramble, e, task));
+    if(archived)archive.add(candidate);
+    if (outside) return;
     if (task.target === 'cross') {
       const path = [scramble, candidate.inspection, ...candidate.steps.map(s => s.alg)].filter(Boolean).join(' ');
       candidate.pairs = solvedMask(reframeState(C.applyAlg(C.solvedState(), correctCenterOrientation(path)), COLOR_ROT[color]));
     }
     const key = `${candidate.inspection}|${candidate.preSolvePairs}|${candidate.steps.map(s => s.alg).join(' ')}`;
-    if (resultKeys.has(key)) return;
-    resultKeys.add(key);
-    const plan = S.solutionPlanKey(scramble, candidate), previous = resultPlans.get(plan);
+    if (keys.has(key)) return;
+    keys.add(key);
+    const plan = S.solutionPlanKey(scramble, candidate), previous = plans.get(plan);
     if (previous && compareResults(candidate, previous, task.objective) >= 0) {
       S.deduplicateSolutions(scramble, [previous, candidate], 1);
       stats.equivalentResults = (stats.equivalentResults || 0) + 1; return;
     }
-    if (previous) { S.deduplicateSolutions(scramble, [candidate, previous], 1); results.splice(results.indexOf(previous), 1); }
-    resultPlans.set(plan, candidate);
-    results.push(candidate); results.sort((a, b) => compareResults(a, b, task.objective));
-    if (results.length > resultCapacity) {
-      const removed = results.pop(); resultPlans.delete(S.solutionPlanKey(scramble, removed));
+    if (previous) { S.deduplicateSolutions(scramble, [candidate, previous], 1); pool.splice(pool.indexOf(previous), 1); }
+    plans.set(plan, candidate);
+    pool.push(candidate); pool.sort((a, b) => compareResults(a, b, task.objective));
+    if (pool.length > resultCapacity) {
+      const removed = pool.pop(); plans.delete(S.solutionPlanKey(scramble, removed));
     }
+    const rank=pool.indexOf(candidate)+1;
+    if (rank>0 && rank<=Math.max(12,task.resultCount*2)) archive.promote(candidate,rank);
+    recordSlotRank(candidate,rank,task.resultCount,stats.slotSearch);
     stats.validResults++;
     options.onCandidate?.(candidate);
     options.onProgress?.({ ...stats, bestHtm: results[0]?.htm, bestMcc: results[0]?.mcc });
+  };
+  const accept = (candidate, root, mode) => {
+    if (!candidate) return;
+    acceptOne(candidate, root, mode);
+    const joined = S.boundaryExecution(candidate.steps, task);
+    if (joined) acceptOne({ ...candidate, ...joined, equivalents: [] }, root, mode);
+    if(root && leftContexts.size<8 && candidate.steps.some(s=>['F2L','ZBLS'].includes(s.stage)&&s.alg.includes("L' U L"))) {
+      const key=mode+'|'+candidate.steps.filter(s=>s.stage==='F2L'||s.stage==='ZBLS').map(s=>s.alg).join('|')+'|'+root.alg;
+      if(!leftContexts.has(key)) {
+        leftContexts.add(key);
+        for(const extra of S.refineLeftTails(root,candidate,tables,{...task,mode,compute:true})) {
+          acceptOne(extra,root,mode);
+          const cut=S.boundaryExecution(extra.steps,task);
+          if(cut)acceptOne(cut,root,mode);
+        }
+      }
+    }
   };
   for (const seed of [...(options.seedResults || []), ...(options.reuseResults === false ? [] : CACHE.get(cacheKey) || [])]) accept(seed);
 
@@ -117,6 +152,58 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   const nodeLimit = Math.floor((options.nodeLimit ?? options.preSearchNodes ?? 20_000_000) * multiplier);
   const budgetMs = (options.budgetMs ?? 10000) * multiplier;
   const deadline = options.deterministic ? Infinity : performance.now() + budgetMs;
+  const keyholePre=createKeyholePreSolveSearch(canonical,tables,{...task,llCache});
+  if (keyholePre) stats.keyholePreSolve=keyholePre.stats;
+  let preTried=false;
+  const tryKeyholePre=()=>{
+    if (!keyholePre || preTried || performance.now()>=deadline) return;
+    preTried=true;
+    const started=performance.now(), budget=Math.min(80,budgetMs*.02), until=Math.min(deadline,started+budget);
+    const allowance=Math.min(Math.floor(nodeLimit*.012),nodeLimit-stats.nodes);
+    if (allowance<=0) return;
+    const scanUntil=Math.min(until,started+budget*.45);
+    let scanned=keyholePre.scan(allowance,scanUntil,7);
+    if (keyholePre.stats.constructions<6) {
+      const sparseAllowance=Math.min(Math.floor(nodeLimit*.036),nodeLimit-stats.nodes);
+      scanned+=keyholePre.scan(sparseAllowance-scanned,scanUntil,8,6);
+    }
+    stats.nodes+=scanned;
+    while (performance.now()<until && keyholePre.stats.published<160 && keyholePre.step(acceptOne)) {}
+    keyholePre.stats.ms=Math.round(performance.now()-started);
+  };
+  const slots = task.target==='cross' ? null : createSlotSearch(tables,{...task,llCache});
+  if (slots) stats.slotSearch=slots.stats;
+  let slotWork=0, extraWork=0, normalOpen=true;
+  const extraAllowance=Math.min(40,budgetMs*0.01);
+  const initialSlotModes=new Set();
+  // Give an already aligned starting Cross a short, immediate look. Elsewhere
+  // these probes share a small slice of the ordinary wall-clock budget.
+  const slotAllowance=Math.min(40,budgetMs*0.005);
+  const advanceExtra=ms=>{
+    if (!slots.extraPending || extraWork>=extraAllowance) return;
+    const started=performance.now(), until=Math.min(deadline,started+ms,started+extraAllowance-extraWork);
+    while (performance.now()<until && slots.stepExtra(accept)) {}
+    extraWork+=performance.now()-started;
+  };
+  const observeSlots=(node,root,mode)=>{
+    if (!normalOpen || !slots) return;
+    let opportunity=false;
+    if (root.alg && node.steps.length===1 && extraWork<extraAllowance) {
+      const started=performance.now();
+      opportunity=slots.offerCross(node,root,mode);
+      extraWork+=performance.now()-started;
+    }
+    const initial=!root.alg && root.inspection===COLOR_ROT[color] && node.steps.every(s=>!s.alg) && !initialSlotModes.has(mode);
+    if (initial || slotWork<slotAllowance) {
+      const added=(initial||slots.stats.positions<16) && slots.observe(node,root,mode);
+      if (initial && added) initialSlotModes.add(mode);
+      const began=performance.now();
+      const until=Math.min(deadline,began+(initial&&added?Math.min(120,budgetMs*0.06):Math.min(2,slotAllowance-slotWork)));
+      while (performance.now()<until && slots.step(accept)) {}
+      if (!initial) slotWork+=performance.now()-began;
+    }
+    advanceExtra(opportunity?4:1);
+  };
   const maxEvaluations = options.maxRootEvaluations ?? (task.target === 'cross' && !task.xcrossMarked ? Infinity : 192);
   const continuationModes = task.target !== 'full' || task.mode !== 'auto' ? [task.mode === 'cfop' ? 'cfop' : 'zb'] : ['zb', 'cfop'];
   const maxMacroNodes = options.maxMacroNodes ?? 6000, maxLlEvaluations = options.maxLlEvaluations ?? 600;
@@ -148,8 +235,8 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     if (task.target === 'cross' && !branches.some(b => b.k === k && b.marked)) evaluate(root, false);
     else pending.push(root);
   };
-  const evaluate = (root, marked) => {
-    if (stats.rootAttempts >= maxEvaluations || performance.now() > deadline || stats.macroNodes >= maxMacroNodes || stats.llEvaluations >= maxLlEvaluations) return;
+  const evaluate = (root, marked, stopAt = deadline) => {
+    if (stats.rootAttempts >= maxEvaluations || performance.now() > stopAt || stats.macroNodes >= maxMacroNodes || stats.llEvaluations >= maxLlEvaluations) return;
     const began = performance.now(); stats.rootAttempts++;
     rootVisits.set(root.context, (rootVisits.get(root.context) || 0) + 1);
     stats.distinctRootContexts = rootVisits.size;
@@ -157,7 +244,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     let marks = [null];
     if (marked && popcount(root.mask) < root.k + 1) marks = S.findMarkedPairs(root.state, task.faces, task.maxRot, tables, options.markedVariants ?? 4, task.objective);
     for (const mark of marks) for (const mode of continuationModes) {
-      if (performance.now() > deadline) break;
+      if (performance.now() > stopAt) break;
       const cr = { alg: root.alg, htm: root.htm, mask: root.mask, crossKind: root.k, marked: mark,
         rootSteps: [{ stage: `${'X'.repeat(root.k)}Cross`, alg: root.alg,
           actualPairs: popcount(root.mask), source: root.origin === 'verified-input' ? 'verified-input' : 'joint-presearch' }] };
@@ -201,16 +288,17 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
       };
       const beforeLl = stats.llEvaluations;
       const cursor = S.continueFromPreSolveBeamCursor(root.state, cr, tables, {
-        ...task, mode, humanF2L: true, beam: options.beam ?? 12, macroPerState: options.macroPerState ?? 6,
+        ...task, mode, classicTraversal:true, humanF2L: true, beam: options.beam ?? 12, macroPerState: options.macroPerState ?? 6,
+        onSlotPosition:slots ? node=>observeSlots(node,root,mode) : null,
         genPerState: options.genPerState ?? 4, searchStats: stats, maxMacroNodes,
-        maxLlEvaluations: Math.min(maxLlEvaluations, beforeLl + remainingLl), deadline,
-        onBeamResult: collect, llCache, llCacheCapacity: options.llCacheCapacity ?? 4096,
+        maxLlEvaluations: Math.min(maxLlEvaluations, beforeLl + remainingLl), deadline: stopAt,
+        onBeamResult: collect, onExtraResult: r => acceptOne(r, root, mode), llCache, llCacheCapacity: options.llCacheCapacity ?? 4096,
       });
       record = { root, cr, mode, cursor, item: null, collect, visits: 0 };
       record.item = cursor.next();
       continuations.set(continuationKey, record);
       const slice = () => {
-        while (!record.item.done && performance.now() < deadline) {
+        while (!record.item.done && performance.now() < stopAt) {
           const kind = record.item.value.kind;
           if ((kind === 'll-request' && stats.llEvaluations >= Math.min(maxLlEvaluations, beforeLl + remainingLl)) ||
               (kind === 'macro-request' && stats.macroNodes >= maxMacroNodes)) break;
@@ -228,17 +316,17 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     }
     stats.evaluationsMs += performance.now() - began;
   };
-  const drain = count => {
+  const drain = (count, stopAt = deadline) => {
     const localOrder = (a, b) => a.estimate - b.estimate || b.mask - a.mask || a.htm - b.htm || a.alg.localeCompare(b.alg);
     const diverseOrder = (a, b) => (rootVisits.get(a.context) || 0) - (rootVisits.get(b.context) || 0) || localOrder(a, b);
-    for (let i = 0; i < count && pending.length; i++) {
+    for (let i = 0; i < count && pending.length && performance.now() < stopAt; i++) {
       // Reserve one in four choices for coverage. Keeping the other choices
       // cost-directed avoids spending the whole budget on expensive new tails.
       pending.sort(scheduledRoots++ % 4 === 3 ? diverseOrder : localOrder);
       const index = finishing ? 0 : pending.findIndex(r => (evaluationsByDepth.get(r.htm) || 0) < depthEvaluationQuota);
       if (index < 0) break;
       const root = pending.splice(index, 1)[0];
-      for (const branch of branches.filter(b => b.k === root.k)) evaluate(root, branch.marked);
+      for (const branch of branches.filter(b => b.k === root.k)) evaluate(root, branch.marked, stopAt);
     }
     // Capacity is independent of the number of displayed results.
     const capacity = Math.max(1, Math.trunc(options.pendingRootCapacity ?? 512));
@@ -302,6 +390,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
       stats.nodes += Math.min(scoutQuota, ds[0]?.nodes || 0);
       stats.scoutNodes = (stats.scoutNodes || 0) + (ds[0]?.nodes || 0);
       drain(2);
+      tryKeyholePre();
     }
   }
   // Borrow a small part of the root-node budget for subset orderings. All
@@ -344,10 +433,16 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   // layers for genuinely different plans, after all shorter proof jobs.
   const crossDepthLimit = () => results[0] ? results[0].htm +
     (plainCross && results[0].htm > 0 && results.length < 12 ? 2 : 0) : Infinity;
-  while (jobs.some(j => !j.complete) && stats.nodes < nodeLimit && performance.now() < deadline && rootRecords.length < rootRecordCapacity) {
+  const keyholeTailReserve = () => {
+    if (options.deterministic || !keyholePre || task.target === 'cross' || !keyholePre.stats.constructions || !results.length || budgetMs < 4000) return 0;
+    const preBest = preResults[0]?.htm ?? Infinity;
+    return preBest > results[0].htm + 4 ? Math.min(110, budgetMs * 0.022) : 0;
+  };
+  while (jobs.some(j => !j.complete) && stats.nodes < nodeLimit && performance.now() < deadline - keyholeTailReserve() && rootRecords.length < rootRecordCapacity) {
+    if (results.length || pass>0) tryKeyholePre();
     for (const job of jobs) {
       if (job.complete) continue;
-      if (stats.nodes >= nodeLimit || performance.now() >= deadline || rootRecords.length >= rootRecordCapacity) break;
+      if (stats.nodes >= nodeLimit || performance.now() >= deadline - keyholeTailReserve() || rootRecords.length >= rootRecordCapacity) break;
       // Root HTM is already part of the displayed structured solution; with
       // nonnegative remaining stage costs a longer root cannot beat this
       // target's known HTM. This bound does not apply to MCC optimization.
@@ -364,6 +459,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
         if (!job.cursor) job.cursor = (job.family === 'face' ? S.createFacePreSolveCursor : createPreSolveCursor)(canonical, {
           k: job.k, slots: job.slots, depth: job.depth, moves: job.family === 'face' ? faceMoves : moves,
           initialFrame: job.frame, endDown: job.family !== 'face', objective: task.objective,
+          pairPairBounds: task.target === 'cross' || job.k >= 3,
           ...(job.family === 'face' ? automaton : {}),
         });
         if (job.family === 'face') for (let f = 0; f < ORIENTATIONS.length; f++) framesTried.add(f);
@@ -383,7 +479,8 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
       job.quota *= 2; job.cap *= 2;
       job.nodes = (job.nodes || 0) + diag.nodes;
       job.roots = diag.found ?? diag.solutions ?? 0;
-      drain(options.evaluationsPerBlock ?? 1);
+      drain(options.evaluationsPerBlock ?? 1, deadline - keyholeTailReserve());
+      if (results.length) tryKeyholePre();
       stats.framesTried = framesTried.size;
       stats.frameIndexes = [...framesTried];
     }
@@ -392,16 +489,21 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     if (task.target === 'cross' && !task.xcrossMarked && task.objective === 'htm' && results[0] &&
         jobs.every(j => j.complete || j.depth > crossDepthLimit())) break;
   }
-  finishing = true; drain(pending.length);
+  tryKeyholePre();
+  const finishDeadline = deadline - keyholeTailReserve();
+  finishing = true;
+  if (performance.now() < finishDeadline) drain(pending.length, finishDeadline);
   // Lend unused first-pass allowance to live continuations, retaining next()
   // positions. No pre-solve or macro prefix is searched again for this pass.
   let refinements = 0;
-  while (deferred.length && stats.llEvaluations < maxLlEvaluations && stats.macroNodes < maxMacroNodes && performance.now() < deadline) {
+  const needsKeyholeRefine = !!(keyholePre && task.target !== 'cross' && keyholePre.stats.constructions > 0);
+  const deferredDeadline = deadline - keyholeTailReserve();
+  while (deferred.length && stats.llEvaluations < maxLlEvaluations && stats.macroNodes < maxMacroNodes && performance.now() < deferredDeadline) {
     if (refinements % 4 !== 3) deferred.sort((a,b) =>
       ((a.bestHtm ?? Infinity) + a.visits) - ((b.bestHtm ?? Infinity) + b.visits) || a.root.estimate - b.root.estimate);
     const record = deferred.shift(), before = stats.llEvaluations;
     const slice = Math.min(maxLlEvaluations, before + Math.min(options.llPerContinuation ?? 32, 8 * (2 + record.visits++)));
-    while (!record.item.done && performance.now() < deadline) {
+    while (!record.item.done && performance.now() < deferredDeadline) {
       if ((record.item.value.kind === 'll-request' && stats.llEvaluations >= slice) ||
           (record.item.value.kind === 'macro-request' && stats.macroNodes >= maxMacroNodes)) break;
       record.item = record.cursor.next();
@@ -411,6 +513,26 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     llByDepth.set(record.root.htm, (llByDepth.get(record.root.htm) || 0) + stats.llEvaluations - before);
     stats.resumedContinuations = ++refinements;
   }
+  if (slots) {
+    advanceExtra(extraAllowance);
+    slots.stats.extraMs=Math.round(extraWork);
+  }
+  if (needsKeyholeRefine && performance.now() < deadline) {
+    const refineBudget = Math.min(260, Math.max(80, budgetMs * 0.055));
+    const refineDeadline = Math.min(deadline, performance.now() + refineBudget);
+    keyholePre.refineTopRoots(acceptOne, {
+      deadline: refineDeadline,
+      maxRoots: preResults.length ? 3 : 2,
+      beam: Math.min(12, options.beam ?? 12),
+      macroPerState: Math.min(4, options.macroPerState ?? 4),
+      genPerState: Math.min(4, options.genPerState ?? 4),
+      maxLlEvaluations: 48,
+      maxMacroNodes: 240,
+    });
+  }
+  // A good teaching variation must not fill the ordinary search's quota for
+  // distinct Cross plans. Combine the two rankings after its depth sweep.
+  if (preResults.length) results.splice(0,results.length,...S.deduplicateSolutions(scramble,results.concat(preResults),resultCapacity));
   const relevant = jobs.filter(j => !results[0] || j.depth < results[0].htm);
   const rotationClosed = task.faces === null || ['URFDLB', 'urfdlb', 'MES'].every(group => [...group].every(f => !task.faces.has(f)) || [...group].every(f => task.faces.has(f)));
   stats.executionRotationsSearched = 0;
@@ -433,11 +555,14 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   if (CACHE.size > 16) CACHE.delete(CACHE.keys().next().value);
   options.diagnostics?.push(stats);
   options.onProgress?.({ ...stats });
-  const reply = { results: S.deduplicateSolutions(scramble, results, task.resultCount), diagnostics: { ...stats } };
+  normalOpen=false;
+  const reply = { results: S.deduplicateSolutions(scramble, results, task.resultCount),
+    diagnostics: { ...stats,...(slots?{slotSearch:{...slots.stats}}:{}) } };
+  Object.defineProperty(reply,'archive',{value:archive.results()});
   Object.defineProperty(reply, 'session', { get() {
     if (!reply._session) Object.defineProperty(reply, '_session', { value: createTargetSearch(scramble, tables, color, {
       ...options, onCandidate: null, onProgress: null, seedResults: results,
-      normalState: { stats, roots: rootRecords, continuations: [...continuations.values()], jobs, llCache },
+      normalState: { stats, roots: rootRecords, continuations: [...continuations.values()], jobs, llCache, archive, slotSearch:slots, keyholePre },
     }) });
     return reply._session;
   } });

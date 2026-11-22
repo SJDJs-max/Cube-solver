@@ -9,6 +9,7 @@ S.setMccFn(alg => globalThis.algSpeed(alg));
 let tables;
 let continuousRun = null;
 let pendingContinuousPause = false;
+let pendingGuard = { sliceMs: 30, cooldownMs: 0 };
 const retainedSessions = new Map();
 let retainedScope = null;
 const sessionKey = (scramble, color, opts) => JSON.stringify([scramble, color, opts.target || 'full',
@@ -16,9 +17,12 @@ const sessionKey = (scramble, color, opts) => JSON.stringify([scramble, color, o
   opts.preMaxDepth, opts.faces ? [...opts.faces].sort() : null, opts.extensions || [], opts.preSolveInput || null, opts.effort]);
 function continuousReply(run, extra = {}) {
   const snapshots = [...run.sessions.values()].map(session => session.snapshot());
+  const sendArchive = run.paused || extra.finished || performance.now()-(run.archiveSent||0)>2500;
+  if(sendArchive)run.archiveSent=performance.now();
   self.postMessage({ continuous: true, progress: true, paused: run.paused,
     results: rankByColor(run.scramble, [...snapshots.flatMap(s => s.results), ...(run.initialResults || [])], run.opts.resultCount,run.colors),
-    diagnostics: snapshots.map(s => s.diagnostics), ...extra });
+    diagnostics: snapshots.map(s => s.diagnostics),
+    ...(sendArchive?{archive:[...run.sessions.values()].flatMap(s=>s.archiveCandidates())}:{}), ...extra });
 }
 function pumpContinuous(run) {
   if (continuousRun !== run || run.paused) return;
@@ -29,7 +33,8 @@ function pumpContinuous(run) {
       const key = sessionKey(run.scramble, color, run.opts), retained = retainedSessions.get(key);
       if (retained) {
         retainedSessions.delete(key); retained.setResultCount(run.opts.resultCount); retained.setMemoryControl(run.memoryControl);
-        run.sessions.set(color, retained);
+        run.sessions.set(color, createContinuousSearch(run.scramble, tables, color, { session: retained })
+          .setShard(run.opts.shardIndex || 0,run.opts.shardCount || 1,run.opts.boundBuffer));
         continuousReply(run); run.sent = performance.now();
       } else {
       const seeds = (run.opts.seedResults || []).filter(r => r.color === color);
@@ -39,24 +44,24 @@ function pumpContinuous(run) {
         continuousRootCapacity: Math.max(1, Math.floor((run.opts.continuousRootCapacity ?? 1024) / run.colors.length)),
         continuousActiveRoots: Math.max(1, Math.floor((run.opts.continuousActiveRoots ?? 8) / run.colors.length)),
         continuousClosedCapacity: Math.max(1, Math.floor((run.opts.continuousClosedCapacity ?? 50000) / run.colors.length)),
-        seedResults: seeds, bootstrap: !seeds.length,
+        seedResults: seeds, bootstrap: !seeds.length && !run.opts.shardIndex,
         onCandidate: r => {
           if (!initializing) return;
           run.initialResults = rankByColor(run.scramble, [...(run.initialResults || []), r], run.opts.resultCount,run.colors);
           if (performance.now() - run.sent > 180) { continuousReply(run, { initializing: color }); run.sent = performance.now(); }
         } });
-      initializing = false; run.sessions.set(color, session);
+      initializing = false; run.sessions.set(color, session.setShard(run.opts.shardIndex || 0,run.opts.shardCount || 1,run.opts.boundBuffer));
       continuousReply(run); run.sent = performance.now();
       }
     }
-    run.sessions.get(color).step(30);
+    run.sessions.get(color).step(run.sliceMs || 30);
     const snapshots = [...run.sessions.values()].map(s => s.snapshot());
     const finished = snapshots.some(s => s.diagnostics.stopped === 'memory') ||
       (run.sessions.size === run.colors.length && snapshots.every(s => s.finished));
     if (finished || performance.now() - run.sent > 180) {
       continuousReply(run, { finished }); run.sent = performance.now();
     }
-    if (!finished) run.timer = setTimeout(() => pumpContinuous(run), 0);
+    if (!finished) run.timer = setTimeout(() => pumpContinuous(run), run.cooldownMs || 0);
   } catch (error) { self.postMessage({ error: error.message || String(error), continuous: true }); }
 }
 const COLOR_ROT = { U: 'x2', D: '', F: "x'", B: 'x', R: 'z', L: "z'" };
@@ -99,6 +104,17 @@ self.onmessage = async ({ data }) => {
       if (continuousRun) { clearTimeout(continuousRun.timer); continuousReply(continuousRun, { finished: true, ended: true }); }
       continuousRun = null; return;
     }
+    if (data.command === 'peer-bound') {
+      continuousRun?.sessions.get(data.color)?.setPeerBound(data.htm); return;
+    }
+    if (data.command === 'cpu-guard') {
+      const sliceMs = Math.max(8, Math.min(40, Number(data.sliceMs) || 30));
+      const cooldownMs = Math.max(0, Math.min(120, Number(data.cooldownMs) || 0));
+      pendingGuard = { sliceMs, cooldownMs };
+      if (continuousRun) { continuousRun.sliceMs = sliceMs; continuousRun.cooldownMs = cooldownMs; }
+      return;
+    }
+    S.configureSharedDistances(data.opts?.distanceBuffer);
     let dataWarmupMs = 0;
     if (!tables) {
       const loadStarted = performance.now();
@@ -114,7 +130,10 @@ self.onmessage = async ({ data }) => {
     const opts = { ...data.opts, diagnostics, faces: data.opts.faces ? new Set(data.opts.faces) : null };
     if (data.command === 'continuous-start') {
       if (continuousRun) clearTimeout(continuousRun.timer);
+      const sliceMs = Math.max(8, Math.min(40, Number(opts.sliceMs ?? pendingGuard.sliceMs) || 30));
+      const cooldownMs = Math.max(0, Math.min(120, Number(opts.cooldownMs ?? pendingGuard.cooldownMs) || 0));
       continuousRun = { scramble: data.scramble, colors: data.colors, opts, sessions: new Map(), next: 0, sent: 0, paused: pendingContinuousPause,
+        sliceMs, cooldownMs,
         memoryControl: { labelRecords: 0, labelCapacity: opts.continuousTotalLabelCapacity ?? 75000 } };
       const matching = new Set(data.colors.map(color => sessionKey(data.scramble, color, opts)));
       for (const [key,session] of retainedSessions) if (!matching.has(key)) { session.dispose(); retainedSessions.delete(key); }
@@ -152,7 +171,7 @@ self.onmessage = async ({ data }) => {
           retainedSessions.get(oldest).dispose(); retainedSessions.delete(oldest);
         }
       }
-      self.postMessage({ results: reply.results, diagnostics: [diagnostic] });
+      self.postMessage({ results: reply.results, archive:reply.archive, diagnostics: [diagnostic] });
       return;
     }
     // Cross and F2L targets stop before method-specific last-layer stages.

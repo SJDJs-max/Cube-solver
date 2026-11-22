@@ -7,13 +7,15 @@ A local 3×3×3 Rubik's Cube solver with complete **ZB** and **CFOP** routes, pl
 Highlights:
 
 - Multiple cross colors, 24 inspection orientations, face / wide / slice move sets, and an execution-rotation limit;
-- Target-aware pre-solve search (Cross, XCross, XXCross, XXXC, XXXXC, plus “+ Free pair” insertions);
+- Target-aware pre-solve search (Cross, XCross, XXCross, XXXC, XXXXC, plus “+ Free pair” insertions, secondary deep keyhole pre-solve continuation, and 2-pair 4-piece joint pruning tables);
 - F2L library plus on-the-fly computed macros, empty-slot / multi-slot insertions, and beam search;
 - ZB route: F2L → ZBLS (table + computed fallback) → ZBLL / LL skip;
 - CFOP route: OLL / PLL, with optional COLL, OLLCP, 1LLL, and OLS (VLS / WV / SV / CLS);
-- Computed OLS search outside the supplied formula sheet; an OLS can skip the last layer entirely;
+- Computed OLS search outside the supplied formula sheet with an LL-Skip Hunter; an OLS can skip the last layer entirely;
+- 24-frame orbit-aware wide / slice last-slot IDA\* and a 4-move reverse solved-ball direct-to-solved search;
 - Continuous Extreme mode with pause/resume, including an experimental “non-table ZBLS + shorter ZB suffix” total-move search in Extreme ZB mode;
-- HTM / MCC objectives, candidate deduplication, equivalent-execution expansion, per-color ranking, copy / export / historical best.
+- Adaptive multi-core parallelism and runtime CPU protection: zero-copy `SharedArrayBuffer` pruning table sharing, IndexedDB table persistence for fast reloads, and event-loop / background-tab throttling (with `?workers=N` override);
+- HTM / MCC objectives, candidate deduplication, equivalent-execution expansion, per-color ranking, inspection ease scoring, blind practice mode (blurred steps revealed on click), copy / export / historical best.
 
 > Search is **budgeted heuristic search**, not an exhaustive enumeration of the 3×3 state space. “No solution” means “not found within the current scope/budget”, not “mathematically impossible”. Different parameters produce different results; see [Parameters and result differences](#parameters-and-result-differences-important).
 
@@ -43,9 +45,9 @@ http://127.0.0.1:8787/web/
 
 On Windows you can also double-click `启动求解器.bat`.
 
-`web/serve.mjs` serves the project root as the static site, so the relative paths under `web/`, `src/`, and `web/public/` all work. Solving and Extreme search run in background workers; click “Stop” to cancel, and already-found candidates are retained.
+`web/serve.mjs` serves the project root as the static site and sends `COOP` / `COEP` headers to enable zero-copy `SharedArrayBuffer` pruning table sharing across workers. Solving and Extreme search run in adaptive background workers (with pruning tables cached in IndexedDB after initial build); click “Stop” to cancel, and already-found candidates are retained. You can override the worker count via `?workers=N`.
 
-> For pure static hosting such as GitHub Pages, verify that `.mjs` MIME types and module workers load correctly first; the most reliable way to run the app is still `node web/serve.mjs . 8787`.
+> For pure static hosting such as GitHub Pages, verify that `.mjs` MIME types and module workers load correctly first. If the host does not send `COOP` / `COEP` headers, the solver automatically falls back to a lower-concurrency non-SAB mode. The most reliable and fastest way to run the app is still `node web/serve.mjs . 8787`.
 
 ## UI configuration
 
@@ -104,7 +106,9 @@ On Windows you can also double-click `启动求解器.bat`.
 ### Result area
 
 - HTM / MCC, solution index, and previous / next navigation;
-- “Copy solution”, “Export results”, “Historical best”;
+- “Copy solution”, “Export results”, “Historical best”, and “Practice” (blurs step algorithms until clicked for blind recall drills);
+- Inspection row tooltip displays an **inspection ease score** (0–100 with easy / medium / hard rating);
+- Search progress bar reports active worker count and adaptive guard status (throttled / background power-saving);
 - Results grouped by cross color, each group ranked from 1; rows show index / HTM / MCC / method / notes;
 - Notes reflect the actual state: `LL skip`, `OLL skip`, `PLL skip`, `F2L skip`, `multi-pair insertion`, `free pair`, `OLS`, `ZBLS`, etc.;
 - One physical plan is shown once; up to three equivalent executions can be expanded. Each equivalent is re-validated against the move set, rotation limit, and state;
@@ -156,7 +160,7 @@ Extreme ZB mode adds a low-priority total-move search (normal mode does not run 
 - Otherwise search non-table ZBLS algorithms with the goal `f2lDone && eoDone`, using pair distance + exact edge-orientation distance as the heuristic;
 - Every hit is passed to `finishLL` and scored by the **ZBLS + complete ZB suffix** total; it is accepted only if it beats `base`;
 - Budgets: per effort, state count, nodes per state, total nodes per session, and depth (effort 3 defaults: 24 states / 300k nodes per state / 4.8M nodes per session / depth 12);
-- This is a “lucky find” search: a probe found a non-table ZBLS improving 36 → 35, but the hit rate is low and it adds Extreme-mode time. Normal search is unaffected.
+- One random-scramble probe improved from 36 to 35 moves in this deep search. Ordinary mode has a separate, smaller last-slot search described under “Empty slots, chained Keyhole and pseudo last slots”.
 
 ### CFOP route
 
@@ -184,18 +188,48 @@ Full-solve CFOP flow:
 
 ### Candidates, equivalence, and deduplication
 
+The solver joins compatible turns across stages. For example, `L' U L | L U2` plays as `L' U L2 | U2`. The step list underlines the surviving `L2`. Turns that cancel completely disappear. Move counts, MCC, playback and copied notation follow the executed sequence. The original stages retain the physical checkpoints, including checkpoints inside a joined turn. Hover over a stage count for its MCC, estimated regrips and wide moves.
+
+Expand the candidate list and select **Group by pre-solve** to compare continuations. **Saved candidates** includes earlier executions outside the display quota. The browser keeps separate HTM and MCC selections for each scramble, color and configuration.
+
+Extreme mode tries alternative grips on front and back insertions in a leading solution. It can move a closing yaw across a U-layer turn in the next stage and then rescore the entire execution. A long stretch without an endgame hit reduces the work allocated to that search.
+
 - One physical plan (same stage-boundary states) is kept once;
 - Different inspection rotations, slot notations, independent regrips, and trailing AUF are folded into “equivalent executions” (up to three);
 - Expanded equivalents are re-checked against the move set, rotation limit, and physical state;
 - Colors are ranked separately; solutions for different colors are not mixed.
 
+### Keyhole in XCross and XXCross pre-solves
+
+Ordinary and Extreme search can build a Cross one D-layer turn from alignment, insert through the open slot, and then realign. Standalone XC / XXC results must finish with the requested real pairs. For a full solve, F2L and the last layer continue from that position. Select **Keyhole pre-solves** in the candidate list to see these executions, including pseudo-pair insertions.
+
+On the default scramble, choose white, XXCross, ordinary strength 2 and allow `r`. One 11 HTM solution starts with the `x' z'` inspection. The last `R` of its setup joins the first `R` of its insertion to form the underlined `R2`. Hover over it to see the logical stages. [Replay and complete solution (Chinese)](docs/pseudo-xcross-0.3.3.md)
+
+### Empty slots, chained Keyhole and pseudo last slots
+
+The solver tracks solved lower corners and middle edges separately. An ordinary search can place a corner without finishing a pair, open a D offset, insert several pseudo pairs and realign the layer once. Both D turns count toward HTM. Version 0.3.1 gives each insertion its own F2L row labeled `keyhole`, with the opening D turn on the first row and the realignment on the last. Each row has its own replay point and copy button.
+
+With a yellow bottom, a Cross pre-solve depth of 2, and up to 4 rotations, the F2L scramble `B2 D2 F2 D F2 B2 D' B2 D R D B D' B2 D2 B' U L2 D2 B'` admits `D (R U' R' y') ×4 D'` in 14 HTM. For a full ZB solve, `U D U2 R2 B' R' B R' D'` admits `D (R U R2 F R F') D'` in 8. Appending `R U R'` to that scramble produces the 11-move corner-first example.
+
+Enable **OLS** under CFOP to include pseudo OLS. The engine physically realigns the layer before checking the four pairs and top orientation and evaluating the LL. Ordinary searches sample generated inserts up to 6 moves. Extreme searches can continue to 8 moves alongside the existing deeper search. The bundled F2L library has 414 empty-slot entries among 2,904 records. Results report the actual borrowed slot in the displayed grip.
+
+The four right-handed insertions can be selected under **Saved candidates**. [View the four F2L rows in the browser](docs/keyhole-chain-0.3.1.png)
+
+Version 0.3.2 checks all three D offsets on eligible Cross results. It indexes the exact corner and edge needed by each short trigger. A chain can realign after one or two insertions if it retains every previously solved real pair and adds at least one. Ordinary F2L, ZBLS or OLS then continues from the real position. Pseudo last-slot candidates are scheduled using their actual last layer and available cached suffixes, then scored on the complete execution. [21 HTM browser example](docs/keyhole-early-close-0.3.2.png)
+
+The 0.3.1 audit found empty-slot and pseudo last-slot solves on a fixed set of random scrambles and isolated a missed 22 HTM solve. The 0.3.2 comparison measures solve quality, top-ten execution retention and elapsed time with the same budget. [Previous full-solve audit](docs/full-solve-slot-audit.md) · [0.3.2 comparison, in Chinese](docs/keyhole-search-0.3.2.md)
+
 ### Extreme mode
+
+On supported devices two workers split colors or share a single color's pre-solve jobs for F2L and full solves. The standalone server supports shared distance tables. Embedded pages can exchange messages. Pause waits for every active worker.
+
+Extreme searches also try pseudo-cross and Keyhole routes, joint last-two-slot insertions, one internal regrip for restricted executions, and allowed wide or slice ZBLS / OLS endings. A Keyhole alignment turn counts toward HTM. Standalone Cross targets still finish aligned. Left-hand `L F' L' F` and right-hand insertion alternatives are checked on the actual cube. Search details show joint hits and retired branches.
 
 Extreme mode is continuous search:
 
 - Keeps the pre-solve DFS / continuation cursors, beam state, and LL cache; pause resumes at the retained position;
 - Supports normal → Extreme handoff without restarting from scratch;
-- Stops at the memory record limit and keeps the current best instead of silently discarding and re-searching;
+- A full root queue may retire low-yield branches while keeping their results. Diagnostics report retired branches and flag bounded coverage after a retirement or a record limit;
 - Extreme ZB additionally runs the non-table ZBLS total search described above;
 - Longer runs may improve further, but global optimality is not guaranteed.
 
@@ -230,6 +264,25 @@ No dependencies to install. Run directly:
 ```powershell
 # Core regression
 npm test
+
+# Phase 2 features, core engine tests, and retained candidates on the classic cases
+npm run test:next
+npm run test:slots
+npm run test:presolve-keyhole
+npm run test:cpu
+npm run test:boundary
+npm run test:wide
+npm run test:retention
+
+# Include eight fixed WCA scrambles under the same time budget, each in a fresh process
+npm run test:retention -- --timed
+
+# 36-scramble dual-objective blind holdout benchmark (HTM-first + MCC-first; supports --quick / --compare)
+npm run bench:blind -- --quick
+
+# Replay the full-solve sample with Cross and XXCross
+npm run audit:full-slots
+npm run audit:full-slots -- --xxcross
 
 # Or individually
 node tools/test-cfop.mjs
@@ -310,7 +363,7 @@ Normal runs and tests use the generated `web/public/data.json` / `cfop.json` and
 - Search has node, candidate, macro, last-layer, and time budgets; restricted move sets, low step limits, or rotation limits can make a solution unfindable. “Not found” does not mean “unsolvable”.
 - Extreme mode retains progress and keeps trying, but is still limited by macro range, memory records, and table coverage; it cannot guarantee global optimality.
 - ZBLS / OLS computed searches are budgeted supplements; no result means the current budget did not cover it.
-- OLS / ZBLS non-table search currently uses face turns in a fixed coordinate frame; table entries using `y` / `r` / `M` may not be fully reproducible by the computed search.
+- On-the-fly last-slot search supports face turns as well as a built-in 24-frame orbit-aware wide / slice last-slot IDA\* solver and a 4-move reverse solved-ball direct-to-solved search; it remains a budgeted heuristic supplement and does not guarantee exhaustive coverage.
 - Human-ergonomics scoring is heuristic; HTM-optimal is not always MCC-optimal.
 - The 1LLL table does not cover every theoretical last-layer state and falls back to OLL / PLL.
 - ZBLL COLL group numbers follow the local explorer’s case order, not a separately verified universal COLL naming.

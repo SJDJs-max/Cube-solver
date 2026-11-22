@@ -1,6 +1,6 @@
 {
   "name": "cube-solver",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Local 3x3x3 cube solver with target-aware presearch, ZB and CFOP routes.",
@@ -12,6 +12,15 @@
     "test": "node tools/test-cfop.mjs && node tools/test-target-search-updates.mjs && node tools/test-ols-search.mjs && node tools/test-continuous-zbls-total.mjs && node tools/test-continuous-search.mjs",
     "test:known": "node tools/test-known-best.mjs",
     "test:budget": "node tools/test-budget-regressions.mjs",
-    "test:browser": "node tools/test-target-search-browser.mjs"
+    "test:browser": "node tools/test-target-search-browser.mjs",
+    "test:next": "node tools/test-next-phase.mjs",
+    "test:slots": "node tools/test-slot-techniques.mjs",
+    "test:presolve-keyhole": "node tools/test-keyhole-presolve.mjs",
+    "audit:full-slots": "node tools/audit-full-slots.mjs",
+    "test:retention": "node tools/test-candidate-retention.mjs",
+    "test:cpu": "node tools/test-cpu-governor.mjs",
+    "test:boundary": "node tools/test-boundary-sig.mjs",
+    "test:wide": "node tools/test-wide-endgame.mjs",
+    "bench:blind": "node tools/bench-blind-holdout.mjs"
   }
 }

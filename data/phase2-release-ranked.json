@@ -1,0 +1,787 @@
+{
+  "description": "0.2.0 cold automatic TOP rows that differ from the pre-0.2.0 fixture at the same one-based rank. Used only after search.",
+  "cases": {
+    "2": [
+      {
+        "rank": 1,
+        "htm": 29,
+        "mcc": 56.6,
+        "plan": "29f04400889b0174cf2af44203c1df7a",
+        "execution": "9a08fde70b7442894618025c5c91f01e"
+      },
+      {
+        "rank": 2,
+        "htm": 31,
+        "mcc": 49.9,
+        "plan": "33c944454eae5db53980e7ecbc8e9fc1",
+        "execution": "3819eadc339ca5eaab869a57dcc2ec28"
+      },
+      {
+        "rank": 3,
+        "htm": 32,
+        "mcc": 47.6,
+        "plan": "5a068ae86bad154f36457071f4209064",
+        "execution": "dea5cb93eff1480fdd9a38c3e26c977f"
+      },
+      {
+        "rank": 4,
+        "htm": 32,
+        "mcc": 47.9,
+        "plan": "feef511188ad5f3ff1b7123e5f2149cf",
+        "execution": "3eec08b97f2c3bfeac014bc5678fe76a"
+      },
+      {
+        "rank": 5,
+        "htm": 35,
+        "mcc": 54.2,
+        "plan": "9be2ec90d16cbef4989851cf12cdfc77",
+        "execution": "b38186a9405794146263445fc31255d9"
+      },
+      {
+        "rank": 6,
+        "htm": 35,
+        "mcc": 56.7,
+        "plan": "ad2ac3503c8835a4974f8ad54e14407d",
+        "execution": "a9514b79a50509dcfcaf94be48904043"
+      },
+      {
+        "rank": 7,
+        "htm": 35,
+        "mcc": 62.6,
+        "plan": "005a60bd7e636f4880d8ab617f949278",
+        "execution": "72e938158b997235674860e2740aef85"
+      },
+      {
+        "rank": 8,
+        "htm": 35,
+        "mcc": 62.9,
+        "plan": "b2ffbd0a16b18413d241c0fb3fcfe377",
+        "execution": "0d1719bc4babb0aa3133d6bd50cfbbaa"
+      },
+      {
+        "rank": 9,
+        "htm": 36,
+        "mcc": 48,
+        "plan": "b5aca59e601c5e598783e7883ffe5a5d",
+        "execution": "7a7449d3e9978261609fb91665905173"
+      },
+      {
+        "rank": 10,
+        "htm": 36,
+        "mcc": 58.2,
+        "plan": "85824fde0a5e4aee81b2fde1e9a33c3d",
+        "execution": "ff100fe0490fcf361cb1d93c6c2f675e"
+      }
+    ],
+    "9": [
+      {
+        "rank": 1,
+        "htm": 32,
+        "mcc": 56.4,
+        "plan": "2ee9056c6cf47b887e3baa063472a14b",
+        "execution": "46a3b0b9f8905b884c610d0d8eb9bc61"
+      },
+      {
+        "rank": 2,
+        "htm": 33,
+        "mcc": 58.7,
+        "plan": "bb0313aed5e65adbeb54b6f86e7e1443",
+        "execution": "c3a4e76ba6309e78a23e757e5899e974"
+      },
+      {
+        "rank": 3,
+        "htm": 34,
+        "mcc": 59,
+        "plan": "24ed99630295daed25ee3cda96b2ff53",
+        "execution": "8c0de46e4accb5d8ee95161b8c285c3f"
+      },
+      {
+        "rank": 4,
+        "htm": 35,
+        "mcc": 60.4,
+        "plan": "f2f066d209acb8003604c9217348513a",
+        "execution": "8b68d873bbd02db0d69322efe4bafc9d"
+      },
+      {
+        "rank": 5,
+        "htm": 36,
+        "mcc": 51.8,
+        "plan": "332b9a2d855e325f4ce6e01c68c0745e",
+        "execution": "b70f9f645d82dade18b2747aa4ba1326"
+      },
+      {
+        "rank": 6,
+        "htm": 36,
+        "mcc": 54,
+        "plan": "420bb7c8050cb0235c2015ddb9209772",
+        "execution": "8c013004d058b2fd1fb7a7d68d3526f0"
+      },
+      {
+        "rank": 7,
+        "htm": 36,
+        "mcc": 57,
+        "plan": "35c2e938a47e087eafb84b06323f1b73",
+        "execution": "80c47b92c20ac9bc9c4ce79d4e4a89a8"
+      },
+      {
+        "rank": 8,
+        "htm": 36,
+        "mcc": 61.3,
+        "plan": "ca245bbfc3f028aaaa254edfeae1a69b",
+        "execution": "378910d3b276d148ef0c20f0bd891210"
+      },
+      {
+        "rank": 9,
+        "htm": 36,
+        "mcc": 65.5,
+        "plan": "cb08c5fff7b1b5436420b98c09917e1d",
+        "execution": "99a18bc2794642abbcdaf8c356f28c7e"
+      }
+    ],
+    "16": [
+      {
+        "rank": 1,
+        "htm": 30,
+        "mcc": 53.5,
+        "plan": "e9a4d1da4a713d1865e73b13bef75cbf",
+        "execution": "a20c9004824cd47a81550a1a37c1d85f"
+      },
+      {
+        "rank": 2,
+        "htm": 33,
+        "mcc": 58.1,
+        "plan": "2ec3f7f5457de123b5578993ad897552",
+        "execution": "ea7d66f705869b928a40e3a80cbd98f8"
+      },
+      {
+        "rank": 3,
+        "htm": 33,
+        "mcc": 58.6,
+        "plan": "58f0bbab36ee964f0b9a452ac08dcc00",
+        "execution": "dad41234c34160c0f082350895588c83"
+      },
+      {
+        "rank": 4,
+        "htm": 33,
+        "mcc": 60,
+        "plan": "d63728a6a12b5e736255bd5808db5a69",
+        "execution": "842923cf7d42cf1033acf24318ea6d97"
+      },
+      {
+        "rank": 5,
+        "htm": 35,
+        "mcc": 50.5,
+        "plan": "c3f51c5b3add671879231182ef314f74",
+        "execution": "86c942ae2b3af9240507246a37b600dd"
+      },
+      {
+        "rank": 6,
+        "htm": 35,
+        "mcc": 53.4,
+        "plan": "edb977d84f205ecf6c19d52ff5d5240f",
+        "execution": "b588caddbdfe1a6870b1ca0b4e197773"
+      },
+      {
+        "rank": 7,
+        "htm": 36,
+        "mcc": 62.7,
+        "plan": "6b55189d9cecb353e9c04f8ab4956553",
+        "execution": "8aa278ab9d6b2903b02d5e981a9c9967"
+      },
+      {
+        "rank": 8,
+        "htm": 36,
+        "mcc": 65.8,
+        "plan": "186d3f911f57b997bf4db07637f7bbb4",
+        "execution": "42b7638e27a00b8ee79e6516597c8ae6"
+      },
+      {
+        "rank": 9,
+        "htm": 37,
+        "mcc": 59.4,
+        "plan": "418bd9e70c1b5ec278a075808af027ea",
+        "execution": "d6f0315c0cb0209b7816509dccae1047"
+      },
+      {
+        "rank": 10,
+        "htm": 37,
+        "mcc": 59.5,
+        "plan": "9631b806d7d9c0062dd31c08a31744ef",
+        "execution": "e796f0c0657ece4a8c37ded3347d6061"
+      }
+    ],
+    "23": [
+      {
+        "rank": 1,
+        "htm": 35,
+        "mcc": 64.8,
+        "plan": "d8c68f4547a2ba3998297c595b04c618",
+        "execution": "fbdf78e178ba0902a5b07e42592aef53"
+      },
+      {
+        "rank": 2,
+        "htm": 36,
+        "mcc": 56.7,
+        "plan": "ed53b4b0e8a9bcb0c60377bfde3ce0ff",
+        "execution": "680d44f6b0dc3660da602802bc9b23c3"
+      },
+      {
+        "rank": 3,
+        "htm": 36,
+        "mcc": 58.1,
+        "plan": "cc73eef73760a2dc44369e23489a8a80",
+        "execution": "972eaae455f8f910d019d5dfeb9bad9f"
+      },
+      {
+        "rank": 4,
+        "htm": 36,
+        "mcc": 65.8,
+        "plan": "a4fd06e0b2d8430f7c052886ca1eb3e9",
+        "execution": "ccb012664cb57e88ac7f476f071c694f"
+      },
+      {
+        "rank": 5,
+        "htm": 36,
+        "mcc": 67.5,
+        "plan": "fc813eec712de96d702f4997ae187977",
+        "execution": "66e53504f518c45f868380cd894ce83d"
+      },
+      {
+        "rank": 6,
+        "htm": 37,
+        "mcc": 57.8,
+        "plan": "a3c179cd9533e3713a187a7842e716ac",
+        "execution": "0884856ed2f07feef1f47ead0ec20d41"
+      },
+      {
+        "rank": 7,
+        "htm": 37,
+        "mcc": 61.1,
+        "plan": "31a33dcaabbd0beb7e50af7a8c6b332d",
+        "execution": "53152e622379e9911d0ab592b7084c4f"
+      },
+      {
+        "rank": 8,
+        "htm": 37,
+        "mcc": 64.3,
+        "plan": "ec21c28665265f34e2f93f555aa5f639",
+        "execution": "0f8dd1cd89ea069978896550500b6fa8"
+      },
+      {
+        "rank": 9,
+        "htm": 37,
+        "mcc": 67.4,
+        "plan": "b22a7cf65273cf2dbad9197e1ff9ebb4",
+        "execution": "8ca9b19ee4ab6aaa94749f0f3659aee3"
+      },
+      {
+        "rank": 10,
+        "htm": 37,
+        "mcc": 71.3,
+        "plan": "fb5e866300a55db1f94839b80d991c63",
+        "execution": "2300dd95707795ceb42d0236cd426f07"
+      }
+    ],
+    "30": [
+      {
+        "rank": 1,
+        "htm": 32,
+        "mcc": 52.7,
+        "plan": "230990f3cedb4e4c9631d63bf55e3446",
+        "execution": "765c067418a07d46b5211242c685684c"
+      },
+      {
+        "rank": 2,
+        "htm": 32,
+        "mcc": 57.4,
+        "plan": "11afa042328fb8d4bed165e0ef427e44",
+        "execution": "750fa889c2c821554dc66290649e82eb"
+      },
+      {
+        "rank": 3,
+        "htm": 33,
+        "mcc": 73.4,
+        "plan": "b08ff8259a8b6ff466ea27b51af2b49b",
+        "execution": "84ac0320d93337a7e9724d3bc966c87b"
+      },
+      {
+        "rank": 4,
+        "htm": 34,
+        "mcc": 57.8,
+        "plan": "19d8535e2bdcc7e750037f32a1f72459",
+        "execution": "5a5353bdc09489c388a9dfc4aeb9bc02"
+      },
+      {
+        "rank": 5,
+        "htm": 34,
+        "mcc": 60.5,
+        "plan": "482fc7eeff103a516eeba39b7d0e9225",
+        "execution": "09e00d8ef7a3773bfa6d6b88b665b178"
+      },
+      {
+        "rank": 6,
+        "htm": 34,
+        "mcc": 63.2,
+        "plan": "b7abff633f215afb929a406b6a501f18",
+        "execution": "abf48330c6889c81ce4ecb02db6e208e"
+      },
+      {
+        "rank": 7,
+        "htm": 35,
+        "mcc": 70.2,
+        "plan": "ba9f7d66c89b1b5a06f6b04aa3020298",
+        "execution": "41ee9fc51ec252b367a03cc2594ee017"
+      },
+      {
+        "rank": 8,
+        "htm": 36,
+        "mcc": 57.6,
+        "plan": "b47a1a96f30a2ed7d040d875d1ccbecd",
+        "execution": "14405b15a4efdb1bb9c8573775783dbb"
+      },
+      {
+        "rank": 9,
+        "htm": 36,
+        "mcc": 62,
+        "plan": "5f9227e92968fc1ac52d31259eff4fc0",
+        "execution": "e1dc4847bbbf1f564824487ad86fe2fa"
+      },
+      {
+        "rank": 10,
+        "htm": 36,
+        "mcc": 70,
+        "plan": "9859de46b1355005d3d89467cb5381ad",
+        "execution": "8f663432ba68a10bef78854b52e89a7c"
+      }
+    ],
+    "37": [
+      {
+        "rank": 1,
+        "htm": 33,
+        "mcc": 61.3,
+        "plan": "c7507b2867b9b78a11acf3359b813211",
+        "execution": "657ab62cc68c1d3a45c0df1eeaf7622c"
+      },
+      {
+        "rank": 2,
+        "htm": 34,
+        "mcc": 52.2,
+        "plan": "4796ec140cc81dd5a3b894fe993cd78a",
+        "execution": "28b2c4f30458f3ac6080f79c28da5596"
+      },
+      {
+        "rank": 3,
+        "htm": 34,
+        "mcc": 54.2,
+        "plan": "f65d1ffe48707f3fbf871a38f6244fc1",
+        "execution": "b91ba51a501ea22c4c59ccf6c08cb951"
+      },
+      {
+        "rank": 4,
+        "htm": 34,
+        "mcc": 59.7,
+        "plan": "7e4d3b9ddb73cd986a383e9c544d2e74",
+        "execution": "19f1ecdf29cace98702431951a9196e8"
+      },
+      {
+        "rank": 5,
+        "htm": 34,
+        "mcc": 64.5,
+        "plan": "1a8236cda9f94835fcecb54bfd7f6aa3",
+        "execution": "0d8eee02277cacff176712569641dff1"
+      },
+      {
+        "rank": 6,
+        "htm": 34,
+        "mcc": 66.5,
+        "plan": "c7b2edd8e04a561c0b3d57769c566d54",
+        "execution": "cb7b3875c91a1ad10e8e2a710bf30d05"
+      },
+      {
+        "rank": 7,
+        "htm": 35,
+        "mcc": 55.8,
+        "plan": "c633fce63772abc77997e1c854dec941",
+        "execution": "9088afafc7a3b225f99d8343ad4a328b"
+      },
+      {
+        "rank": 8,
+        "htm": 35,
+        "mcc": 58.1,
+        "plan": "a2ab8f4126193ba68e73055726df14ea",
+        "execution": "a408dac4494df8d388130569776f7098"
+      },
+      {
+        "rank": 9,
+        "htm": 35,
+        "mcc": 69.6,
+        "plan": "26e1ff874c59be3f6dfc0b7285acb074",
+        "execution": "34ac84533ad5a4684267f2f712cf7253"
+      },
+      {
+        "rank": 10,
+        "htm": 35,
+        "mcc": 73.9,
+        "plan": "727e8a2a2fb85b2e4c7382a343c8ec2b",
+        "execution": "5d08bf223377b73f146143d1901ff307"
+      }
+    ],
+    "44": [
+      {
+        "rank": 1,
+        "htm": 33,
+        "mcc": 60.4,
+        "plan": "586e07a948a07b3818c24d7d33392462",
+        "execution": "5b752b7ff898b38c39d94f71fed58769"
+      },
+      {
+        "rank": 2,
+        "htm": 33,
+        "mcc": 67.2,
+        "plan": "017a1414a7348b65b2bb4b325a008cac",
+        "execution": "0adb1e84c2e48f707266aed716377703"
+      },
+      {
+        "rank": 3,
+        "htm": 34,
+        "mcc": 59.4,
+        "plan": "84af1ca933c480ee886d6bb782a357dc",
+        "execution": "039ba6a3567cebc3f079a2dd2926a949"
+      },
+      {
+        "rank": 4,
+        "htm": 34,
+        "mcc": 64.7,
+        "plan": "7acf4e452afbf348d8e16825c7b19b4f",
+        "execution": "bfbdcecb23e3c8c645b89fe55dc65e96"
+      },
+      {
+        "rank": 5,
+        "htm": 36,
+        "mcc": 56.2,
+        "plan": "8b78d94c8812eaaa6be2110cf19b62c0",
+        "execution": "857bd3aebfe9597db39a34ffa4e4028a"
+      },
+      {
+        "rank": 6,
+        "htm": 36,
+        "mcc": 57.7,
+        "plan": "499d0e5bde61a67c40f51874640c30a1",
+        "execution": "16d8bacb93d0638d9e05b32c204489a2"
+      },
+      {
+        "rank": 7,
+        "htm": 36,
+        "mcc": 58.6,
+        "plan": "aa982f97ff33594dd7482a02da4ba60a",
+        "execution": "420620cdb0af1e95399a2c92ea256801"
+      },
+      {
+        "rank": 8,
+        "htm": 36,
+        "mcc": 64.4,
+        "plan": "cbd1cda717752d4f9abf8aa232f4b519",
+        "execution": "cefc9318e975f0b1556b6ec97ec9c8a2"
+      },
+      {
+        "rank": 9,
+        "htm": 37,
+        "mcc": 61.1,
+        "plan": "edc0bee6c485679718b0505fbe6a69d1",
+        "execution": "8ebd373a71ac16fc3677a099b2cc2c60"
+      },
+      {
+        "rank": 10,
+        "htm": 38,
+        "mcc": 64.4,
+        "plan": "d91903619783ea630cb03c76d6bd17e8",
+        "execution": "d31894ea6b22e2aa81337f849ac71bf5"
+      }
+    ],
+    "51": [
+      {
+        "rank": 2,
+        "htm": 36,
+        "mcc": 47.4,
+        "plan": "86085d8788175e94760db99a2b82ce98",
+        "execution": "60d81085f23d92fd8ae6bf961b66f95c"
+      },
+      {
+        "rank": 3,
+        "htm": 36,
+        "mcc": 60.4,
+        "plan": "605ff58d2536ebb6ac988cfee8068488",
+        "execution": "bf0629e3c24d7210a00fab3868a5ab5f"
+      },
+      {
+        "rank": 4,
+        "htm": 36,
+        "mcc": 60.9,
+        "plan": "4dffc475953667184a249c7b86affc43",
+        "execution": "2b6ca81e7ce616b626b4fe3787c7a08c"
+      },
+      {
+        "rank": 5,
+        "htm": 36,
+        "mcc": 63.4,
+        "plan": "70d07bf7414fc88efc35f3cd1813b82d",
+        "execution": "a66d06a4b7542dc94eacf4e21e16c14f"
+      },
+      {
+        "rank": 6,
+        "htm": 37,
+        "mcc": 60.4,
+        "plan": "d4ee94f56328328a5b8e331cf362e387",
+        "execution": "b9b35b5213e4d5c00fbdd25d36276f4f"
+      },
+      {
+        "rank": 7,
+        "htm": 37,
+        "mcc": 67.7,
+        "plan": "49bdfeb997194cc8c7f1ac62c5fe573b",
+        "execution": "756cf6ed23a3ccad62cfc9809365af03"
+      },
+      {
+        "rank": 8,
+        "htm": 38,
+        "mcc": 57.9,
+        "plan": "e4a93d269f943a66f3a6b8acb76adc87",
+        "execution": "4634311569efcb287376dd3ecc8772bb"
+      },
+      {
+        "rank": 9,
+        "htm": 38,
+        "mcc": 59.8,
+        "plan": "4b85ecafc49f3601372b187ac88f3dc4",
+        "execution": "31662edde0e29b39002f8ceba315c772"
+      },
+      {
+        "rank": 10,
+        "htm": 38,
+        "mcc": 60.3,
+        "plan": "ef901219e09ac77c6de7732a5ac956e2",
+        "execution": "82b531c076c04bc68314140d6ff4f241"
+      }
+    ],
+    "white-f2l-14": [
+      {
+        "rank": 2,
+        "htm": 16,
+        "mcc": 24.8,
+        "plan": "7468176a0d85cc1569a4b455c8eaf333",
+        "execution": "3af686bcca336d9d2fb35fc2f1eafad9"
+      },
+      {
+        "rank": 3,
+        "htm": 16,
+        "mcc": 25.6,
+        "plan": "a712406296810cf4c58ac562f3614b8a",
+        "execution": "28d15420a2b867d6d7d72e5c233097af"
+      },
+      {
+        "rank": 4,
+        "htm": 16,
+        "mcc": 25.8,
+        "plan": "ce63a710a04c4eea0b3fa8dfa655258a",
+        "execution": "013a665cc7e7020243a53ee818eb40f3"
+      },
+      {
+        "rank": 5,
+        "htm": 16,
+        "mcc": 31.4,
+        "plan": "719ea7299a00f897ce6f80cfacca079a",
+        "execution": "84d419e36fb5ee902ca9079bdf8d9a76"
+      },
+      {
+        "rank": 6,
+        "htm": 17,
+        "mcc": 25.1,
+        "plan": "927cbfaa79f21fb053c47c4389c88968",
+        "execution": "cf27310ffc6910322812b9ee898a8816"
+      },
+      {
+        "rank": 7,
+        "htm": 17,
+        "mcc": 25.5,
+        "plan": "e529e7ded0aed02ae282b81ce21143eb",
+        "execution": "5c6748f482defa93137a75874ab1f69e"
+      },
+      {
+        "rank": 8,
+        "htm": 17,
+        "mcc": 30.7,
+        "plan": "d3d5d2f485d0d96ab0ce2810e7e894ac",
+        "execution": "3ed679255aede8258cab76d1ee82f1df"
+      },
+      {
+        "rank": 9,
+        "htm": 18,
+        "mcc": 25.2,
+        "plan": "88befb862ce757335840b60a689c5629",
+        "execution": "cf65ba8fce4aefb3216017a595f0ce90"
+      },
+      {
+        "rank": 10,
+        "htm": 18,
+        "mcc": 26.2,
+        "plan": "304f0a2ed0494e04e6b7f6210a3d2877",
+        "execution": "839b12cf0c84d28342d43682eac78a55"
+      }
+    ],
+    "white-full-22": [
+      {
+        "rank": 2,
+        "htm": 27,
+        "mcc": 48.2,
+        "plan": "df3236f19fb67a57373618fdb72289cd",
+        "execution": "d2bd62d7480c36b3c94ac07159de4c76"
+      },
+      {
+        "rank": 3,
+        "htm": 30,
+        "mcc": 46.5,
+        "plan": "7e3e718adb71aac153261d4238775eaa",
+        "execution": "af61fcb5362a164498fc101ac16168c2"
+      },
+      {
+        "rank": 4,
+        "htm": 30,
+        "mcc": 50.7,
+        "plan": "d80f24edd0cfab69ac757dc4cb1a8428",
+        "execution": "1a651fbef2de494f7c25456edfc52ea2"
+      },
+      {
+        "rank": 5,
+        "htm": 30,
+        "mcc": 53.2,
+        "plan": "304e3ac680235fcd19da5ccc18dc56c0",
+        "execution": "0b0c73bfe7cfb96579dcfecf34a8edc9"
+      },
+      {
+        "rank": 6,
+        "htm": 31,
+        "mcc": 57,
+        "plan": "fb08ff83955024e9d03ebcef3d9ccb58",
+        "execution": "01f28c88eed86d15c67cf03a52a3584c"
+      },
+      {
+        "rank": 7,
+        "htm": 32,
+        "mcc": 53.3,
+        "plan": "05cdcb72bfbfa7e0b49a3dd73beaf2d4",
+        "execution": "c1960eea49d5e19cba255ab0e29478b1"
+      },
+      {
+        "rank": 8,
+        "htm": 32,
+        "mcc": 59.7,
+        "plan": "9b15c6188c8e89fb235e46f02ecd4979",
+        "execution": "28c3cceffd4c2e8cc38b7326fd8b10df"
+      },
+      {
+        "rank": 9,
+        "htm": 34,
+        "mcc": 53.2,
+        "plan": "bea2d0cada0c5fd03062157d81c2fefb",
+        "execution": "797d6c5e35943258fb42399b259876a6"
+      },
+      {
+        "rank": 10,
+        "htm": 34,
+        "mcc": 55.5,
+        "plan": "b911b5df713ec3f1d3b358ed6aab8f55",
+        "execution": "ac63e213496450dc1c011e3ee7b144f0"
+      }
+    ],
+    "red-full-23": [
+      {
+        "rank": 1,
+        "htm": 22,
+        "mcc": 33.3,
+        "plan": "8b8bd41d86a94cccd08c5b7ecb24362a",
+        "execution": "3cdd66715582c75c6bdbcf0b3e19cede"
+      },
+      {
+        "rank": 2,
+        "htm": 23,
+        "mcc": 37.7,
+        "plan": "1a2be98ed99f99e64410912e7f01b4f7",
+        "execution": "867920c04e69c50b06a33fc1cc1bf40e"
+      },
+      {
+        "rank": 5,
+        "htm": 30,
+        "mcc": 51.2,
+        "plan": "cdbd4b60d496d3b6e5fc01a73b6d5427",
+        "execution": "250c6d547d928bccc57a795c217d8937"
+      },
+      {
+        "rank": 6,
+        "htm": 31,
+        "mcc": 51.2,
+        "plan": "a9315d99d731eb980b246ddc92657fa7",
+        "execution": "9b27038b8503af04085e8d66d8781111"
+      },
+      {
+        "rank": 7,
+        "htm": 31,
+        "mcc": 55.8,
+        "plan": "e479f1194f0fea73b03070734191e2f4",
+        "execution": "35c37fd3c9b328cfa5dfa885e47261a3"
+      },
+      {
+        "rank": 8,
+        "htm": 32,
+        "mcc": 49.1,
+        "plan": "c097a2ba838ef2ffeeef7143b7e14cfe",
+        "execution": "b8b63f971573d7ccd91cf35155d9f59e"
+      },
+      {
+        "rank": 9,
+        "htm": 32,
+        "mcc": 50.5,
+        "plan": "3b23819f657d7f57a879eef2f9f7f5c6",
+        "execution": "668d63ade9ab708dd83dfd8a4c82dff3"
+      },
+      {
+        "rank": 10,
+        "htm": 32,
+        "mcc": 53.9,
+        "plan": "ee120dc74653ec08b75b19833aa166bd",
+        "execution": "6e19094dff9d8452d65f6c4fc209c2a4"
+      }
+    ],
+    "ll-budget-21": [
+      {
+        "rank": 2,
+        "htm": 29,
+        "mcc": 54.8,
+        "plan": "2bca7328b64e0a1ba9a75242f5c0f38f",
+        "execution": "e2aa1929efc32b4c8db8ba42a6efedcc"
+      },
+      {
+        "rank": 3,
+        "htm": 29,
+        "mcc": 61.2,
+        "plan": "72af84392abab8c3818e8edc41876376",
+        "execution": "37e0cab67f45dac5776556e162850fd4"
+      }
+    ],
+    "ll-budget-25": [
+      {
+        "rank": 2,
+        "htm": 29,
+        "mcc": 56.1,
+        "plan": "df2dde591ec290199a0072f526fea446",
+        "execution": "c2b5f776adaea6dd5158b6f827198676"
+      },
+      {
+        "rank": 3,
+        "htm": 30,
+        "mcc": 50.8,
+        "plan": "45f376adb6d16c191ad77b3bef48ae5f",
+        "execution": "9ef077a0665f5db5347d49fd09854031"
+      }
+    ]
+  }
+}

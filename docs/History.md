@@ -52,6 +52,7 @@
 | **11-05 16:10** | 16:10 | 备份清理第一刀：删 2 份快照、瘦身 `-1900`，513.2 MB → 263.4 MB | `D:\dsh_workspace\cube-backups\`、`docs/backup-retention-2026-11-05.json` |
 | **11-06 22:15** | 22:15 | 结果区三段式重排、统计放大、去重复底色、3D 留白与步骤对齐 | `web/index.html`、`web/app.mjs`、浏览器回归与截图 |
 | **11-15（本轮，具体时分未记录）** | — | 新增 Cross + 标态目标与预解选项；CFOP OLS 改为查表 + 现场搜索，支持表外手法与 LL skip | `src/solver.mjs`、`src/search-profiles.mjs`、`web/*`、`tools/test-ols-search.mjs` |
+| **11-22（全天至夜间）** | — | 0.3.3 承接升级：Keyhole 预搜索二次深度延续（Case 98 `48 → 39 HTM`）、2-Pair 联合 PDB + 19 槽位 SAB 共享、自适应多核 CPU 检测与运行保护、O(1) 边界消步与热路径提速、CFOP+OLS 零解饥饿修复、LL-Skip Hunter、36 案双目标盲测基准、24-Frame Orbit-Aware 宽层/中层末槽 IDA\* + 4 步还原球与隐患 3 两步合并、IndexedDB 剪枝表持久化、观察容易度评分与盲练模式 | `docs/agent-handoff-2026-11-22.md`、`docs/progress-and-next-steps-2026-11-22.md`、`docs/blind-holdout-baseline-2026-11-22.json`、`src/cpu-governor.mjs`、`src/wide-endgame.mjs`、`web/pdb-store.mjs` |
 
 ---
 

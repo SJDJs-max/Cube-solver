@@ -1,0 +1,1363 @@
+{
+  "description": "Pre-0.2.0 ranked automatic results. Fingerprints are used only after search. WCA pool indices are zero-based.",
+  "cases": [
+    {
+      "id": "white-f2l-14",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": true,
+        "budgetMs": 10000,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "target": "f2l",
+        "xcross": 2,
+        "mode": "auto",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 14,
+          "mcc": 22.3,
+          "plan": "dd405c171d6a4863e64ce932346bee8e",
+          "execution": "652f0e50945ec8abf35bdaa5b24a05ab"
+        },
+        {
+          "htm": 16,
+          "mcc": 25.6,
+          "plan": "a712406296810cf4c58ac562f3614b8a",
+          "execution": "28d15420a2b867d6d7d72e5c233097af"
+        },
+        {
+          "htm": 16,
+          "mcc": 25.8,
+          "plan": "ce63a710a04c4eea0b3fa8dfa655258a",
+          "execution": "013a665cc7e7020243a53ee818eb40f3"
+        },
+        {
+          "htm": 16,
+          "mcc": 31.4,
+          "plan": "719ea7299a00f897ce6f80cfacca079a",
+          "execution": "84d419e36fb5ee902ca9079bdf8d9a76"
+        },
+        {
+          "htm": 17,
+          "mcc": 25.1,
+          "plan": "927cbfaa79f21fb053c47c4389c88968",
+          "execution": "cf27310ffc6910322812b9ee898a8816"
+        },
+        {
+          "htm": 17,
+          "mcc": 25.5,
+          "plan": "e529e7ded0aed02ae282b81ce21143eb",
+          "execution": "5c6748f482defa93137a75874ab1f69e"
+        },
+        {
+          "htm": 17,
+          "mcc": 30.7,
+          "plan": "d3d5d2f485d0d96ab0ce2810e7e894ac",
+          "execution": "3ed679255aede8258cab76d1ee82f1df"
+        },
+        {
+          "htm": 18,
+          "mcc": 25.2,
+          "plan": "88befb862ce757335840b60a689c5629",
+          "execution": "cf65ba8fce4aefb3216017a595f0ce90"
+        },
+        {
+          "htm": 18,
+          "mcc": 26.2,
+          "plan": "304f0a2ed0494e04e6b7f6210a3d2877",
+          "execution": "839b12cf0c84d28342d43682eac78a55"
+        },
+        {
+          "htm": 18,
+          "mcc": 26.4,
+          "plan": "7468176a0d85cc1569a4b455c8eaf333",
+          "execution": "0f8ede9074c86d0c34303a4e7ac9dc13"
+        }
+      ]
+    },
+    {
+      "id": "white-xxc-8",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": true,
+        "budgetMs": 10000,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "target": "cross",
+        "xcross": 2,
+        "mode": "zb",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 8,
+          "mcc": 11.4,
+          "plan": "8391e40c97c733008a44f49de54ef5b3",
+          "execution": "0097084f3f7ee132ba0a9ea074b32613"
+        },
+        {
+          "htm": 9,
+          "mcc": 11.2,
+          "plan": "9b943bdd51969b791db005cfc1b983a3",
+          "execution": "e53d6b53252c55432a00bdc2d26f1277"
+        },
+        {
+          "htm": 9,
+          "mcc": 12.1,
+          "plan": "40997e81855c3a05210d688849490186",
+          "execution": "c7fe5998cd6a702ac6338c13209c266d"
+        },
+        {
+          "htm": 9,
+          "mcc": 15.4,
+          "plan": "459374f39de33cb3e3f8365651143d08",
+          "execution": "0373cf4a6d58e998c09bf6ffa083e925"
+        },
+        {
+          "htm": 10,
+          "mcc": 13.9,
+          "plan": "2f147bf6c6969feff1a3330d966c6d8e",
+          "execution": "1bb37715486ff307ce66fa50901fc9b1"
+        },
+        {
+          "htm": 10,
+          "mcc": 14.7,
+          "plan": "53219e30498e9312876c5d75be004cf1",
+          "execution": "a4b3add17e233ea6e2dc8351abff6bc4"
+        },
+        {
+          "htm": 10,
+          "mcc": 15.7,
+          "plan": "eb13271ade4d2203d1588bc626838ac1",
+          "execution": "6e90a1ca5e0260b849d679da6463572b"
+        },
+        {
+          "htm": 10,
+          "mcc": 15.8,
+          "plan": "bb9d5ff0f5d2434c1fca7efaaf5c6132",
+          "execution": "01ed1dc81f09e3790ea36fb81a14402a"
+        },
+        {
+          "htm": 10,
+          "mcc": 16.8,
+          "plan": "0f6858ad00b61d03de01cdefc5d1fb16",
+          "execution": "5fd402fa505b19f8d9d657651e322fc9"
+        },
+        {
+          "htm": 10,
+          "mcc": 17.4,
+          "plan": "995597082b7aa3883ef84fa14f8e6dbe",
+          "execution": "e0e27e6b2a4ef0e8e34c318c0b2ac4c6"
+        }
+      ]
+    },
+    {
+      "id": "white-full-22",
+      "scramble": "U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": true,
+        "budgetMs": 10000,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "target": "full",
+        "xcross": 2,
+        "mode": "auto",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 22,
+          "mcc": 36.3,
+          "plan": "1e69ec041c37ec571d1b941dff3550c4",
+          "execution": "a00abe7d072db4487ba260e05fc830c0"
+        },
+        {
+          "htm": 28,
+          "mcc": 48.2,
+          "plan": "df3236f19fb67a57373618fdb72289cd",
+          "execution": "10525ba71250e6e6a5dbd5a05e657266"
+        },
+        {
+          "htm": 30,
+          "mcc": 50.7,
+          "plan": "d80f24edd0cfab69ac757dc4cb1a8428",
+          "execution": "1a651fbef2de494f7c25456edfc52ea2"
+        },
+        {
+          "htm": 30,
+          "mcc": 53.2,
+          "plan": "304e3ac680235fcd19da5ccc18dc56c0",
+          "execution": "0b0c73bfe7cfb96579dcfecf34a8edc9"
+        },
+        {
+          "htm": 32,
+          "mcc": 53.1,
+          "plan": "7e3e718adb71aac153261d4238775eaa",
+          "execution": "87edf73d11293ad6febb9a1d4a81771f"
+        },
+        {
+          "htm": 32,
+          "mcc": 57.3,
+          "plan": "fb08ff83955024e9d03ebcef3d9ccb58",
+          "execution": "707c119ed2147823dbba839c64689b9a"
+        },
+        {
+          "htm": 34,
+          "mcc": 53.2,
+          "plan": "bea2d0cada0c5fd03062157d81c2fefb",
+          "execution": "797d6c5e35943258fb42399b259876a6"
+        },
+        {
+          "htm": 34,
+          "mcc": 55.5,
+          "plan": "b911b5df713ec3f1d3b358ed6aab8f55",
+          "execution": "ac63e213496450dc1c011e3ee7b144f0"
+        },
+        {
+          "htm": 35,
+          "mcc": 56.1,
+          "plan": "bbb47fc58239361d9b769113c02b7fac",
+          "execution": "618b37edb19681530a152ba35a8aed7e"
+        },
+        {
+          "htm": 35,
+          "mcc": 60.7,
+          "plan": "9b15c6188c8e89fb235e46f02ecd4979",
+          "execution": "6de5de87f894102b0760323baa3f2413"
+        }
+      ]
+    },
+    {
+      "id": "red-full-23",
+      "releaseBest": { "htm": 22, "mcc": 33.3 },
+      "scramble": "U L' D2 L2 D' R2 F2 D B2 U2 F2 R2 L' F' L2 F' L R' B2",
+      "color": "R",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": true,
+        "budgetMs": 10000,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "target": "full",
+        "xcross": 1,
+        "xcrossMarked": true,
+        "mode": "zb",
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 23,
+          "mcc": 37.7,
+          "plan": "1a2be98ed99f99e64410912e7f01b4f7",
+          "execution": "867920c04e69c50b06a33fc1cc1bf40e"
+        },
+        {
+          "htm": 25,
+          "mcc": 38.2,
+          "plan": "8b8bd41d86a94cccd08c5b7ecb24362a",
+          "execution": "eeab8963d56cb63a9ab541958fada13d"
+        },
+        {
+          "htm": 29,
+          "mcc": 46.2,
+          "plan": "e35002c8eddb4caa59c9e8c5c064fb49",
+          "execution": "92c9e75898a3193f10153e5bc0df78cb"
+        },
+        {
+          "htm": 30,
+          "mcc": 44.3,
+          "plan": "5bd04cf016cba554cb1257b4d36e619b",
+          "execution": "700f24ad5fb4ab06f0ca1188c213dbc4"
+        },
+        {
+          "htm": 32,
+          "mcc": 50.5,
+          "plan": "3b23819f657d7f57a879eef2f9f7f5c6",
+          "execution": "668d63ade9ab708dd83dfd8a4c82dff3"
+        },
+        {
+          "htm": 33,
+          "mcc": 50,
+          "plan": "a9315d99d731eb980b246ddc92657fa7",
+          "execution": "924861ace15d57f045231be9df0d2529"
+        },
+        {
+          "htm": 33,
+          "mcc": 57.2,
+          "plan": "cdbd4b60d496d3b6e5fc01a73b6d5427",
+          "execution": "1ff5d9d151f68c9f2c7fc9805b693436"
+        },
+        {
+          "htm": 34,
+          "mcc": 55.6,
+          "plan": "5f27eeb1c4f16c7a9584f983f296ca2f",
+          "execution": "d1c20fb90fa2d8d6fb18feee93d0f76a"
+        },
+        {
+          "htm": 34,
+          "mcc": 58.3,
+          "plan": "e38033710bf865bfefdf10f670777bfe",
+          "execution": "13ab4e510376982dd9e3ba69187b13de"
+        },
+        {
+          "htm": 34,
+          "mcc": 61,
+          "plan": "facabc8a0d1c7db446c820c1f72e1403",
+          "execution": "21580b85a96a7c65317e22d17c63b57a"
+        }
+      ]
+    },
+    {
+      "id": "ll-budget-21",
+      "scramble": "B2 F2 R2 F2 L F2 R U2 R' B2 U2 L D L F' U' F U B' L U",
+      "color": "L",
+      "options": {
+        "beam": 8,
+        "genPerState": 4,
+        "resultCount": 3,
+        "deterministic": true,
+        "budgetMs": 10000,
+        "nodeLimit": 2000000,
+        "extensions": [],
+        "target": "full",
+        "mode": "cfop",
+        "xcross": 2,
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "faces": null,
+        "reuseResults": false,
+        "seedResults": [],
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "llPerContinuation": 32
+      },
+      "ranked": [
+        {
+          "htm": 29,
+          "mcc": 50.7,
+          "plan": "1f5054496c2786c92cf7d1d6811ba930",
+          "execution": "b1e4cf169fe4f13bc126f9670681aa3f"
+        },
+        {
+          "htm": 32,
+          "mcc": 52.7,
+          "plan": "2bca7328b64e0a1ba9a75242f5c0f38f",
+          "execution": "d1a725975e13fb4f6f2c3159ec298121"
+        },
+        {
+          "htm": 35,
+          "mcc": 52.9,
+          "plan": "c111350501183a0cf94195dd0ff1fe4a",
+          "execution": "ed80c50cbd78ba8476895d86ea1c2ab3"
+        }
+      ]
+    },
+    {
+      "id": "ll-budget-25",
+      "scramble": "L U R L2 U' F B2 U' R' F U2 F' L2 D2 B2 L2 B' U2 R2 U2 B2",
+      "color": "D",
+      "options": {
+        "beam": 8,
+        "genPerState": 4,
+        "resultCount": 3,
+        "deterministic": true,
+        "budgetMs": 10000,
+        "nodeLimit": 2000000,
+        "extensions": [],
+        "target": "full",
+        "mode": "cfop",
+        "xcross": 2,
+        "objective": "htm",
+        "maxRot": 4,
+        "preMaxDepth": 12,
+        "faces": null,
+        "reuseResults": false,
+        "seedResults": [],
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "llPerContinuation": 32
+      },
+      "ranked": [
+        {
+          "htm": 29,
+          "mcc": 52,
+          "plan": "e54d0f5ff8772a41ebb66aeacc78f087",
+          "execution": "750a41d1babcb6c00c3f3987462d8f66"
+        },
+        {
+          "htm": 30,
+          "mcc": 52.2,
+          "plan": "df2dde591ec290199a0072f526fea446",
+          "execution": "c8f5e980cfc3d44cb911a93ca68299ed"
+        },
+        {
+          "htm": 30,
+          "mcc": 52.9,
+          "plan": "6e190527365dfb0eef90224780ae2a8b",
+          "execution": "622f9846d3ea0e04fa2c5b50026c3c8a"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "scramble": "R2 B2 F' U2 F D2 R2 U2 F' D2 L2 F' D R' D2 B F2 R2 D2 R2",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 31,
+          "mcc": 49.9,
+          "plan": "33c944454eae5db53980e7ecbc8e9fc1",
+          "execution": "3819eadc339ca5eaab869a57dcc2ec28"
+        },
+        {
+          "htm": 32,
+          "mcc": 47.6,
+          "plan": "5a068ae86bad154f36457071f4209064",
+          "execution": "dea5cb93eff1480fdd9a38c3e26c977f"
+        },
+        {
+          "htm": 33,
+          "mcc": 47.9,
+          "plan": "feef511188ad5f3ff1b7123e5f2149cf",
+          "execution": "1cebe1634243c26254610d58258f5e1a"
+        },
+        {
+          "htm": 35,
+          "mcc": 62.6,
+          "plan": "005a60bd7e636f4880d8ab617f949278",
+          "execution": "72e938158b997235674860e2740aef85"
+        },
+        {
+          "htm": 35,
+          "mcc": 66.5,
+          "plan": "29f04400889b0174cf2af44203c1df7a",
+          "execution": "ec5d52caaf90537d7f1323448f6416a8"
+        },
+        {
+          "htm": 36,
+          "mcc": 58.2,
+          "plan": "85824fde0a5e4aee81b2fde1e9a33c3d",
+          "execution": "ff100fe0490fcf361cb1d93c6c2f675e"
+        },
+        {
+          "htm": 36,
+          "mcc": 63.2,
+          "plan": "b2ffbd0a16b18413d241c0fb3fcfe377",
+          "execution": "bd78966f8638ebdd026009589bf18bf9"
+        },
+        {
+          "htm": 36,
+          "mcc": 63.7,
+          "plan": "b9280c9ddc1a2611498d69d14655161e",
+          "execution": "f2e612c61c4cf3b1407f146cd670dc2c"
+        },
+        {
+          "htm": 36,
+          "mcc": 65.9,
+          "plan": "186e30d93878e5b97ce3b5fe88f5d192",
+          "execution": "c3a3577605eb2f96bad3b228e2a25827"
+        },
+        {
+          "htm": 37,
+          "mcc": 52.2,
+          "plan": "78f5dd75478ff31b35c8a35ec77bfd10",
+          "execution": "6d74a1c39bbd0fd30454b20d6ea2b363"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "scramble": "B' R2 U2 F' D2 B F2 U2 L2 D2 R2 B' L B' U2 L U F' D' F2 R'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 33,
+          "mcc": 58.7,
+          "plan": "bb0313aed5e65adbeb54b6f86e7e1443",
+          "execution": "c3a4e76ba6309e78a23e757e5899e974"
+        },
+        {
+          "htm": 34,
+          "mcc": 57.2,
+          "plan": "2ee9056c6cf47b887e3baa063472a14b",
+          "execution": "1885a27d1002a44451afdaaa425eebe1"
+        },
+        {
+          "htm": 35,
+          "mcc": 60.4,
+          "plan": "f2f066d209acb8003604c9217348513a",
+          "execution": "8b68d873bbd02db0d69322efe4bafc9d"
+        },
+        {
+          "htm": 35,
+          "mcc": 61.4,
+          "plan": "24ed99630295daed25ee3cda96b2ff53",
+          "execution": "bf22f1acfb1a5f4bdc37b8f17703b72d"
+        },
+        {
+          "htm": 36,
+          "mcc": 54,
+          "plan": "420bb7c8050cb0235c2015ddb9209772",
+          "execution": "8c013004d058b2fd1fb7a7d68d3526f0"
+        },
+        {
+          "htm": 36,
+          "mcc": 57,
+          "plan": "35c2e938a47e087eafb84b06323f1b73",
+          "execution": "80c47b92c20ac9bc9c4ce79d4e4a89a8"
+        },
+        {
+          "htm": 36,
+          "mcc": 61.3,
+          "plan": "ca245bbfc3f028aaaa254edfeae1a69b",
+          "execution": "378910d3b276d148ef0c20f0bd891210"
+        },
+        {
+          "htm": 36,
+          "mcc": 65.5,
+          "plan": "cb08c5fff7b1b5436420b98c09917e1d",
+          "execution": "99a18bc2794642abbcdaf8c356f28c7e"
+        },
+        {
+          "htm": 36,
+          "mcc": 68.8,
+          "plan": "aa292e4dd4dba0a6ad658d83f4a34360",
+          "execution": "5637b60377d310a6858443591fb8784c"
+        },
+        {
+          "htm": 36,
+          "mcc": 71.8,
+          "plan": "22a34e2e719e8a178a70a8c5b536c385",
+          "execution": "5bdad11238f41ab992f7abb4aa07342d"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "scramble": "U F2 D2 B' R2 D2 B D2 F' R2 F D2 L2 D' R' B' U2 R' B2 R' U",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 34,
+          "mcc": 60.9,
+          "plan": "58f0bbab36ee964f0b9a452ac08dcc00",
+          "execution": "6a33666513ddfdbb2f12578d2e0432b0"
+        },
+        {
+          "htm": 35,
+          "mcc": 58.1,
+          "plan": "2ec3f7f5457de123b5578993ad897552",
+          "execution": "41499417e8bbd6d72a8b94632ed95384"
+        },
+        {
+          "htm": 35,
+          "mcc": 61.5,
+          "plan": "e9a4d1da4a713d1865e73b13bef75cbf",
+          "execution": "fa22d7288e8cce7aa35e6fa2da9acc98"
+        },
+        {
+          "htm": 36,
+          "mcc": 65.8,
+          "plan": "186d3f911f57b997bf4db07637f7bbb4",
+          "execution": "42b7638e27a00b8ee79e6516597c8ae6"
+        },
+        {
+          "htm": 37,
+          "mcc": 53,
+          "plan": "c3f51c5b3add671879231182ef314f74",
+          "execution": "1378d5f36d92791a02551d817017cd1f"
+        },
+        {
+          "htm": 37,
+          "mcc": 59.3,
+          "plan": "edb977d84f205ecf6c19d52ff5d5240f",
+          "execution": "e160eadbbe5d05a883988679242bba33"
+        },
+        {
+          "htm": 37,
+          "mcc": 59.5,
+          "plan": "9631b806d7d9c0062dd31c08a31744ef",
+          "execution": "e796f0c0657ece4a8c37ded3347d6061"
+        },
+        {
+          "htm": 37,
+          "mcc": 65.4,
+          "plan": "7243b681a20b38497fd324acc47a7e40",
+          "execution": "1f960b8aaa06a308f9071d3bf339265d"
+        },
+        {
+          "htm": 37,
+          "mcc": 66.5,
+          "plan": "d63728a6a12b5e736255bd5808db5a69",
+          "execution": "a6bea7287143b2d145e1eefd9e177b02"
+        },
+        {
+          "htm": 38,
+          "mcc": 59.1,
+          "plan": "6e9027116141e1ff1be110653f6e706a",
+          "execution": "f3dceb4bc81810a8fc61a6a7c9128aa8"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "scramble": "F2 R2 U R2 L2 U R F' D2 R' L2 U2 B2 D R2 F2 U2 B2 U' B2 U",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 36,
+          "mcc": 58.1,
+          "plan": "cc73eef73760a2dc44369e23489a8a80",
+          "execution": "972eaae455f8f910d019d5dfeb9bad9f"
+        },
+        {
+          "htm": 36,
+          "mcc": 75.7,
+          "plan": "a4fd06e0b2d8430f7c052886ca1eb3e9",
+          "execution": "7c51ed46762478d6a09a4ed52990038f"
+        },
+        {
+          "htm": 37,
+          "mcc": 57.8,
+          "plan": "a3c179cd9533e3713a187a7842e716ac",
+          "execution": "0884856ed2f07feef1f47ead0ec20d41"
+        },
+        {
+          "htm": 37,
+          "mcc": 61.1,
+          "plan": "31a33dcaabbd0beb7e50af7a8c6b332d",
+          "execution": "53152e622379e9911d0ab592b7084c4f"
+        },
+        {
+          "htm": 37,
+          "mcc": 64.3,
+          "plan": "ec21c28665265f34e2f93f555aa5f639",
+          "execution": "0f8dd1cd89ea069978896550500b6fa8"
+        },
+        {
+          "htm": 37,
+          "mcc": 67.4,
+          "plan": "b22a7cf65273cf2dbad9197e1ff9ebb4",
+          "execution": "8ca9b19ee4ab6aaa94749f0f3659aee3"
+        },
+        {
+          "htm": 37,
+          "mcc": 71.3,
+          "plan": "fb5e866300a55db1f94839b80d991c63",
+          "execution": "2300dd95707795ceb42d0236cd426f07"
+        },
+        {
+          "htm": 37,
+          "mcc": 72.4,
+          "plan": "088a33ee0843aa4b1884a349d3ba60f2",
+          "execution": "b5d0fdc001df310ff86e5e46b64f88b8"
+        },
+        {
+          "htm": 38,
+          "mcc": 55.8,
+          "plan": "ed53b4b0e8a9bcb0c60377bfde3ce0ff",
+          "execution": "cac35336deb255c5a45e43b4f358b340"
+        },
+        {
+          "htm": 38,
+          "mcc": 56.1,
+          "plan": "cec706095f0bd2561fb20396a9c051dd",
+          "execution": "f409e111809ace01b1c5057cc5816773"
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "scramble": "B2 U' R' D L B' R' F2 U2 F2 R' D2 L B2 D2 L D2 R' U",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 33,
+          "mcc": 61.3,
+          "plan": "11afa042328fb8d4bed165e0ef427e44",
+          "execution": "2823bd87e6da4a763028f35180c45bdb"
+        },
+        {
+          "htm": 34,
+          "mcc": 57.8,
+          "plan": "19d8535e2bdcc7e750037f32a1f72459",
+          "execution": "5a5353bdc09489c388a9dfc4aeb9bc02"
+        },
+        {
+          "htm": 34,
+          "mcc": 66.6,
+          "plan": "b7abff633f215afb929a406b6a501f18",
+          "execution": "cf6ff2c2ba251074defe78ae186cbb0b"
+        },
+        {
+          "htm": 34,
+          "mcc": 74.8,
+          "plan": "b08ff8259a8b6ff466ea27b51af2b49b",
+          "execution": "5b7e6f4382b8987ceeae7ade4ad5af45"
+        },
+        {
+          "htm": 35,
+          "mcc": 62.9,
+          "plan": "482fc7eeff103a516eeba39b7d0e9225",
+          "execution": "ec4a966d88b52437652ce3720e41ba06"
+        },
+        {
+          "htm": 35,
+          "mcc": 70.2,
+          "plan": "ba9f7d66c89b1b5a06f6b04aa3020298",
+          "execution": "41ee9fc51ec252b367a03cc2594ee017"
+        },
+        {
+          "htm": 36,
+          "mcc": 58.2,
+          "plan": "230990f3cedb4e4c9631d63bf55e3446",
+          "execution": "b9cce3793fdccab8f667b456f61c0af7"
+        },
+        {
+          "htm": 36,
+          "mcc": 64.1,
+          "plan": "b47a1a96f30a2ed7d040d875d1ccbecd",
+          "execution": "0fb45b3790185e4ff38d00392be9f9b5"
+        },
+        {
+          "htm": 36,
+          "mcc": 70,
+          "plan": "9859de46b1355005d3d89467cb5381ad",
+          "execution": "8f663432ba68a10bef78854b52e89a7c"
+        },
+        {
+          "htm": 37,
+          "mcc": 61.5,
+          "plan": "5f9227e92968fc1ac52d31259eff4fc0",
+          "execution": "5449619e90dcc977af3e0c9e18fecc70"
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "scramble": "F U F' R' F B R B' F2 D' L2 B2 U2 B2 D' B2 D' L2 D R'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 34,
+          "mcc": 52.2,
+          "plan": "4796ec140cc81dd5a3b894fe993cd78a",
+          "execution": "28b2c4f30458f3ac6080f79c28da5596"
+        },
+        {
+          "htm": 35,
+          "mcc": 66.5,
+          "plan": "c7b2edd8e04a561c0b3d57769c566d54",
+          "execution": "d5ad5150d9e2a09b1ed66ec9e2c0702d"
+        },
+        {
+          "htm": 35,
+          "mcc": 69.6,
+          "plan": "26e1ff874c59be3f6dfc0b7285acb074",
+          "execution": "34ac84533ad5a4684267f2f712cf7253"
+        },
+        {
+          "htm": 36,
+          "mcc": 56.8,
+          "plan": "c633fce63772abc77997e1c854dec941",
+          "execution": "53b8308f0b807c96a8c662344dce8faf"
+        },
+        {
+          "htm": 36,
+          "mcc": 59.3,
+          "plan": "1033d7804938ffe46580d69c11fb60c4",
+          "execution": "ffd2150fe9f47adf74dcbbb6134fb582"
+        },
+        {
+          "htm": 36,
+          "mcc": 62.3,
+          "plan": "9856153176fae6b152894853cfb19ecb",
+          "execution": "e8428cb9fe4b1567741ebc8f366cbd3b"
+        },
+        {
+          "htm": 36,
+          "mcc": 68.2,
+          "plan": "c7507b2867b9b78a11acf3359b813211",
+          "execution": "73e53ece84e0e586cd46f702596d2542"
+        },
+        {
+          "htm": 36,
+          "mcc": 68.8,
+          "plan": "1a8236cda9f94835fcecb54bfd7f6aa3",
+          "execution": "3042ddcfba3e6b7c8426512c260d6a30"
+        },
+        {
+          "htm": 36,
+          "mcc": 72.5,
+          "plan": "727e8a2a2fb85b2e4c7382a343c8ec2b",
+          "execution": "16a9c1604501a09dee3d7e0d813a99e1"
+        },
+        {
+          "htm": 37,
+          "mcc": 53.7,
+          "plan": "99522886883dbf993dfd3be5adbb9dd5",
+          "execution": "de28dbcebcc9dcd2919758acc3680593"
+        }
+      ]
+    },
+    {
+      "id": "44",
+      "scramble": "L' F2 D2 F' U2 L2 F' L2 F L2 F2 L2 F' R B F2 D' L' R2 D'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 34,
+          "mcc": 64.7,
+          "plan": "84af1ca933c480ee886d6bb782a357dc",
+          "execution": "2f86964ea1bf1e98dd9949affdb1b906"
+        },
+        {
+          "htm": 36,
+          "mcc": 56.2,
+          "plan": "8b78d94c8812eaaa6be2110cf19b62c0",
+          "execution": "857bd3aebfe9597db39a34ffa4e4028a"
+        },
+        {
+          "htm": 36,
+          "mcc": 58.6,
+          "plan": "aa982f97ff33594dd7482a02da4ba60a",
+          "execution": "420620cdb0af1e95399a2c92ea256801"
+        },
+        {
+          "htm": 36,
+          "mcc": 71.2,
+          "plan": "017a1414a7348b65b2bb4b325a008cac",
+          "execution": "543423c61c237248d949e99eafd9a13a"
+        },
+        {
+          "htm": 37,
+          "mcc": 61.1,
+          "plan": "edc0bee6c485679718b0505fbe6a69d1",
+          "execution": "8ebd373a71ac16fc3677a099b2cc2c60"
+        },
+        {
+          "htm": 38,
+          "mcc": 64.4,
+          "plan": "d91903619783ea630cb03c76d6bd17e8",
+          "execution": "d31894ea6b22e2aa81337f849ac71bf5"
+        },
+        {
+          "htm": 38,
+          "mcc": 75.4,
+          "plan": "227b4ea3d782610e82dc7f4e4b283dbb",
+          "execution": "84b80d044fb7619895bf4455af8c22c2"
+        },
+        {
+          "htm": 39,
+          "mcc": 59.3,
+          "plan": "e583a61ac4541549f3079ce2818620aa",
+          "execution": "059703d8953d0eeb39ee986c0c59dfad"
+        },
+        {
+          "htm": 39,
+          "mcc": 65.6,
+          "plan": "a861a7a27d9c804208ccb9ea6eb48a83",
+          "execution": "db606e115922db27f83ebf70acf1dd7c"
+        },
+        {
+          "htm": 39,
+          "mcc": 68,
+          "plan": "cbd1cda717752d4f9abf8aa232f4b519",
+          "execution": "823d07579ba20083259390ae5e4d03fb"
+        }
+      ]
+    },
+    {
+      "id": "51",
+      "scramble": "R F' R' U2 F2 D F' U2 L F2 R U2 R2 U2 L2 F2 U2 R2 F2 U' B'",
+      "color": "U",
+      "options": {
+        "beam": 20,
+        "genPerState": 4,
+        "resultCount": 10,
+        "deterministic": false,
+        "budgetMs": 2500,
+        "nodeLimit": 20000000,
+        "extensions": [],
+        "effort": 3,
+        "preSearchNodes": 20000000,
+        "maxRootEvaluations": 192,
+        "maxMacroNodes": 6000,
+        "maxLlEvaluations": 600,
+        "pendingRootCapacity": 512,
+        "resultPoolCapacity": 64,
+        "tailCandidateCapacity": 32,
+        "macroPerState": 6,
+        "markedVariants": 4,
+        "olsSearchLimit": 24,
+        "olsNodeBudget": 60000,
+        "continuousRootCapacity": 1024,
+        "continuousActiveRoots": 8,
+        "continuousClosedCapacity": 50000,
+        "continuousLabelCapacity": 12000,
+        "continuousTotalLabelCapacity": 75000,
+        "llCacheCapacity": 4096,
+        "zbTotalSearchLimit": 24,
+        "zbTotalNodeBudget": 300000,
+        "zbTotalNodeLimit": 4800000,
+        "zbTotalMaxDepth": 12,
+        "zbTotalSuffixThreshold": 6,
+        "faces": [
+          "U",
+          "R",
+          "F",
+          "D",
+          "L",
+          "B",
+          "r"
+        ],
+        "target": "full",
+        "mode": "auto",
+        "objective": "htm",
+        "xcross": 2,
+        "preMaxDepth": 12,
+        "maxRot": 4,
+        "reuseResults": false,
+        "seedResults": []
+      },
+      "ranked": [
+        {
+          "htm": 35,
+          "mcc": 48.8,
+          "plan": "bb4a6552e4a35d7fcd4dc481c5fc82f0",
+          "execution": "c9afa8901e7aa81f98c9cfbdd5758006"
+        },
+        {
+          "htm": 36,
+          "mcc": 60.9,
+          "plan": "4dffc475953667184a249c7b86affc43",
+          "execution": "2b6ca81e7ce616b626b4fe3787c7a08c"
+        },
+        {
+          "htm": 36,
+          "mcc": 63.4,
+          "plan": "70d07bf7414fc88efc35f3cd1813b82d",
+          "execution": "a66d06a4b7542dc94eacf4e21e16c14f"
+        },
+        {
+          "htm": 37,
+          "mcc": 60.4,
+          "plan": "d4ee94f56328328a5b8e331cf362e387",
+          "execution": "b9b35b5213e4d5c00fbdd25d36276f4f"
+        },
+        {
+          "htm": 38,
+          "mcc": 59.8,
+          "plan": "4b85ecafc49f3601372b187ac88f3dc4",
+          "execution": "31662edde0e29b39002f8ceba315c772"
+        },
+        {
+          "htm": 38,
+          "mcc": 60.9,
+          "plan": "e12413e7ceb8c4c094564c997703eed7",
+          "execution": "21174ae11cca00a59467fe356d503e66"
+        },
+        {
+          "htm": 38,
+          "mcc": 61.2,
+          "plan": "b2157f1de69487dcd0cf729a3a30e5c8",
+          "execution": "9466b2dc8c20b11e41b12c950f01ccf0"
+        },
+        {
+          "htm": 39,
+          "mcc": 54.4,
+          "plan": "b54f10fbae40e9361d1ee01243156c0c",
+          "execution": "1c22a5262c1d932ca0c92b4b132307da"
+        },
+        {
+          "htm": 39,
+          "mcc": 55.5,
+          "plan": "a14fff35a446b30ea6382e2ce21004c4",
+          "execution": "2500279d4ff3fcc1ce14fee4a0f59274"
+        },
+        {
+          "htm": 39,
+          "mcc": 60.9,
+          "plan": "8ce7649578423db5215328b0e1df1568",
+          "execution": "fcdd375d051a0f13a2ebe505ae06d546"
+        }
+      ]
+    }
+  ]
+}

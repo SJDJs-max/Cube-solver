@@ -151,24 +151,46 @@ export function cloneState(st) {
   return { cpos: st.cpos.slice(), crot: st.crot.slice(), epos: st.epos.slice(), erot: st.erot.slice() };
 }
 
+const rotationProduct = ROT24.map(left => Uint8Array.from(ROT24, right => ROT_IDX.get(key3(mulMat(left,right)))));
+// The position reached by executing the two transformations in this order.
+// Prepending an inverse D offset relabels the target pieces of a pseudo pair.
+export function composeStates(first, second) {
+  const out=solvedState();
+  for (let i=0;i<8;i++) {
+    const j=first.cpos[i];
+    out.cpos[i]=second.cpos[j];
+    out.crot[i]=rotationProduct[second.crot[j]][first.crot[i]];
+  }
+  for (let i=0;i<12;i++) {
+    const j=first.epos[i];
+    out.epos[i]=second.epos[j];
+    out.erot[i]=rotationProduct[second.erot[j]][first.erot[i]];
+  }
+  return out;
+}
+
+const frameOrientations = ROT24.map(mat => {
+  const inverse = mat[0].map((_, col) => mat.map(row => row[col]));
+  return Uint8Array.from(ROT24, value => ROT_IDX.get(key3(mulMat(mulMat(mat, value), inverse))));
+});
+
 // Express a state in a rotated coordinate frame. Both the piece identities and
 // their positions rotate; rotating positions alone changes the solved target.
 export function reframe(st, rotation) {
   if (!rotation) return cloneState(st);
   if (!/^[xyz](2|')?$/.test(rotation)) throw new Error('expected a cube rotation: ' + rotation);
   const mv = MOVES.get(rotation);
-  const mat = ROT24[mv.pr[0]];
-  const inverse = mat[0].map((_, i) => mat.map(row => row[i]));
+  const orientations = frameOrientations[mv.pr[0]];
   const out = solvedState();
   for (let i = 0; i < 8; i++) {
     const j = mv.pc[i];
     out.cpos[j] = mv.pc[st.cpos[i]];
-    out.crot[j] = ROT_IDX.get(key3(mulMat(mulMat(mat, ROT24[st.crot[i]]), inverse)));
+    out.crot[j] = orientations[st.crot[i]];
   }
   for (let i = 0; i < 12; i++) {
     const j = mv.pe[i];
     out.epos[j] = mv.pe[st.epos[i]];
-    out.erot[j] = ROT_IDX.get(key3(mulMat(mulMat(mat, ROT24[st.erot[i]]), inverse)));
+    out.erot[j] = orientations[st.erot[i]];
   }
   return out;
 }
@@ -246,9 +268,15 @@ export function topEdgeStickerKey(st) {
 }
 
 export function stateKey(st) {
-  let s = '';
-  for (let i = 0; i < 8; i++) s += String.fromCharCode(65 + st.cpos[i] * 2 + (st.crot[i] % 2)) ;
-  return s + JSON.stringify([...st.cpos, ...st.crot, ...st.epos, ...st.erot]);
+  const cp = st.cpos, cr = st.crot, ep = st.epos, er = st.erot;
+  return String.fromCharCode(
+    48 + cp[0], 48 + cp[1], 48 + cp[2], 48 + cp[3], 48 + cp[4], 48 + cp[5], 48 + cp[6], 48 + cp[7],
+    48 + cr[0], 48 + cr[1], 48 + cr[2], 48 + cr[3], 48 + cr[4], 48 + cr[5], 48 + cr[6], 48 + cr[7],
+    48 + ep[0], 48 + ep[1], 48 + ep[2], 48 + ep[3], 48 + ep[4], 48 + ep[5], 48 + ep[6], 48 + ep[7],
+    48 + ep[8], 48 + ep[9], 48 + ep[10], 48 + ep[11],
+    48 + er[0], 48 + er[1], 48 + er[2], 48 + er[3], 48 + er[4], 48 + er[5], 48 + er[6], 48 + er[7],
+    48 + er[8], 48 + er[9], 48 + er[10], 48 + er[11],
+  );
 }
 
 // which piece sits at position p

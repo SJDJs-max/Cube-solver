@@ -40,15 +40,15 @@
         "objective": "htm"
       },
       "lastVerification": {
-        "date": "2026-11-15",
+        "date": "2026-11-22",
         "timed": false,
         "htm": 8,
         "bound": 8,
         "sourceHashes": {
-          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
-          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
-          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
-          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
+          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
+          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
+          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
         }
       }
     },
@@ -130,15 +130,15 @@
         "objective": "htm"
       },
       "lastVerification": {
-        "date": "2026-11-15",
+        "date": "2026-11-22",
         "timed": false,
         "htm": 22,
         "bound": 22,
         "sourceHashes": {
-          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
-          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
-          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
-          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
+          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
+          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
+          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
         }
       }
     },
@@ -187,51 +187,213 @@
         "steps": [
           {
             "stage": "XCross",
-            "alg": "B2 D2 U' R2 u'",
+            "alg": "U D' L2 u2 F U'",
             "actualPairs": 1,
-            "source": "joint-presearch"
+            "source": "joint-presearch",
+            "logicalAlg": "U D' L2 u2 F U' F2"
+          },
+          {
+            "stage": "F2L",
+            "slot": "BL",
+            "caseId": "角 UFL/0 · 棱 FL/0",
+            "marked": true,
+            "newPairs": 1,
+            "alg": "L2 F2 L",
+            "logicalAlg": "F2 L2 F2 L2",
+            "boundary": [
+              {
+                "left": "F2",
+                "right": "F2",
+                "merged": "",
+                "saved": 2
+              }
+            ]
           },
           {
             "stage": "F2L",
             "slot": "FL",
-            "caseId": "角 UFL/2 · 棱 UL/1",
-            "marked": true,
-            "newPairs": 1,
-            "alg": "L F' L' F"
-          },
-          {
-            "stage": "F2L",
-            "slot": "BR",
-            "caseId": "角 UFL/2 · 棱 UL/1",
+            "caseId": "角 UBR/2 · 棱 UR/1",
             "newPairs": 1,
             "emptySlot": false,
-            "source": "f2l-library",
-            "alg": "R U R2 U R"
+            "source": "computed-trigger",
+            "alg": "U2 L",
+            "logicalAlg": "L' U2 L",
+            "boundary": [
+              {
+                "left": "L2",
+                "right": "L'",
+                "merged": "L",
+                "saved": 1
+              }
+            ]
           },
           {
             "stage": "ZBLS",
             "slot": "FR",
-            "caseId": "11-7",
-            "alg": "U R U2 R' U F' U' F"
-          },
-          {
-            "stage": "AUF",
-            "alg": "U2"
+            "caseId": "merged-FR-4:19|0:4|1:1,2:0,3:0,8:0",
+            "alg": "S' U' R U R' U' R U R' U' S",
+            "logicalAlg": "S' U' R U R' U' R U R' U' S"
           }
         ],
-        "htm": 23,
+        "htm": 22,
         "rot": 0,
-        "mcc": 36.7,
-        "penalty": 9.7,
-        "val": 23036709.7,
-        "score": 23036709.7,
+        "mcc": 33.3,
+        "penalty": 6.35,
+        "val": 22033300,
+        "score": 22033306.35,
+        "equivalents": [
+          {
+            "steps": [
+              {
+                "stage": "XCross",
+                "alg": "D U' l2 D2 F U'",
+                "actualPairs": 1,
+                "source": "joint-presearch",
+                "logicalAlg": "D U' l2 D2 F U' F2"
+              },
+              {
+                "stage": "F2L",
+                "slot": "BL",
+                "caseId": "角 UFL/0 · 棱 FL/0",
+                "marked": true,
+                "newPairs": 1,
+                "alg": "L2 F2 L",
+                "logicalAlg": "F2 L2 F2 L2",
+                "boundary": [
+                  {
+                    "left": "F2",
+                    "right": "F2",
+                    "merged": "",
+                    "saved": 2
+                  }
+                ]
+              },
+              {
+                "stage": "F2L",
+                "slot": "FL",
+                "caseId": "角 UBR/2 · 棱 UR/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "computed-trigger",
+                "alg": "U2 L",
+                "logicalAlg": "L' U2 L",
+                "boundary": [
+                  {
+                    "left": "L2",
+                    "right": "L'",
+                    "merged": "L",
+                    "saved": 1
+                  }
+                ]
+              },
+              {
+                "stage": "ZBLS",
+                "slot": "FR",
+                "caseId": "merged-FR-4:19|0:4|1:1,2:0,3:0,8:0",
+                "alg": "S' U' R U R' U' R U R' U' S",
+                "logicalAlg": "S' U' R U R' U' R U R' U' S"
+              }
+            ],
+            "htm": 22,
+            "rot": 0,
+            "mcc": 35.1,
+            "penalty": 6.7,
+            "val": 22035106.7,
+            "score": 22035106.7,
+            "color": "R",
+            "inspection": "x2 z'",
+            "objective": "htm",
+            "mode": "zb",
+            "target": "full",
+            "preSolvePairs": 1,
+            "actualRootMask": 8,
+            "preSolveSource": "normalized-face",
+            "searchMode": "automatic",
+            "provedOptimal": false,
+            "mccProved": false,
+            "proofScope": "bounded target search",
+            "engine": "target-aware"
+          },
+          {
+            "steps": [
+              {
+                "stage": "XCross",
+                "alg": "R L' D2 L2 b U'",
+                "actualPairs": 1,
+                "source": "joint-presearch",
+                "logicalAlg": "R L' D2 L2 b U' F2"
+              },
+              {
+                "stage": "F2L",
+                "slot": "BL",
+                "caseId": "角 UFL/0 · 棱 FL/0",
+                "marked": true,
+                "newPairs": 1,
+                "alg": "L2 F2 L",
+                "logicalAlg": "F2 L2 F2 L2",
+                "boundary": [
+                  {
+                    "left": "F2",
+                    "right": "F2",
+                    "merged": "",
+                    "saved": 2
+                  }
+                ]
+              },
+              {
+                "stage": "F2L",
+                "slot": "FL",
+                "caseId": "角 UBR/2 · 棱 UR/1",
+                "newPairs": 1,
+                "emptySlot": false,
+                "source": "computed-trigger",
+                "alg": "U2 L",
+                "logicalAlg": "L' U2 L",
+                "boundary": [
+                  {
+                    "left": "L2",
+                    "right": "L'",
+                    "merged": "L",
+                    "saved": 1
+                  }
+                ]
+              },
+              {
+                "stage": "ZBLS",
+                "slot": "FR",
+                "caseId": "merged-FR-4:19|0:4|1:1,2:0,3:0,8:0",
+                "alg": "S' U' R U R' U' R U R' U' S",
+                "logicalAlg": "S' U' R U R' U' R U R' U' S"
+              }
+            ],
+            "htm": 22,
+            "rot": 0,
+            "mcc": 35.3,
+            "penalty": 6.35,
+            "val": 22035300,
+            "score": 22035306.35,
+            "color": "R",
+            "inspection": "z2",
+            "objective": "htm",
+            "mode": "zb",
+            "target": "full",
+            "preSolvePairs": 1,
+            "actualRootMask": 8,
+            "preSolveSource": "normalized-face",
+            "searchMode": "automatic",
+            "provedOptimal": false,
+            "mccProved": false,
+            "proofScope": "bounded target search",
+            "engine": "target-aware"
+          }
+        ],
         "color": "R",
-        "inspection": "z",
+        "inspection": "x2 z",
         "objective": "htm",
         "mode": "zb",
         "target": "full",
         "preSolvePairs": 1,
-        "actualRootMask": 4,
+        "actualRootMask": 8,
         "preSolveSource": "normalized-face",
         "searchMode": "automatic",
         "provedOptimal": false,
@@ -240,15 +402,15 @@
         "engine": "target-aware"
       },
       "lastVerification": {
-        "date": "2026-11-15",
+        "date": "2026-11-22",
         "timed": false,
-        "htm": 23,
-        "bound": 23,
+        "htm": 22,
+        "bound": 22,
         "sourceHashes": {
-          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
-          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
-          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
-          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
+          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
+          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
+          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
         }
       }
     },
@@ -301,15 +463,15 @@
         "objective": "htm"
       },
       "lastVerification": {
-        "date": "2026-11-15",
+        "date": "2026-11-22",
         "timed": false,
         "htm": 14,
         "bound": 14,
         "sourceHashes": {
-          "solver.mjs": "6ce921738deaa08b3c46faef6685b200d6637d988737589eaa25b4108e528813",
-          "search-planner.mjs": "bbd83443aa9e7697730538415c4625afd0d7caed04c38f3ce8c48ecbb5c7ab44",
-          "search-session.mjs": "2b894daaa24e5bb607447fbf4e8935c7e56c4b7bf132abc75c6613a6529c95c9",
-          "search-task.mjs": "5bdee4ae305ed8e125d09576e31e4efa95294bbf46ffc92670477a149744524e"
+          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
+          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
+          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
+          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
         }
       }
     }

@@ -32,7 +32,7 @@ try {
         if (reply.exceptionDetails) throw Error(JSON.stringify(reply.exceptionDetails));
         return reply.result.value;
       } catch (error) {
-        if (!/context was destroyed/i.test(error.message) || attempt === 4) throw error;
+        if (!/context was destroyed|Cannot find default execution context/i.test(error.message) || attempt === 4) throw error;
         await delay(200);
       }
     }

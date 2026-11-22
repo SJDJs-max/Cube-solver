@@ -85,7 +85,45 @@ function moveSetInfo(tokens) {
       if (!normMap.has(stKey)) normMap.set(stKey, alg.split(/\s+/).filter(Boolean).map(t => C.MOVES.get(t)));
     }
     const normMoves = [...normMap.values()];
-    MOVE_INFO.set(key, { tokens, moves, nextFrame, normMoves, normKey: [...normMap.keys()].sort().join('|') });
+    const rawMoveCache = new Map();
+    const rawMovesFor = piece => {
+      const pKey = `${piece.kind}${piece.home}`;
+      let tbl = rawMoveCache.get(pKey);
+      if (!tbl) {
+        const NM = moves.length, posField = piece.kind === 'c' ? 'pc' : 'pe';
+        tbl = new Uint8Array(24 * NM);
+        for (let c = 0; c < 24; c++) {
+          const [pos, rot] = piece.states[c];
+          for (let m = 0; m < NM; m++) {
+            const mv = moves[m], np = mv[posField][pos], nr = np === pos ? rot : mv.pr[rot];
+            tbl[c * NM + m] = piece.indices[np * 24 + nr];
+          }
+        }
+        rawMoveCache.set(pKey, tbl);
+      }
+      return tbl;
+    };
+    const buildSkip = (preserveMoveOrder, isMcc) => {
+      const NM = tokens.length;
+      const skip = new Uint8Array((NM + 1) * NM);
+      for (let p = 0; p < NM; p++) {
+        const prev = tokens[p];
+        for (let i = 0; i < NM; i++) {
+          const tok = tokens[i];
+          if (tok[0] === prev[0]) { skip[p * NM + i] = 1; continue; }
+          if (!preserveMoveOrder && !isMcc && isPlainFace(tok) && isPlainFace(prev) &&
+              faceAxis(tok) === faceAxis(prev) && faceAxis(tok) >= 0 && faceOrder[prev] > faceOrder[tok]) {
+            skip[p * NM + i] = 1;
+          }
+        }
+      }
+      return skip;
+    };
+    const skipDefault = buildSkip(false, false);
+    const skipMcc = buildSkip(false, true);
+    const skipPreserve = buildSkip(true, false);
+    MOVE_INFO.set(key, { tokens, moves, nextFrame, normMoves, normKey: [...normMap.keys()].sort().join('|'),
+      rawMovesFor, skipDefault, skipMcc, skipPreserve });
   }
   return MOVE_INFO.get(key);
 }
@@ -125,8 +163,26 @@ function sharedTable(pieces, info) {
   if (!GROUP_CACHE.has(key)) GROUP_CACHE.set(key, buildTable(pieces, info.normMoves));
   return GROUP_CACHE.get(key);
 }
-function tablesFor(k, slots, tokens) {
-  const key = `${k}|${slots.join(',')}|${tokens.join(' ')}`;
+const DOWN_FRAME_MASK = DOWN_FRAMES.reduce((m, f) => m | (1 << f), 0);
+
+function buildCoordPlan(t) {
+  const pieces = t.cross.pieces.slice();
+  const add = p => {
+    let idx = pieces.indexOf(p);
+    if (idx < 0) { idx = pieces.length; pieces.push(p); }
+    return idx;
+  };
+  const pairSpecs = t.pairs.map(pair => ({
+    dist: pair.dist,
+    idx: pair.pieces.map(add),
+  }));
+  const rawMoves = pieces.map(p => t.info.rawMovesFor(p));
+  const norms = pieces.map(p => p.normalize);
+  return { pieces, np: pieces.length, rawMoves, norms, crossDist: t.cross.dist, pairSpecs };
+}
+
+function tablesFor(k, slots, tokens, mixed = false) {
+  const key = `${k}|${slots.join(',')}|${tokens.join(' ')}|${mixed}`;
   if (TABLE_CACHE.has(key)) return TABLE_CACHE.get(key);
   const info = moveSetInfo(tokens);
   const crossPieces = CROSS.map(e => basePiece('e', e));
@@ -141,9 +197,38 @@ function tablesFor(k, slots, tokens) {
       pairs.push(sharedTable([basePiece('c', a.c), basePiece('e', a.e), basePiece('c', b.c), basePiece('e', b.e)], info));
     }
   }
+  if (mixed) for (const slot of slots) {
+    const pair = SLOTS[slot];
+    for (const start of [0, 2]) pairs.push(sharedTable([crossPieces[start], crossPieces[start + 1],
+      basePiece('c', pair.c), basePiece('e', pair.e)], info));
+  }
   const data = { k, slots, info, cross, pair: pairs[0] || null, pairs };
+  data.plan = buildCoordPlan(data);
   TABLE_CACHE.set(key, data);
   return data;
+}
+
+function hFromCoords(coords, off, frame, plan) {
+  const fOff = frame * 24, norms = plan.norms;
+  const hc = plan.crossDist[
+    ((norms[0][fOff + coords[off]] * 24 + norms[1][fOff + coords[off + 1]]) * 24 +
+      norms[2][fOff + coords[off + 2]]) * 24 + norms[3][fOff + coords[off + 3]]
+  ];
+  let h = hc;
+  const specs = plan.pairSpecs;
+  for (let s = 0; s < specs.length; s++) {
+    const sp = specs[s], idx = sp.idx;
+    let v;
+    if (idx.length === 2) {
+      v = norms[idx[0]][fOff + coords[off + idx[0]]] * 24 + norms[idx[1]][fOff + coords[off + idx[1]]];
+    } else {
+      v = ((norms[idx[0]][fOff + coords[off + idx[0]]] * 24 + norms[idx[1]][fOff + coords[off + idx[1]]]) * 24 +
+        norms[idx[2]][fOff + coords[off + idx[2]]]) * 24 + norms[idx[3]][fOff + coords[off + idx[3]]];
+    }
+    const hp = sp.dist[v];
+    if (hp > h) h = hp;
+  }
+  return h;
 }
 
 function coordOf(piece, st) {
@@ -212,7 +297,7 @@ export function searchPreSolveCombo(root, opts = {}) {
   const slots = opts.slots ?? Array.from({ length: k }, (_, i) => i);
   if (k < 0 || k > 4 || slots.length !== k || new Set(slots).size !== k || slots.some(s => !SLOTS[s])) throw new Error('invalid pre-solve slots');
   const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice();
-  const t = tablesFor(k, slots, tokens);
+  const t = tablesFor(k, slots, tokens, !!opts.mixedBounds);
   const info = t.info;
   const NM = tokens.length;
   const maxDepth = Math.max(0, opts.maxDepth ?? (k === 0 ? 8 : k === 1 ? 10 : 12));
@@ -238,19 +323,40 @@ export function searchPreSolveCombo(root, opts = {}) {
   let nodes = 0;
   let firstDepth = null;
 
-  const emit = (st, frame, g) => {
-    if (opts.endDown && !DOWN_FRAMES.includes(frame)) return;
+  const plan = t.plan, np = plan.np, rawMoves = plan.rawMoves, nextFrameTbl = info.nextFrame;
+  const skipTbl = opts.preserveMoveOrder ? info.skipPreserve : objective === 'mcc' ? info.skipMcc : info.skipDefault;
+  const maxStack = maxHtm + 2;
+  const sCoords = new Uint8Array(maxStack * np);
+  const movePath = new Uint8Array(maxStack);
+  for (let p = 0; p < np; p++) sCoords[p] = coordOf(plan.pieces[p], initialState);
+
+  const reconstruct = g => {
+    const st = C.cloneState(initialState);
+    const mvs = info.moves;
+    for (let j = 0; j < g; j++) C.applyMove(st, mvs[movePath[j]]);
+    return st;
+  };
+  const pathTokens = g => {
+    const out = new Array(g);
+    for (let j = 0; j < g; j++) out[j] = tokens[movePath[j]];
+    return out;
+  };
+
+  const emit = (frame, g) => {
+    if (opts.endDown && !(DOWN_FRAME_MASK & (1 << frame))) return;
     const correction = C.invertAlg(ORI[frame]);
     const ending = opts.endDown ? '' : correction;
     if (rotCount(ending) > maxRot) return;
+    const st = reconstruct(g);
     const finalSt = correction ? C.applyAlg(C.cloneState(st), correction) : st;
     const mask = solvedMask(finalSt);
     const key = targetKeyFor(finalSt, mask, slots);
     if (firstDepth === null) firstDepth = g;
+    const movesArr = pathTokens(g);
     const candidate = {
       k, slots, mask, targetKey: key, htm: g, ending,
-      moves: path.slice(), frame,
-      tokens: path.slice(),
+      moves: movesArr, frame,
+      tokens: movesArr.slice(),
       provedOptimal: false,
       initialFrame, endFrame: frame,
       normalizedState: opts.endDown ? C.cloneState(finalSt) : undefined,
@@ -261,30 +367,27 @@ export function searchPreSolveCombo(root, opts = {}) {
     if (diagnostics.solutions >= maxCandidates) { diagnostics.stopped = 'candidates'; stop = true; }
   };
 
-  const dfs = (st, frame, g, limit, prev) => {
+  const dfs = (frame, g, limit, prevIdx) => {
     if (stop) return;
     if (nodes >= nodeLimit) { diagnostics.stopped = 'nodes'; stop = true; return; }
     if ((++nodes & 2047) === 0) {
       if (performance.now() > deadline) { diagnostics.stopped = 'time'; stop = true; return; }
       opts.onProgress?.(diagnostics);
     }
-    const h = hOf(st, frame, t);
+    const off = g * np;
+    const h = hFromCoords(sCoords, off, frame, plan);
     if (g + h > limit) return;
     if (h === 0) {
-      if (g === limit) emit(st, frame, g);
+      if (g === limit) emit(frame, g);
       if (!opts.continuePastGoal || g === limit) return;
     }
     if (g >= limit) return;
+    const skipOff = prevIdx * NM, fOff = frame * NM, nextOff = off + np;
     for (let i = 0; i < NM; i++) {
-      const tok = tokens[i];
-      if (tok[0] === prev[0]) continue;
-      if (!opts.preserveMoveOrder && objective !== 'mcc' && isPlainFace(tok) && isPlainFace(prev) && faceAxis(tok) === faceAxis(prev) && faceAxis(tok) >= 0) {
-        if (faceOrder[prev] > faceOrder[tok]) continue;
-      }
-      const next = C.applyMove(C.cloneState(st), info.moves[i]);
-      path.push(tok);
-      dfs(next, info.nextFrame[frame * NM + i], g + 1, limit, tok);
-      path.pop();
+      if (skipTbl[skipOff + i]) continue;
+      for (let p = 0; p < np; p++) sCoords[nextOff + p] = rawMoves[p][sCoords[off + p] * NM + i];
+      movePath[g] = i;
+      dfs(nextFrameTbl[fOff + i], g + 1, limit, i);
       if (stop) return;
     }
   };
@@ -297,7 +400,7 @@ export function searchPreSolveCombo(root, opts = {}) {
   for (let d = minDepth; d <= maxHtm && !stop; d++) {
     diagnostics.lastDepth = d;
     const before = diagnostics.solutions;
-    dfs(C.cloneState(initialState), initialFrame, 0, d, '');
+    dfs(initialFrame, 0, d, NM);
     const got = diagnostics.solutions - before;
     const exhausted = !stop;
     if (exhausted) lastComplete = d;
@@ -330,7 +433,7 @@ export function preSolveLowerBound(root, opts = {}) {
   const k = opts.k ?? 0;
   const slots = opts.slots ?? Array.from({ length: k }, (_, i) => i);
   const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice();
-  const t = tablesFor(k, slots, tokens);
+  const t = tablesFor(k, slots, tokens, !!opts.mixedBounds);
   return hOf(root, FRAME0, t);
 }
 
@@ -340,56 +443,89 @@ export function preSolveLowerBound(root, opts = {}) {
 export function createPreSolveCursor(root, opts = {}) {
   const k = opts.k ?? 0, slots = opts.slots ?? Array.from({ length: k }, (_, i) => i);
   if (k < 0 || k > 4 || slots.length !== k || new Set(slots).size !== k || slots.some(s => !SLOTS[s])) throw new Error('invalid pre-solve slots');
-  const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice(), t = tablesFor(k, slots, tokens);
+  const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice(), t = tablesFor(k, slots, tokens, !!opts.mixedBounds);
+  const info = t.info, NM = tokens.length, plan = t.plan, np = plan.np, rawMoves = plan.rawMoves, nextFrameTbl = info.nextFrame;
+  const skipTbl = opts.preserveMoveOrder ? info.skipPreserve : opts.objective === 'mcc' ? info.skipMcc : info.skipDefault;
   const initialFrame = opts.initialFrame ?? FRAME0, depth = Math.max(0, opts.depth ?? 0);
   const initialState = C.applyAlg(C.cloneState(root), ORI[initialFrame]);
-  const stack = [{ st: initialState, frame: initialFrame, mask: opts.initialFrames ?? 0xffffff, g: 0, previous: '', entered: false, next: 0 }];
-  const path = [];
+  const maxS = depth + 2;
+  const sCoords = new Uint8Array(maxS * np);
+  const sFrame = new Uint8Array(maxS);
+  const sMask = new Uint32Array(maxS);
+  const sPrev = new Uint8Array(maxS);
+  const sNext = new Uint8Array(maxS);
+  const sEntered = new Uint8Array(maxS);
+  const sMove = new Uint8Array(maxS);
+  for (let p = 0; p < np; p++) sCoords[p] = coordOf(plan.pieces[p], initialState);
+  sFrame[0] = initialFrame;
+  sMask[0] = opts.initialFrames ?? 0xffffff;
+  sPrev[0] = NM;
+  sNext[0] = 0;
+  sEntered[0] = 0;
+  let sp = 1;
+  const endFrames = opts.endFrames ?? 0xffffff;
+  const endDown = !!opts.endDown;
+  const continuePastGoal = !!opts.continuePastGoal;
+  const advanceFrames = opts.advanceFrames || null;
   const cursor = { nodes: 0, solutions: 0, done: false, depth,
     step(nodeBudget = 4096, onCandidate = null, deadline = Infinity, shouldYield = null) {
       let work = 0;
-      const pop = () => { stack.pop(); if (path.length) path.pop(); };
-      while (stack.length && work < nodeBudget) {
+      while (sp > 0 && work < nodeBudget) {
         if (shouldYield?.()) break;
         if ((work & 127) === 0 && performance.now() >= deadline) break;
-        const cur = stack.at(-1);
-        if (!cur.entered) {
-          cur.entered = true; cursor.nodes++; work++;
-          const h = hOf(cur.st, cur.frame, t);
-          if (h > depth - cur.g) { pop(); continue; }
+        const g = sp - 1;
+        if (!sEntered[g]) {
+          sEntered[g] = 1; cursor.nodes++; work++;
+          const frame = sFrame[g];
+          const h = hFromCoords(sCoords, g * np, frame, plan);
+          if (h > depth - g) { sp--; continue; }
           if (h === 0) {
-            const legalEnd = (!opts.endDown || DOWN_FRAMES.includes(cur.frame)) && (cur.mask & (opts.endFrames ?? 0xffffff));
-            if (cur.g === depth && legalEnd) {
-              const correction = C.invertAlg(ORI[cur.frame]);
-              const normalizedState = correction ? C.applyAlg(C.cloneState(cur.st), correction) : C.cloneState(cur.st);
+            const legalEnd = (!endDown || (DOWN_FRAME_MASK & (1 << frame))) && (sMask[g] & endFrames);
+            if (g === depth && legalEnd) {
+              const st = C.cloneState(initialState);
+              const mvs = info.moves;
+              const movesArr = new Array(depth);
+              for (let j = 0; j < depth; j++) {
+                const mi = sMove[j];
+                C.applyMove(st, mvs[mi]);
+                movesArr[j] = tokens[mi];
+              }
+              const correction = C.invertAlg(ORI[frame]);
+              const normalizedState = correction ? C.applyAlg(st, correction) : st;
               cursor.solutions++;
-              onCandidate?.({ k, slots, htm: depth, moves: path.slice(), tokens: path.slice(),
-                mask: solvedMask(normalizedState), normalizedState, initialFrame, endFrame: cur.frame });
+              onCandidate?.({ k, slots, htm: depth, moves: movesArr, tokens: movesArr.slice(),
+                mask: solvedMask(normalizedState), normalizedState, initialFrame, endFrame: frame });
             }
-            if (legalEnd && !opts.continuePastGoal) { pop(); continue; }
+            if (legalEnd && !continuePastGoal) { sp--; continue; }
           }
-          if (cur.g >= depth) { pop(); continue; }
+          if (g >= depth) { sp--; continue; }
         }
-        let advanced = false;
-        while (cur.next < tokens.length) {
-          const i = cur.next++, token = tokens[i], previous = cur.previous;
-          if (token[0] === previous[0]) continue;
-          if (!opts.preserveMoveOrder && opts.objective !== 'mcc' && isPlainFace(token) && isPlainFace(previous) &&
-              faceAxis(token) === faceAxis(previous) && faceAxis(token) >= 0 && faceOrder[previous] > faceOrder[token]) continue;
-          const mask = opts.advanceFrames ? opts.advanceFrames(cur.mask, token) : cur.mask;
+        const skipOff = sPrev[g] * NM;
+        const off = g * np, nextOff = off + np, fOff = sFrame[g] * NM;
+        const curMask = sMask[g];
+        let next = sNext[g], advanced = false;
+        while (next < NM) {
+          const i = next++;
+          if (skipTbl[skipOff + i]) continue;
+          const mask = advanceFrames ? advanceFrames(curMask, tokens[i]) : curMask;
           if (!mask) continue;
-          const st = C.applyMove(C.cloneState(cur.st), t.info.moves[i]);
-          path.push(token);
-          stack.push({ st, frame: t.info.nextFrame[cur.frame * tokens.length + i], mask,
-            g: cur.g + 1, previous: token, entered: false, next: 0 });
+          sNext[g] = next;
+          sMove[g] = i;
+          for (let p = 0; p < np; p++) sCoords[nextOff + p] = rawMoves[p][sCoords[off + p] * NM + i];
+          sFrame[sp] = nextFrameTbl[fOff + i];
+          sMask[sp] = mask;
+          sPrev[sp] = i;
+          sNext[sp] = 0;
+          sEntered[sp] = 0;
+          sp++;
           advanced = true; break;
         }
-        if (!advanced) pop();
+        if (!advanced) sp--;
       }
-      cursor.done = stack.length === 0;
+      cursor.done = sp === 0;
       return { nodes: work, done: cursor.done, solutions: cursor.solutions };
     },
-    get stackDepth() { return stack.length; },
+    get stackDepth() { return sp; },
   };
   return cursor;
 }
