@@ -89,7 +89,7 @@ export function optimizeExecutionVariants(result, options = {}, helpers, tables 
   let startIdx = steps.length;
   while (startIdx > 0) {
     const s = steps[startIdx - 1];
-    if (!OPT_STAGES.has(s.stage) || s.opening || s.correction || s.source === 'keyhole-presolve') break;
+    if (!OPT_STAGES.has(s.stage) || s.userPrefix || s.opening || s.correction || s.source === 'keyhole-presolve') break;
     if (s.stage === '转体' && s.alg.split(/\s+/).filter(Boolean).some(t => YAW_POW(t) < 0)) break;
     startIdx--;
   }
@@ -101,7 +101,7 @@ export function optimizeExecutionVariants(result, options = {}, helpers, tables 
   let prefixLastAlg = '';
   for (const s of prefix) {
     const toks = s.alg.split(/\s+/).filter(Boolean);
-    prefixRot += rotCount(toks);
+    if (!s.userPrefix) prefixRot += rotCount(toks);
     if (toks.length) prefixLastAlg = s.alg;
   }
   const prefixLastSig = prefixLastAlg ? boundarySigLast(prefixLastAlg) : EMPTY_SIG;

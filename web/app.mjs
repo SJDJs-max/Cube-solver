@@ -1405,7 +1405,9 @@ $('compareSolveWrap').addEventListener('toggle',()=>{
 const runCompareAnalysis=()=>{
   const analysis=analyzeUserSolve(normalizedScramble(),$('compareInput').value);
   renderCompareReport($('compareReport'),analysis,lastResult,branchInput=>{
-    if(!['f2l','full'].includes($('target').value)){ $('target').value='full'; $('target').dispatchEvent(new Event('change')); }
+    if(!['f2l','full'].includes($('target').value) || (branchInput.pairs >= 4 && $('target').value === 'f2l')){
+      $('target').value='full'; $('target').dispatchEvent(new Event('change'));
+    }
     $('probeInspection').value=branchInput.inspection||'';
     $('probeAlg').value=branchInput.alg||'';
     run(false,branchInput);

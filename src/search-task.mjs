@@ -154,17 +154,31 @@ function validateCheckpoints(scramble,result,task,joinedPreHtm) {
   let frame=centerFrameAfter([scramble,result.inspection].filter(Boolean).join(' '));
   const aligned = (state=physical) => reframeState(C.applyAlg(C.cloneState(state),centerCorrection(frame)),COLOR_ROT[color]);
   let previous = 0, sawRoot = false, rootPairs = 0, markedSeen = false, cornerSetup = false;
-  let htm = 0, rot = 0, pseudo = null;
+  let htm = 0, rot = 0, budgetRot = 0, pseudo = null;
   let pendingPre=null;
+  const hasUserPrefix = result.steps.some(s => s.userPrefix);
   const preFaces = effectivePreFaces(task);
   for (const step of result.steps) {
+    if (step.userPrefix) {
+      const ts = tokensOf(step.alg);
+      if (ts.some(t => !C.MOVES.has(t))) return false;
+      htm += ts.filter(t => !isRotation(t)).length;
+      rot += ts.filter(isRotation).length;
+      for (const t of ts) { C.applyMove(physical, C.MOVES.get(t)); frame = advanceCenterFrame(frame, t); }
+      const normalized = aligned();
+      if (crossSolved(normalized)) {
+        previous = solvedMask(normalized);
+        if (!sawRoot || step.stage.endsWith('Cross')) { sawRoot = true; rootPairs = popcount(previous); }
+      }
+      continue;
+    }
     const isPreStep = step.stage.endsWith('Cross') || isPseudoPreSolve(step.stage) || step.source === 'keyhole-presolve';
     if (!allowedAlgorithm(step.alg, isPreStep ? preFaces : task.faces)) return false;
     const ts = tokensOf(step.alg), stageRot = ts.filter(isRotation).length;
     const opensPre=isPseudoPreSolve(step.stage), closesPre=step.source==='keyhole-presolve' && !opensPre;
     if ((pendingPre && !closesPre) || (closesPre && !pendingPre)) return false;
     if (stageRot > 1 && stageRotationLimited(step)) return false;
-    htm += ts.filter(t => !isRotation(t)).length; rot += stageRot;
+    htm += ts.filter(t => !isRotation(t)).length; rot += stageRot; budgetRot += stageRot;
     const jointBefore = step.source==='joint-slots' ? solvedMask(aligned()) : 0;
     const pseudoFinish=step.stage==='PseudoZBLS'||step.stage==='PseudoOLS';
     const offset=pseudoFinish||(step.stage==='Keyhole' && step.opening);
@@ -250,15 +264,17 @@ function validateCheckpoints(scramble,result,task,joinedPreHtm) {
       previous = mask;
     }
   }
-  if (pendingPre || pseudo || cornerSetup || rot > task.maxRot || (task.maxHtm > 0 && htm > task.maxHtm)) return false;
+  if (pendingPre || pseudo || cornerSetup || (hasUserPrefix ? budgetRot : rot) > task.maxRot || (task.maxHtm > 0 && htm > task.maxHtm)) return false;
   const final = aligned();
   const initial = reframeState(scrambled, COLOR_ROT[color]);
-  if (!sawRoot && !(crossSolved(initial) && popcount(solvedMask(initial)) >= required)) return false;
-  if (task.xcrossMarked && !markedSeen && (sawRoot ? rootPairs : popcount(solvedMask(initial))) < required + 1) return false;
+  if (!hasUserPrefix) {
+    if (!sawRoot && !(crossSolved(initial) && popcount(solvedMask(initial)) >= required)) return false;
+    if (task.xcrossMarked && !markedSeen && (sawRoot ? rootPairs : popcount(solvedMask(initial))) < required + 1) return false;
+  }
   if (task.target === 'cross') return crossSolved(final) && popcount(solvedMask(final)) >= required
     && (!task.xcrossMarked || result.steps.some(s => s.marked) || popcount(solvedMask(final)) >= task.xcross + 1) && bottomDownInFrame(color,frame);
   if (task.target === 'f2l') {
-    return crossSolved(final) && solvedMask(final) === 15 && (sawRoot || (crossSolved(initial) && popcount(solvedMask(initial)) >= required));
+    return crossSolved(final) && solvedMask(final) === 15 && (hasUserPrefix || sawRoot || (crossSolved(initial) && popcount(solvedMask(initial)) >= required));
   }
   return C.isSolved(final);
 }

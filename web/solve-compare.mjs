@@ -64,89 +64,107 @@ export function analyzeUserSolve(scramble, rawSolve) {
     return { ok: false, error: '仅包含观察转体，缺少复原动作。' };
   }
 
-  // Auto-detect cross bottom color from the inspection orientation (or after first 8 moves)
-  const color = bottomColorAfter(inspection);
-  const colorRot = COLOR_ROT[color] || '';
+  // Auto-detect cross bottom color from the inspection orientation; if no Cross
+  // is ever seen on that color (e.g., user rotated mid-Cross instead of leading
+  // inspection), fall back to the color that achieves the furthest milestone.
+  const primaryColor = bottomColorAfter(inspection);
   const scrAlg = scrTokens.join(' ');
+  const evaluateForColor = (color) => {
+    const colorRot = COLOR_ROT[color] || '';
+    const stateAfterPrefix = prefixToks => {
+      const full = [scrAlg, inspection, ...prefixToks].filter(Boolean).join(' ');
+      const st = C.applyAlg(C.solvedState(), correctCenterOrientation(full));
+      return reframeState(st, colorRot);
+    };
 
-  const stateAfterPrefix = prefixToks => {
-    const full = [scrAlg, inspection, ...prefixToks].filter(Boolean).join(' ');
-    const st = C.applyAlg(C.solvedState(), correctCenterOrientation(full));
-    return reframeState(st, colorRot);
-  };
+    const stages = [];
+    let stageStart = 0;
+    let sawCross = false;
+    let crossEndIdx = Infinity;
+    let prevPairs = 0;
+    let sawOll = false;
 
-  // Walk move-by-move and detect physical milestones:
-  // Cross -> F2L pairs (1..4) -> OLL -> Solved
-  const stages = [];
-  let stageStart = 0;
-  let sawCross = false;
-  let prevPairs = 0;
-  let sawOll = false;
-
-  const initSt = stateAfterPrefix([]);
-  if (crossSolved(initSt)) {
-    sawCross = true;
-    prevPairs = popcount(solvedMask(initSt));
-  }
-
-  const pushStage = (name, start, end, extra = {}) => {
-    const slice = execTokens.slice(start, end);
-    const alg = slice.join(' ');
-    const htm = S.htmOf(slice);
-    const rot = S.rotCount(slice);
-    const mcc = slice.length ? S.mccOf(alg, slice) : 0;
-    stages.push({
-      stage: name,
-      alg,
-      htm,
-      mcc,
-      rot,
-      prefixAlg: execTokens.slice(0, end).join(' '),
-      ...extra,
-    });
-  };
-
-  let curSt = initSt;
-  for (let i = 0; i < execTokens.length; i++) {
-    curSt = stateAfterPrefix(execTokens.slice(0, i + 1));
-    const isCross = crossSolved(curSt);
-    const pairs = isCross ? popcount(solvedMask(curSt)) : 0;
-
-    if (!sawCross && isCross) {
+    const initSt = stateAfterPrefix([]);
+    if (crossSolved(initSt)) {
       sawCross = true;
-      prevPairs = pairs;
-      const crossName = pairs ? `${'X'.repeat(Math.min(4, pairs))}Cross` : 'Cross';
-      pushStage(crossName, stageStart, i + 1, { canBranch: pairs < 4, pairs });
-      stageStart = i + 1;
-      if (pairs === 4 && topOriented(curSt)) sawOll = true;
-      continue;
+      crossEndIdx = 0;
+      prevPairs = popcount(solvedMask(initSt));
     }
-    if (sawCross && isCross && pairs > prevPairs) {
-      const gained = pairs - prevPairs;
-      const stageName = pairs === 4 && topOriented(curSt) && i + 1 < execTokens.length ? 'F2L/OLS' : `F2L #${pairs}`;
-      pushStage(stageName, stageStart, i + 1, { canBranch: pairs < 4, pairs, gained });
-      prevPairs = pairs;
-      stageStart = i + 1;
-      if (pairs === 4 && topOriented(curSt)) sawOll = true;
-      continue;
+
+    const pushStage = (name, start, end, extra = {}) => {
+      const slice = execTokens.slice(start, end);
+      const alg = slice.join(' ');
+      const htm = S.htmOf(slice);
+      const rot = S.rotCount(slice);
+      const mcc = slice.length ? S.mccOf(alg, slice) : 0;
+      stages.push({
+        stage: name,
+        alg,
+        htm,
+        mcc,
+        rot,
+        prefixAlg: execTokens.slice(0, end).join(' '),
+        ...extra,
+      });
+    };
+
+    let curSt = initSt;
+    for (let i = 0; i < execTokens.length; i++) {
+      curSt = stateAfterPrefix(execTokens.slice(0, i + 1));
+      const isCross = crossSolved(curSt);
+      const pairs = isCross ? popcount(solvedMask(curSt)) : 0;
+
+      if (!sawCross && isCross) {
+        sawCross = true;
+        crossEndIdx = i + 1;
+        prevPairs = pairs;
+        const crossName = pairs ? `${'X'.repeat(Math.min(4, pairs))}Cross` : 'Cross';
+        pushStage(crossName, stageStart, i + 1, { canBranch: pairs < 4 || !C.isSolved(curSt), pairs });
+        stageStart = i + 1;
+        if (pairs === 4 && topOriented(curSt)) sawOll = true;
+        continue;
+      }
+      if (sawCross && isCross && pairs > prevPairs) {
+        const gained = pairs - prevPairs;
+        const stageName = pairs === 4 && topOriented(curSt) && i + 1 < execTokens.length ? 'F2L/OLS' : `F2L #${pairs}`;
+        pushStage(stageName, stageStart, i + 1, { canBranch: pairs < 4 || !C.isSolved(curSt), pairs, gained });
+        prevPairs = pairs;
+        stageStart = i + 1;
+        if (pairs === 4 && topOriented(curSt)) sawOll = true;
+        continue;
+      }
+      if (sawCross && prevPairs === 4 && !sawOll && topOriented(curSt) && !C.isSolved(curSt)) {
+        sawOll = true;
+        pushStage('OLL', stageStart, i + 1, { canBranch: false });
+        stageStart = i + 1;
+      }
     }
-    if (sawCross && prevPairs === 4 && !sawOll && topOriented(curSt) && !C.isSolved(curSt)) {
-      sawOll = true;
-      pushStage('OLL', stageStart, i + 1, { canBranch: false });
-      stageStart = i + 1;
+
+    if (stageStart < execTokens.length) {
+      const solvedEnd = C.isSolved(curSt);
+      const remName = !sawCross ? '未完成 Cross'
+        : prevPairs < 4 ? 'F2L (未完)'
+        : sawOll ? (solvedEnd ? 'PLL / AUF' : '末层')
+        : (solvedEnd ? 'LL / ZBLL' : '末层');
+      pushStage(remName, stageStart, execTokens.length, { canBranch: false });
+    }
+
+    return { color, stages, sawCross, crossEndIdx, prevPairs, solved: C.isSolved(curSt) };
+  };
+
+  let picked = evaluateForColor(primaryColor);
+  if (!picked.sawCross || (!inspection && picked.stages.length <= 2)) {
+    for (const c of C.COLOR_NAMES) {
+      if (c === primaryColor) continue;
+      const alt = evaluateForColor(c);
+      if (!alt.sawCross) continue;
+      if (!picked.sawCross || alt.crossEndIdx < picked.crossEndIdx ||
+          (alt.crossEndIdx === picked.crossEndIdx && alt.stages.length > picked.stages.length)) {
+        picked = alt;
+      }
     }
   }
-
-  if (stageStart < execTokens.length) {
-    const solvedEnd = C.isSolved(curSt);
-    const remName = !sawCross ? '未完成 Cross'
-      : prevPairs < 4 ? 'F2L (未完)'
-      : sawOll ? (solvedEnd ? 'PLL / AUF' : '末层')
-      : (solvedEnd ? 'LL / ZBLL' : '末层');
-    pushStage(remName, stageStart, execTokens.length, { canBranch: false });
-  }
-
-  const solved = C.isSolved(curSt);
+  const { color, stages, solved } = picked;
   const fullAlg = execTokens.join(' ');
   const totalHtm = S.htmOf(execTokens);
   const totalRot = S.rotCount(execTokens);
@@ -238,6 +256,7 @@ export function renderCompareReport(container, analysis, bestResult, onBranch, l
           alg: st.prefixAlg,
           steps: prefixSteps,
           color: analysis.color,
+          pairs: st.pairs ?? 0,
         });
       };
       row.appendChild(btn);

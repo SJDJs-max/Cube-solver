@@ -4,8 +4,8 @@ import * as C from './cube.mjs';
 import * as S from './solver.mjs';
 import { preSolveLowerBound, createPreSolveCursor } from './presearch-ida.mjs';
 import { createTargetSearch } from './search-session.mjs';
-import { COLOR_ROT, ORIENTATIONS, DOWN_FRAMES, reframeState, simplifyRotation, orientationIndex, executionVariants, executionAutomaton } from './orientation.mjs';
-import { correctCenterOrientation } from './centers.mjs';
+import { COLOR_ROT, ORIENTATIONS, DOWN_FRAMES, reframeState, simplifyRotation, orientationIndex, executionVariants, executionAutomaton, bottomDownInFrame } from './orientation.mjs';
+import { correctCenterOrientation, centerFrameAfter } from './centers.mjs';
 import { representativeMoveSubsets } from './search-portfolio.mjs';
 import { createCandidateArchive } from './candidate-archive.mjs';
 import { createSlotSearch, recordSlotRank } from './slot-search.mjs';
@@ -279,7 +279,8 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
         if (record?.forward) { record.forward(r); return; }
         if (record) record.bestHtm = Math.min(record.bestHtm ?? Infinity, r.htm ?? Infinity);
         accept(r, root, mode);
-        const tail = r.steps.slice(root.alg ? 1 : 0).map(s => ({ ...s }));
+        const prefixLen = root.rootSteps ? root.rootSteps.length : (root.alg ? 1 : 0);
+        const tail = r.steps.slice(prefixLen).map(s => ({ ...s }));
         const key = tail.map(s => s.alg).join(' ');
         if (!tailKeys.has(key)) {
           tailKeys.add(key); tails.push({ tail, result: r });
@@ -355,18 +356,27 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     const input = task.preSolveInput;
     const inspection = String(input.inspection || '').trim();
     if (Array.isArray(input.steps) && input.steps.length) {
-      const cleanPrefix = input.steps.map(s => ({
-        ...s,
-        alg: tokensOf(s.alg).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' '),
-      }));
-      const alg = cleanPrefix.map(s => s.alg).filter(Boolean).join(' ');
-      const path = [scramble, inspection, alg].filter(Boolean).join(' ');
+      const cleanPrefix = input.steps.map(s => {
+        const toks = tokensOf(s.alg).map(t => t.replace(/(?:2'|'2)$/, '2'));
+        if (toks.some(t => !C.MOVES.has(t))) throw new Error('指定分支前缀包含无效转动');
+        return { ...s, userPrefix: true, alg: toks.join(' ') };
+      });
+      let alg = cleanPrefix.map(s => s.alg).filter(Boolean).join(' ');
+      let path = [scramble, inspection, alg].filter(Boolean).join(' ');
       const normalized = reframeState(C.applyAlg(C.solvedState(), correctCenterOrientation(path)), COLOR_ROT[color]);
       if (!crossSolved(normalized)) throw new Error('指定分支前缀未完成十字');
-      const actualPairs = popcount(solvedMask(normalized));
-      const k = task.xcross < 0 ? Math.min(2, actualPairs) : Math.min(actualPairs, task.xcross);
+      if (!bottomDownInFrame(color, centerFrameAfter(path))) {
+        const alignRot = ['x', "x'", 'z', "z'", 'x2'].find(r => bottomDownInFrame(color, centerFrameAfter(`${path} ${r}`)));
+        if (alignRot) {
+          cleanPrefix.push({ stage: '转体', alg: alignRot, userPrefix: true });
+          alg = cleanPrefix.map(s => s.alg).filter(Boolean).join(' ');
+          path = [scramble, inspection, alg].filter(Boolean).join(' ');
+        }
+      }
       const endFrame = orientationIndex([C.invertAlg(COLOR_ROT[color]), inspection, alg].filter(Boolean).join(' '));
-      addRoot(alg, reframeState(normalized, ORIENTATIONS[endFrame]), inspection, k, S.htmOf(tokensOf(alg)), 0, 'verified-input', cleanPrefix);
+      const rootState = reframeState(normalized, ORIENTATIONS[endFrame]);
+      const actualPairs = popcount(solvedMask(rootState));
+      addRoot(alg, rootState, inspection, actualPairs, S.htmOf(tokensOf(alg)), 0, 'verified-input', cleanPrefix);
     } else {
       const alg = tokensOf(input.alg).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' ');
       const path = [scramble, inspection, alg].filter(Boolean).join(' ');

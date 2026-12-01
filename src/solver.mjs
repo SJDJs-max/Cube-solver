@@ -41,6 +41,11 @@ const isRot = (t) => {
 export const WIDE = 'rulbfd';
 export const htmOf = (toks) => toks.reduce((a, t) => a + (!t || isRot(t) ? 0 : 1), 0);
 export const rotCount = (toks) => toks.filter((t) => isRot(t)).length;
+const budgetRotOf = (steps) => {
+  let r = 0;
+  for (let i = 0; i < steps.length; i++) if (!steps[i].userPrefix && steps[i].alg) r += rotCount(steps[i].alg.split(' ').filter(Boolean));
+  return r;
+};
 
 let MCC_FN = null;
 const mccScores = new Map();
@@ -1434,7 +1439,7 @@ function finish(node, slot, tables, o) {
     const leadHtm = o.control?.leadHtm ?? Infinity;
     // Do not burn extreme ZBLS search tickets on branches too far behind current best/Top-K to contend.
     if (base && o.objective !== 'mcc' && ((upper < Infinity && base.htm > upper + 4) || (leadHtm < Infinity && base.htm > leadHtm + 8))) return base;
-    const key = [C.stateKey(node.st),slot,upper-prefixHtm,o.maxRot-rotCount(node.steps.flatMap(s=>s.alg.split(' '))),
+    const key = [C.stateKey(node.st),slot,upper-prefixHtm,o.maxRot-budgetRotOf(node.steps),
       wave.zbNodeBudget ?? o.zbNodeBudget,wave.wave ?? 0].join('|');
     if (o.zbCache?.has(key)) {
       const alg = o.zbCache.get(key);
@@ -1501,7 +1506,7 @@ function finish(node, slot, tables, o) {
     for (let j = 0; j < ws.length; j++) {
       const w = ws[j];
       if (!w) continue;
-      if (isRot(w)) prefixRot++; else prefixHtm++;
+      if (isRot(w)) { if (!node.steps[i].userPrefix) prefixRot++; } else prefixHtm++;
     }
   }
   let prefixMeta = null;
@@ -1755,7 +1760,7 @@ export function cleanSteps(steps) {
     for (let j = 0; j < tokens.length; j++) if (isRot(tokens[j])) rots++;
     // A closing regrip can be shown as its own step after the completed stage.
     // This retains ergonomic y ... y' variants without hiding either rotation.
-    if (rots === 2 && isRot(tokens[tokens.length - 1])) {
+    if (!step.userPrefix && rots === 2 && isRot(tokens[tokens.length - 1])) {
       const rotation = tokens.pop();
       result.push({ ...step, alg: tokens.join(' ') });
       result.push({ stage: '转体', alg: rotation });
@@ -1805,7 +1810,7 @@ function scoreOf(o, htm, mcc, penalty = 0) {
 }
 
 export function scoreExecution(steps, o) {
-  let alg = '', htm = 0, rot = 0;
+  let alg = '', htm = 0, rot = 0, budgetRot = 0;
   const toks = [];
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i], a = s.alg;
@@ -1817,15 +1822,15 @@ export function scoreExecution(steps, o) {
       const t = ws[j];
       if (!t) continue;
       toks.push(t);
-      if (isRot(t)) { rot++; sRot++; }
+      if (isRot(t)) { rot++; sRot++; if (!s.userPrefix) budgetRot++; }
       else {
         htm++;
-        if (o.faces && !o.faces.has(t[0])) return null;
+        if (!s.userPrefix && o.faces && !o.faces.has(t[0])) return null;
       }
     }
-    if (sRot > 1 && stageRotationLimited(s)) return null;
+    if (!s.userPrefix && sRot > 1 && stageRotationLimited(s)) return null;
   }
-  if (rot > o.maxRot || (o.maxHtm && htm > o.maxHtm)) return null;
+  if (budgetRot > o.maxRot || (o.maxHtm && htm > o.maxHtm)) return null;
   const mcc = toks.length ? mccOf(alg, toks) : 0;
   const penalty = o.ergo ? humanPenalty(steps) : 0;
   const val = scoreOf(o, htm, mcc, penalty);
@@ -1908,7 +1913,7 @@ export function yawExecutionVariants(result, options = {}, tables = null) {
 function assess(steps, o, htmCutoff = Infinity) {
   steps = cleanSteps(steps);
   if (htmCutoff < Infinity && o.objective === 'htm' && !o.collectRecipes) {
-    let alg = '', htm = 0, rot = 0;
+    let alg = '', htm = 0, rot = 0, budgetRot = 0;
     const toks = [];
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i], a = s.alg;
@@ -1920,15 +1925,15 @@ function assess(steps, o, htmCutoff = Infinity) {
         const t = ws[j];
         if (!t) continue;
         toks.push(t);
-        if (isRot(t)) { rot++; sRot++; }
+        if (isRot(t)) { rot++; sRot++; if (!s.userPrefix) budgetRot++; }
         else {
           htm++;
-          if (o.faces && !o.faces.has(t[0])) return null;
+          if (!s.userPrefix && o.faces && !o.faces.has(t[0])) return null;
         }
       }
-      if (sRot > 1 && stageRotationLimited(s)) return null;
+      if (!s.userPrefix && sRot > 1 && stageRotationLimited(s)) return null;
     }
-    if (rot > o.maxRot || (o.maxHtm && htm > o.maxHtm)) return null;
+    if (budgetRot > o.maxRot || (o.maxHtm && htm > o.maxHtm)) return null;
     if (htm > htmCutoff) {
       o.recordEnding?.(steps, null);
       return { steps, htm, rot, mcc: Infinity, penalty: 0, val: Infinity, score: Infinity, skippedMcc: true };
@@ -2819,7 +2824,8 @@ export function lastLayerProbe(node, slot, tables, o) {
 function* beamF2LSearch(st0, cr, tables, o) {
   const crMcc = mccOf(cr.alg, cr.alg.split(' '));
   const crossStage = cr.mask ? `${'X'.repeat(cr.crossKind ?? o.xcross)}Cross` : 'Cross';
-  const start = { st: st0, mask: cr.mask || 0, htm: cr.htm, mcc: crMcc, rot: rotCount(cr.alg.split(' ').filter(Boolean)), steps: cr.rootSteps || [{ stage: crossStage, alg: cr.alg }] };
+  const startSteps = cr.rootSteps || [{ stage: crossStage, alg: cr.alg }];
+  const start = { st: st0, mask: cr.mask || 0, htm: cr.htm, mcc: crMcc, rot: budgetRotOf(startSteps), steps: startSteps };
   for (let s = 0; s < 4; s++) if (pairSolved(start.st, SLOTS[s])) start.mask |= 1 << s;
   if (cr.marked) {
     const mark = cr.marked, before = start.mask;
@@ -2830,7 +2836,7 @@ function* beamF2LSearch(st0, cr, tables, o) {
     start.htm += htmOf(mark.alg.split(' '));
     start.mcc += mccOf(mark.alg, mark.alg.split(' '));
     start.steps = cleanSteps(start.steps);
-    start.rot = start.steps.reduce((a, s) => a + rotCount(s.alg.split(' ')), 0);
+    start.rot = budgetRotOf(start.steps);
   }
   const initialSlots = [0, 1, 2, 3].filter(s => start.mask & (1 << s));
   start.lastSlot = cr.marked ? cr.marked.slot : initialSlots.length === 1 ? initialSlots[0] : null;
@@ -2958,7 +2964,7 @@ function* beamF2LSearch(st0, cr, tables, o) {
           for (let t = 0; t < 4; t++) if (pairSolved(st2, SLOTS[t])) mask2 |= 1 << t;
           const newPairs = pc(mask2) - pc(node.mask);
           const nextSteps = cleanSteps(node.steps.concat([{ stage: 'F2L', slot: SLOTS[s].name, caseId: pairCase(node.st, SLOTS[s]), newPairs, emptySlot: !!m.emptySlot, borrowedSlots:m.borrowedSlots, source: m.insertionVariant ? 'recognized-variant' : m.source, alg: m.alg }]));
-          const rot = nextSteps.reduce((sum, step) => sum + rotCount(step.alg.split(' ')), 0);
+          const rot = budgetRotOf(nextSteps);
           if (rot > o.maxRot) continue;
           // Equivalent notation must not consume several insertion slots.
           // Keep the execution frame and rotation resource in the identity;
@@ -3106,7 +3112,7 @@ export function* continueFromPreSolveCursor(state, cr, tables, opts = {}) {
   const nodeOf = (st, mask, steps) => {
     steps = cleanSteps(steps);
     const alg = steps.map(s => s.alg).join(' '), ts = alg.split(/\s+/).filter(Boolean);
-    return { st, mask, steps, alg, htm: htmOf(ts), rot: rotCount(ts), mcc: mccOf(alg, ts) };
+    return { st, mask, steps, alg, htm: htmOf(ts), rot: budgetRotOf(steps), mcc: mccOf(alg, ts) };
   };
   const labels = new Map();
   const memory = o.memoryControl || o.control;
