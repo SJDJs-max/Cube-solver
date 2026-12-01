@@ -16,7 +16,7 @@ Highlights:
 - Unified post-cross Execution DP: jointly optimizes 4-state yaw, LL table variants, and cross-stage boundary cancellations to improve MCC ergonomics without hurting HTM;
 - Continuous Extreme mode with pause/resume, including an experimental “non-table ZBLS + shorter ZB suffix” total-move search in Extreme ZB mode;
 - Adaptive multi-core parallelism and runtime CPU protection: zero-copy `SharedArrayBuffer` pruning table sharing, IndexedDB table persistence for fast reloads, and event-loop / background-tab throttling (with `?workers=N` override);
-- Interactive workspace: HTM / MCC dual objectives, **Pareto scatter plot** (`HTM × MCC × Inspection Ease`), **Compare My Solve** diagnostics, **2D / 3D Stage Focus stickering**, step-level re-solve branching, equivalent-execution expansion, inspection ease scoring, blind practice mode, and export / historical best.
+- Interactive workspace: HTM / MCC dual objectives, **Pareto scatter plot** (`HTM × MCC × Inspection Ease`), **My Solve Review** (comment-priority stage splitting, flexible no-space move parsing, constructively verified optimization badges, and per-stage branching), **2D / 3D Stage Focus stickering**, **Undo / Redo** for both scramble and solutions, equivalent-execution expansion, inspection ease scoring, practice mode, and export / best history.
 
 > Search is **budgeted heuristic search**, not an exhaustive enumeration of the 3×3 state space. “No solution” means “not found within the current scope/budget”, not “mathematically impossible”. Different parameters produce different results; see [Parameters and result differences](#parameters-and-result-differences-important).
 
@@ -110,26 +110,26 @@ On Windows you can also double-click `启动求解器.bat`.
 | XXCross | Cross plus two pairs |
 | XXCross + Free pair | XXCross plus one free pair |
 | XXXCross / XXXXCross | Three / four pairs |
-| Auto compare (Cross / XC / XXC) | Compare Cross, XCross, XXCross, and XC / XXC + Free pair |
+| Auto compare (Cross / XC / XXC) | Default; compare Cross, XCross, XXCross, and XC / XXC + Free pair |
 
 “Free pair” here means one insertion of **at most 4 moves** that completes a new pair without disturbing completed work. It counts against the pre-solve / total HTM limit.
 
-- **Check a pre-solve**: enter an inspection rotation and pre-solve moves to check the resulting state and move set; after choosing F2L / Full solve you can “Continue from here”. This entry point is separate from automatic search.
+- **Pre-solve move limit**: under “Pre-solve options”, uncheck “Same as global” to restrict moves used during the pre-solve stage independently of F2L / last layer.
 
 ### Result area
 
-- HTM / MCC, solution index, and previous / next navigation;
-- “Copy solution”, “Export results”, “Historical best”, and “Practice” (blurs step algorithms until clicked for blind recall drills);
+- HTM / MCC, solution index, previous / next navigation, and **Undo / Redo** for both scramble and solutions;
+- Compact action bar (`Clear`, `Practice`, `Review`, `Copy`, `Export`, `Best`): docks inline beside `2D/3D · Focus · Speed` when empty and lifts into the header aligned above `Cross color` once solutions appear; “Practice” blurs steps for blind recall drills;
 - **Pareto scatter plot (`Scatter`)**: interactive SVG chart of `HTM × MCC × Inspection Ease` with automatic outlier cropping (`Focus frontier` / `Show all`) and quick-jump anchor chips (`Shortest` / `★ Balanced` / `Smoothest`);
-- **Compare My Solve (`Compare`)**: paste plain moves or csTimer reconstruction comments to auto-detect cross color & stage boundaries, highlight bottleneck stages against the solver, and branch directly via one-click re-solve from any stage;
+- **My Solve Review (`Review`)**: paste plain moves or annotated reconstructions with flexible parsing (`X/Y/Z` case-insensitive, `R2 / R'2 / R2'`, smart quotes, `Rw'`, continuous no-space moves); splits stages by `/`, `//`, `\`, `\\` comments first; flags stages as optimizable only when a strictly shorter legal sequence is constructively verified; click the branch icon on any stage to keep your prefix and solve the remainder under current UI constraints;
 - **2D / 3D Stage Focus (`Focus`)**: dims stickers outside the active playback stage across all six cross colors;
-- **Step-level re-solve branching**: branch and re-solve from any intermediate step in the solution list;
+- **Step-level branching**: click the branch icon on any step to keep its prefix and explore alternative continuations;
 - Inspection row tooltip displays an **inspection ease score** (0–100 with easy / medium / hard rating);
 - Search progress bar reports active worker count and adaptive guard status (throttled / background power-saving);
 - Results grouped by cross color, each group ranked from 1; rows show index / HTM / MCC / method / notes;
 - Notes reflect the actual state: `LL skip`, `OLL skip`, `PLL skip`, `F2L skip`, `multi-pair insertion`, `free pair`, `OLS`, `ZBLS`, etc.;
 - One physical plan is shown once; up to three equivalent executions can be expanded. Each equivalent is re-validated against the move set, rotation limit, and state;
-- 2D / 3D playback, single-step navigation, stage markers, per-row copy, light/dark themes, and a Chinese/English menu.
+- 2D / 3D playback, single-step navigation, stage markers, per-row copy, light/dark themes, and context-aware language switcher (`Language ▾ (CHS/ENG)` in Chinese UI, `语言 ▾ (中/英)` in English UI).
 
 ## Solver details
 
@@ -313,6 +313,7 @@ node tools/test-budget-regressions.mjs
 node tools/test-ui-result-model.mjs
 node tools/test-solution-equivalence.mjs
 node tools/test-target-contract.mjs
+node tools/test-compare-branch.mjs
 ```
 
 `npm test` runs the non-browser core regression; see the scripts under `tools/` for the full list.

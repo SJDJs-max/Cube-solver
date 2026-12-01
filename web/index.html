@@ -117,9 +117,11 @@
   textarea, input[type=text], input[type=number], select {
     width: 100%; background: var(--input); color: var(--text);
     border: 1px solid transparent; border-radius: var(--radius-ctrl);
-    padding: 9px 12px; font: 13px/1.5 var(--font-alg);
+    padding: 9px 12px; font: 13px/1.5 var(--font-ui); font-variant-numeric: tabular-nums;
     transition: border-color .16s, background-color .16s, box-shadow .16s;
   }
+  textarea { font-family: var(--font-alg); }
+  textarea::placeholder, input::placeholder { color: var(--muted); opacity: 0.72; font-family: var(--font-ui); }
   textarea:hover, input[type=text]:hover, input[type=number]:hover, select:hover {
     border-color: var(--line-strong);
   }
@@ -195,7 +197,7 @@
   #colors .chip { display: flex; justify-content: center; align-items: center; padding: 6px 2px; margin: 0; }
   .chip {
     user-select: none; cursor: pointer; border: 1px solid var(--line); background: var(--panel);
-    border-radius: 10px; padding: 5px 10px; font: 12px var(--font-alg); color: var(--muted);
+    border-radius: 10px; padding: 5px 10px; font: 12px var(--font-ui); color: var(--muted);
     transition: border-color .15s, background-color .15s, color .15s, box-shadow .15s;
   }
   .chip:hover { border-color: var(--accent); color: var(--text); }
@@ -205,8 +207,7 @@
     background: var(--accent-soft); font-weight: 600;
   }
   #faces, #preFaces { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-  #faces .chip, #preFaces .chip { display: flex; justify-content: center; align-items: center; margin: 0; padding: 6px 0; }
-  #faces .chip[data-kind="wide"], #preFaces .chip[data-kind="wide"] { font-style: italic; }
+  #faces .chip, #preFaces .chip { display: flex; justify-content: center; align-items: center; margin: 0; padding: 6px 0; font-style: normal; }
   #faces .chip[data-kind="slice"], #preFaces .chip[data-kind="slice"] { letter-spacing: .04em; }
   #effort { accent-color: var(--accent); cursor: pointer; }
   .pre-solve-check {
@@ -216,13 +217,13 @@
   .pre-solve-check summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 500; }
 
   /* ---- Hero Metrics ---- */
-  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 252px); gap: 8px; }
+  .stats { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; }
   .stat {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 39px;
-    background: var(--surface-low); border: 1px solid var(--line); border-radius: 14px; padding: 0 13px;
+    display: inline-flex; align-items: center; gap: 7px; height: 30px;
+    background: var(--surface-low); border: 1px solid var(--line); border-radius: 10px; padding: 0 11px;
   }
-  .stat .k { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
-  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+  .stat .k { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  .stat .v { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
 
   /* ---- Step Cards (Soft Tinted Gemini Stage Badges) ---- */
   .steps { display: flex; flex-direction: column; gap: 7px; }
@@ -398,7 +399,8 @@
   .bottle-badge { display: inline-block; width: fit-content; font-size: 10px; padding: 1px 6px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); font-weight: 600; }
   .compare-alg { font-family: var(--font-alg); word-break: break-word; color: var(--text); }
   .compare-metrics { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .compare-branch-btn { font-size: 11px; padding: 3px 10px; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--accent-soft); }
+  .compare-branch-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--accent-soft); }
+  .compare-branch-btn:hover { background: color-mix(in srgb, var(--accent) 20%, var(--panel)); border-color: var(--accent); }
 
   .solution-list::-webkit-scrollbar { width: 7px; }
   .solution-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
@@ -406,32 +408,33 @@
 
   /* ---- Solution Panel Layout ---- */
   .solution-panel { padding: 18px; font-size: 12px; line-height: 1.45; }
-  .solution-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .solution-head h2 { margin: 0; }
-  .solution-top { display: grid; grid-template-columns: 342px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 20px; row-gap: 14px; align-items: start; }
+  .solution-head { display: grid; grid-template-columns: 342px minmax(0, 1fr); column-gap: 20px; align-items: center; margin-bottom: 12px; min-height: 30px; }
+  .solution-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: .01em; text-transform: none; }
+  .solution-top { display: grid; grid-template-columns: 342px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 20px; row-gap: 12px; align-items: start; }
   .cube-col, .side-col { display: grid; grid-template-rows: subgrid; grid-row: 1 / 4; align-self: stretch; align-items: start; min-width: 0; }
   .cube-col { grid-column: 1; }
   .side-col { grid-column: 2; }
-  .cube-bar, .side-toolbar-top { grid-row: 1; }
-  .playback-controls, .side-toolbar-stats { grid-row: 2; }
+  .cube-bar, .side-toolbar-top { grid-row: 1; align-self: center; min-height: 30px; }
+  .playback-controls, .side-toolbar-stats { grid-row: 2; align-self: center; min-height: 30px; }
   .cube-display, .solution-details { grid-row: 3; }
-  .side-toolbar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; min-width: 0; }
+  .side-toolbar { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; min-width: 0; }
+  .side-toolbar-stats { justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; }
   .cube-display, .solution-details { min-width: 0; display: flow-root; }
-  .cube-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; align-self: center; }
+  .cube-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-self: center; }
   .cube-legend { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; }
   .view-toggle, .speed-toggle {
-    display: inline-flex; align-items: center; border: 1px solid var(--line);
+    display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--line);
     border-radius: var(--radius-pill); overflow: hidden; background: var(--surface-low); padding: 2px;
   }
   .view-toggle button, .speed-toggle button {
-    flex: 0 0 auto; border: 0; border-radius: var(--radius-pill); padding: 3px 10px;
+    flex: 0 0 auto; border: 0; border-radius: var(--radius-pill); height: 24px; padding: 0 9px;
     font-size: 12px; background: transparent; color: var(--muted); font-variant-numeric: tabular-nums;
   }
   .view-toggle button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .speed-toggle button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .mini { flex: 0 0 auto; padding: 4px 11px; font-size: 12px; border-radius: var(--radius-pill); }
-  .playback-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-self: center; }
-  .playback-controls button { padding: 6px 4px; white-space: nowrap; font-size: 12px; }
+  .mini { flex: 0 0 auto; height: 30px; padding: 0 11px; font-size: 12px; border-radius: var(--radius-pill); }
+  .playback-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-self: center; }
+  .playback-controls button { height: 30px; padding: 0 6px; white-space: nowrap; font-size: 12px; }
   .playback-controls #playMoves:not(:disabled), .playback-controls #pauseMoves:not(:disabled) {
     background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600;
   }
@@ -442,7 +445,7 @@
     border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
   }
   .cube-viewport > * { grid-area: 1 / 1; }
-  .side-col .stat .v { font-size: 20px; font-weight: 700; letter-spacing: -.01em; min-height: 0; line-height: 24px; color: var(--text); }
+  .side-col .stat .v { font-size: 16px; font-weight: 700; letter-spacing: -.01em; min-height: 0; line-height: 20px; color: var(--text); }
   .cube-col .net { width: min(302px, calc(100% - 24px)); aspect-ratio: 4 / 3; margin: 0; }
   .solution-panel .net { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px; }
   #cfopExtensions .chips { flex-wrap: nowrap; gap: 4px; }
@@ -451,8 +454,12 @@
   .disclosure { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
   .disclosure summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 500; }
   .disclosure pre { white-space: pre-wrap; font: 12px/1.7 var(--font-alg); color: var(--muted); max-height: 240px; overflow: auto; }
-  .result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }
+  .result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; margin-left: 0; min-width: 0; }
   .result-actions button { flex: 0 0 auto; }
+  .result-actions .mini { height: 30px; padding: 0 9px; font-size: 12px; gap: 5px; white-space: nowrap; }
+  .result-actions .ui-icon { width: 14px; height: 14px; flex-basis: 14px; }
+  html[lang="en"] .result-actions { gap: 5px; }
+  html[lang="en"] .result-actions .mini { padding: 0 8px; gap: 4px; }
 
   #searchProgress {
     margin-top: 10px; padding: 8px 12px; border-radius: 12px;
@@ -516,17 +523,18 @@
 
   .result-color-filter { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .result-color-label { flex: 0 0 auto; font-size: 12px; color: var(--muted); }
-  .result-color-options { display: flex; flex-wrap: wrap; gap: 6px; }
-  .result-color-option { flex: 0 0 auto; padding: 4px 10px; font-size: 12px; gap: 6px; }
+  .result-color-options { display: flex; flex-wrap: wrap; gap: 7px; }
+  .result-color-option { flex: 0 0 auto; height: 30px; padding: 0 11px; font-size: 12px; gap: 6px; }
   .result-color-option .color-count { color: var(--muted); font-variant-numeric: tabular-nums; }
   .result-color-option[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); }
 
-  .solution-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-  .solution-position { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .solution-navigation .navigation-buttons { display: flex; gap: 5px; }
-  .solution-navigation .navigation-buttons button { min-height: 30px; padding: 4px 9px; }
-  .solution-navigation .nav-arrow { width: 32px; height: 30px; padding: 0; font-size: 15px; }
-  .solution-navigation .nav-arrow .ui-icon { width: 16px; height: 16px; flex-basis: 16px; }
+  .solution-navigation { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
+  .solution-position { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .solution-navigation .navigation-buttons { display: inline-flex; align-items: center; gap: 6px; }
+  .solution-navigation .navigation-buttons button { min-height: 30px; padding: 0; }
+  .solution-navigation .nav-arrow { width: 30px; height: 30px; padding: 0; font-size: 14px; }
+  .solution-navigation .nav-arrow .ui-icon { width: 14px; height: 14px; flex-basis: 14px; }
+  #redoSolution { margin-right: 4px; position: relative; }
 
   #theme { width: 36px; height: 36px; padding: 7px; border: 1px solid var(--line); background: var(--panel); }
   .language-picker { position: relative; }
@@ -570,6 +578,7 @@
   code { background: var(--surface-low); border: 1px solid var(--line); border-radius: 7px; padding: 1px 6px; font-size: 12px; }
 
   @media (max-width: 1180px) {
+    .solution-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
     .solution-top { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 0; }
     .cube-col, .side-col { display: block; grid-column: auto; grid-row: auto; }
     .cube-col { max-width: 370px; }
@@ -622,16 +631,16 @@
     </svg>
   </span>
   <h1>Cube Solver</h1>
-  <span class="sub">Cross → F2L → ZB / CFOP</span>
+  <span class="sub">Cross → F2L → ZB / OP</span>
   <span class="spacer"></span>
-  <div class="language-picker"><button id="languageButton" type="button" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="languageMenu">语言 ▾</button><div id="languageMenu" class="language-menu" role="menu" aria-label="语言" hidden><button type="button" role="menuitemradio" data-language="zh" aria-checked="true">中文</button><button type="button" role="menuitemradio" data-language="en" aria-checked="false">英文</button></div></div>
+  <div class="language-picker"><button id="languageButton" type="button" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="languageMenu">Language ▾</button><div id="languageMenu" class="language-menu" role="menu" aria-label="Language" hidden><button type="button" role="menuitemradio" data-language="zh" aria-checked="true">CHS</button><button type="button" role="menuitemradio" data-language="en" aria-checked="false">ENG</button></div></div>
   <button class="ghost icon-button" id="theme" type="button" aria-label="切换到深色" title="切换到深色"></button>
 </header>
 
 <main>
   <section class="card">
     <div class="heading-row"><h2>打乱</h2></div>
-    <div class="scramble-input"><textarea id="scramble" rows="3" spellcheck="false">U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'</textarea><div class="scramble-tools"><button id="undoScramble" class="icon-button" type="button" title="上一条打乱" aria-label="上一条打乱" disabled></button><button id="clearScramble" class="icon-button" type="button" title="清空打乱" aria-label="清空打乱"></button><button id="copyScramble" class="icon-button copy-inline" type="button" title="复制打乱" aria-label="复制打乱"></button></div></div>
+    <div class="scramble-input"><textarea id="scramble" rows="3" spellcheck="false">U' L F L2 U' F L2 U R2 D B' F D' U2 R D R'</textarea><div class="scramble-tools"><button id="undoScramble" class="icon-button" type="button" title="撤回打乱" aria-label="撤回打乱" disabled></button><button id="redoScramble" class="icon-button" type="button" title="反撤回打乱" aria-label="反撤回打乱" disabled></button><button id="clearScramble" class="icon-button" type="button" title="清空打乱" aria-label="清空打乱"></button><button id="copyScramble" class="icon-button copy-inline" type="button" title="复制打乱" aria-label="复制打乱"></button></div></div>
     <div class="row search-actions">
       <button id="random">WCA 随机</button>
       <button id="solve" class="primary">求解</button>
@@ -704,7 +713,7 @@
       <div class="field" id="preSolveField">
         <label>预解</label>
         <select id="xc">
-          <option value="0" selected>Cross</option>
+          <option value="0">Cross</option>
           <option value="marked0">Cross + 标态</option>
           <option value="1">XCross</option>
           <option value="marked">XCross + 标态</option>
@@ -712,7 +721,7 @@
           <option value="marked2">XXCross + 标态</option>
           <option value="3">XXXCross</option>
           <option value="4">XXXXCross</option>
-          <option value="any">自动比较（Cross/XC/XXC）</option>
+          <option value="any" selected>自动比较（Cross/XC/XXC）</option>
         </select>
       </div>
       <div class="field">
@@ -727,16 +736,8 @@
     <details class="field pre-solve-check" id="preSolveCheck">
       <summary>预解高级选项</summary>
       <div id="preFacesWrap" style="margin-top:8px">
-        <div class="field-heading"><span>预解转动限制（F2L / ZB 仍用全局）</span><label class="select-all"><input id="preFacesSame" type="checkbox" checked>同全局</label></div>
+        <div class="field-heading"><span>预解转动限制</span><label class="select-all"><input id="preFacesSame" type="checkbox" checked>同全局</label></div>
         <div class="chips" id="preFaces"></div>
-      </div>
-      <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
-        <div class="grid2" style="gap:6px">
-          <div class="field"><label>观察转体（如 x' z'）</label><input id="probeInspection" type="text" /></div>
-          <div class="field"><label>指定预解动作</label><input id="probeAlg" type="text" /></div>
-        </div>
-        <div class="row" style="margin-top:6px"><button id="probePreSolve" type="button">检查预解</button><button id="continuePreSolve" type="button">从此预解继续</button></div>
-        <div id="probeResult" class="legend" style="margin-top:6px;white-space:pre-line"></div>
       </div>
     </details>
 
@@ -759,7 +760,6 @@
   <section class="card solution-panel">
     <div class="solution-head">
       <h2>解法</h2>
-      <div class="result-actions"><button id="clearTask" class="mini" type="button" title="仅清空右侧计算结果，保留左侧参数">清空</button><button id="blindPractice" class="mini" type="button" title="遮住公式自行练习，点击步骤逐段揭晓" aria-pressed="false">盲练</button><button id="openCompare" class="mini" type="button" title="粘贴自己的复原步骤，诊断瓶颈并改道重算" aria-pressed="false">复盘对比</button><button id="copyResult" class="mini" type="button" disabled>复制解法</button><button id="exportResults" class="mini" type="button" disabled>导出结果</button><span class="history-action"><button id="restoreBest" class="mini" type="button" hidden>查看历史最佳</button></span></div>
     </div>
     <div class="solution-top">
       <div class="cube-col">
@@ -792,6 +792,7 @@
       </div>
       <div class="side-col">
         <div class="side-toolbar side-toolbar-top">
+          <div class="result-actions"><button id="clearTask" class="mini" type="button" title="仅清空右侧计算结果，保留左侧参数">清空</button><button id="blindPractice" class="mini" type="button" title="遮住公式自行练习，点击步骤逐段揭晓" aria-pressed="false">训练</button><button id="openCompare" class="mini" type="button" title="粘贴自己的复原步骤，诊断可优化阶段并分支求解" aria-pressed="false">复盘</button><button id="copyResult" class="mini" type="button" title="复制解法" disabled>复制</button><button id="exportResults" class="mini" type="button" title="导出结果" disabled>导出</button><span class="history-action"><button id="restoreBest" class="mini" type="button" title="历史最佳" hidden>历史最佳</button></span></div>
           <div id="resultColorFilter" class="result-color-filter" hidden><span class="result-color-label">解法底色</span><div id="resultColors" class="result-color-options" role="group" aria-label="切换解法底色"></div></div>
         </div>
         <div class="side-toolbar side-toolbar-stats">
@@ -799,7 +800,7 @@
             <div class="stat"><div class="k">HTM</div><div class="v" id="sTotal">–</div></div>
             <div class="stat"><div class="k">MCC</div><div class="v" id="sMcc">–</div></div>
           </div>
-          <div class="solution-navigation"><div id="solutionPosition" class="solution-position" aria-live="polite">暂无解法</div><div class="navigation-buttons"><button id="prevSolution" type="button" class="mini nav-arrow" title="上一解法" aria-label="上一解法" disabled>‹</button><button id="nextSolution" type="button" class="mini nav-arrow" title="下一解法" aria-label="下一解法" disabled>›</button></div></div>
+          <div class="solution-navigation"><div id="solutionPosition" class="solution-position" aria-live="polite">暂无解法</div><div class="navigation-buttons"><button id="undoSolution" type="button" class="mini nav-arrow" title="撤回至上一次解法" aria-label="撤回至上一次解法" disabled></button><button id="redoSolution" type="button" class="mini nav-arrow" title="反撤回解法" aria-label="反撤回解法" disabled></button><button id="prevSolution" type="button" class="mini nav-arrow" title="上一解法" aria-label="上一解法" disabled>‹</button><button id="nextSolution" type="button" class="mini nav-arrow" title="下一解法" aria-label="下一解法" disabled>›</button></div></div>
         </div>
         <div class="solution-details">
           <div id="steps" class="steps"><div class="empty">点「求解」开始。</div></div>
@@ -815,9 +816,9 @@
       <div id="solutions" class="solution-list" hidden role="listbox" aria-label="候选解法"></div>
     </div>
     <details class="compare-card" id="compareSolveWrap">
-      <summary>我的解法复盘诊断</summary>
+      <summary>个人解法复盘</summary>
       <div class="compare-body">
-        <textarea id="compareInput" rows="2" spellcheck="false" placeholder="粘贴你的复原步骤（支持 csTimer 复盘格式或纯公式，如 z2 R U' F ...）"></textarea>
+        <textarea id="compareInput" rows="3" spellcheck="false" placeholder="请在不同步骤之间换行，支持 // 备注，以及 X/x、R2 / R'2 / R2'、中文/全角引号、Rw'/r、无空格输入"></textarea>
         <div class="compare-controls">
           <button id="analyzeCompare" type="button" class="primary mini">分析复盘</button>
           <button id="clearCompare" type="button" class="mini">清空</button>

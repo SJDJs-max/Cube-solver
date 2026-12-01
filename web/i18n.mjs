@@ -4,7 +4,10 @@ const messages = {
   'Keyhole 预解':'Keyhole pre-solves','伪对预解':'Pseudo-pair pre-solve','短插入':'Short insert',
   '按预解分组':'Group by pre-solve','已保留解法':'Saved candidates','散点图':'Pareto chart','原分段':'Original stage',
   '聚焦':'Focus','阶段聚焦高亮：回放时淡化非当前阶段块':'Stage focus: dim unrelated pieces during playback',
-  '复盘对比':'Compare solve','我的解法复盘诊断':'Compare my solve','分析复盘':'Analyze solve','粘贴你的复原步骤（支持 csTimer 复盘格式或纯公式，如 z2 R U\' F ...）':'Paste your solve moves (supports csTimer recon or plain moves, e.g. z2 R U\' F ...)',
+  '训练':'Practice','盲练':'Practice','遮住公式自行练习，点击步骤逐段揭晓':'Hide moves for blind recall; click any step to reveal',
+  '复盘':'Review','复盘对比':'Review','个人解法复盘':'My solve review','我的解法复盘诊断':'My solve review','分析复盘':'Analyze solve','请在不同步骤之间换行，支持 // 备注，以及 X/x、R2 / R\'2 / R2\'、中文/全角引号、Rw\'/r、无空格输入':'Put each stage on a new line; supports // comments, X/x, R2 / R\'2 / R2\', smart quotes, Rw\'/r, and no-space moves',
+  '粘贴自己的复原步骤，诊断可优化阶段并分支求解':'Paste your solve to diagnose verified optimizations and branch from any stage',
+  '撤回打乱':'Undo scramble','反撤回打乱':'Redo scramble','撤回至上一次解法':'Undo to previous solution','反撤回解法':'Redo solution',
   '先归角':'Corner first','借空槽':'Use empty slot','连续入槽':'Chained insertions','提前归位':'Early realignment','末层缓存命中':'Last-layer cache hits','归位':'realign','表外候选':'Computed candidates','表内':'Library','表外':'Computed',
   '新分支':'Endgame probes','联合命中':'Joint-slot hits','淘汰分支':'Retired roots',
   '换手':'Regrips','宽层':'Wide moves','动作惩罚':'Ergonomic penalty','搜索预算已用尽，保留已找到的解法':'Search budget exhausted; discovered solutions retained',
@@ -24,7 +27,7 @@ const messages = {
   '预解动作':'Pre-solve moves','检查预解':'Check pre-solve','从此预解继续':'Continue from here','CFOP 扩展公式':'CFOP extensions',
   '搜索详情':'Search details','解法底色':'Cross color','切换解法底色':'Switch cross color',
   '底色':'Cross color','暂无解法':'No solution','上一解法':'Previous solution','下一解法':'Next solution',
-  '复制解法':'Copy solution','导出结果':'Export results','查看历史最佳':'Historical best','返回':'Back',
+  '复制':'Copy','导出':'Export','复制解法':'Copy solution','导出结果':'Export results','历史最佳':'Best','查看历史最佳':'Best','返回':'Back',
   '候选解法':'Candidates','方法':'Method','备注':'Notes','等价手法':'Equivalent executions',
   '前一步':'Previous','后一步':'Next','下一步':'Next','播放':'Play','已复制':'Copied',
   '观察转体':'Inspection','无需转体':'No regrip','复制观察转体':'Copy inspection','没有找到解。':'No solution found.',
@@ -108,13 +111,14 @@ export function installLanguageMenu() {
     observer.disconnect();
     const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
     while((node=walk.nextNode())) {
-      if(node.parentElement.closest('script,style,textarea,pre code')) continue;
+      if(node.parentElement.closest('script,style,textarea,pre code,.language-picker')) continue;
       const prior=sources.get(node),source=prior&&node.data===prior.rendered?prior.source:node.data;
       const rendered=language==='en'?english(source):source;
       if(node.data!==rendered)node.data=rendered;
       sources.set(node,{source,rendered});
     }
     for(const element of document.querySelectorAll('[title],[aria-label],[placeholder]')) {
+      if(element.closest('.language-picker')) continue;
       const prior=attributes.get(element)||{};
       for(const key of ['title','aria-label','placeholder'])if(element.hasAttribute(key)){
         const value=element.getAttribute(key),record=prior[key],source=record&&value===record.rendered?record.source:value;
@@ -131,6 +135,19 @@ export function installLanguageMenu() {
   const choose=next=>{
     language=next;document.documentElement.lang=language==='en'?'en':'zh-CN';
     localStorage.setItem('cube-language',language);
+    if(language==='zh'){
+      button.textContent='Language ▾';
+      menu.setAttribute('aria-label','Language');
+      const zhBtn=menu.querySelector('[data-language="zh"]'), enBtn=menu.querySelector('[data-language="en"]');
+      if(zhBtn) zhBtn.textContent='CHS';
+      if(enBtn) enBtn.textContent='ENG';
+    } else {
+      button.textContent='语言 ▾';
+      menu.setAttribute('aria-label','语言');
+      const zhBtn=menu.querySelector('[data-language="zh"]'), enBtn=menu.querySelector('[data-language="en"]');
+      if(zhBtn) zhBtn.textContent='中';
+      if(enBtn) enBtn.textContent='英';
+    }
     menu.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.language===language)));
     translate();close();
   };

@@ -4,6 +4,7 @@ const paths = {
   clear: '<path d="m15 3 6 6-11 11H5l-3-3L15 3Z M9 9l6 6 M10 20h11"/>',
   close: '<path d="M18 6 6 18 M6 6l12 12"/>',
   undo: '<path d="M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="m15 14 5-5-5-5 M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
   random: '<path d="M3 6h3c5 0 7 12 12 12h3 M17 14l4 4-4 4 M3 18h3c2 0 4-3 6-6s4-6 6-6h3 M17 2l4 4-4 4"/>',
   play: '<path d="m8 4 12 8-12 8V4Z"/>',
   pause: '<path d="M8 4v16 M16 4v16"/>',
@@ -19,6 +20,7 @@ const paths = {
   focus: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3 M12 19v3 M2 12h3 M19 12h3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/>',
   chart: '<path d="M3 3v18h18"/><circle cx="8" cy="15" r="1.7"/><circle cx="12.5" cy="11" r="1.7"/><circle cx="17.5" cy="7.5" r="1.7"/>',
   compare: '<path d="M4 7h8 M4 12h5 M4 17h8 M16 7l4 5-4 5"/>',
+  practice: '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94M2 2l20 20"/>',
   moon: '<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M5 19l1.5-1.5 M17.5 6.5 19 5"/>',
 };

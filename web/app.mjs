@@ -1,14 +1,13 @@
 import * as C from '../src/cube.mjs';
 import * as S from '../src/solver.mjs';
-import { inspectPreSolve } from '../src/presearch.mjs';
-import { validateResult, compareResults, allowedAlgorithm, isPseudoPreSolve } from '../src/search-task.mjs';
+import { validateResult, compareResults, isPseudoPreSolve } from '../src/search-task.mjs';
 import { searchProfile } from '../src/search-profiles.mjs';
 import { formatSolutionText } from './solution-text.mjs';
 import { COLORS, COLOR_CN, faceletColors, faceletPieceKeys, viewAt, completedSlots } from './cube-view.mjs';
 import { presentResult, rankByColor, resultType, resultNotes, solutionRows, inspectionEase } from './result-view.mjs';
 import { computeStageFocus } from './stage-focus.mjs';
 import { renderParetoChart } from './pareto-view.mjs';
-import { analyzeUserSolve, renderCompareReport } from './solve-compare.mjs';
+import { parseUserSolveTokens, analyzeUserSolve, renderCompareReport } from './solve-compare.mjs';
 import { buttonContent } from './ui-icons.mjs';
 import { english, installLanguageMenu, sourceText } from './i18n.mjs';
 import { SearchPool } from './search-pool.mjs';
@@ -86,7 +85,7 @@ function historyForUI() {
 function refreshHistory() {
   const entry = historyForUI();
   $('restoreBest').hidden = !entry && !historyReturnView;
-  setAction('restoreBest', historyReturnView ? '返回' : '查看历史最佳', historyReturnView ? 'back' : 'history');
+  setAction('restoreBest', historyReturnView ? '返回' : '历史最佳', historyReturnView ? 'back' : 'history');
   $('restoreBest').disabled = !!activeSearch;
 }
 function rememberResults(scramble, color, opts, list) {
@@ -117,18 +116,94 @@ let activeKey = null;
 let resultColor = null;
 const selectedByColor = new Map();
 let historyReturnView = null;
+const solutionUndoStack = [];
+const solutionRedoStack = [];
+let solutionUndoScramble = '';
+function refreshUndoSolutionButton() {
+  const undoBtn = $('undoSolution');
+  const redoBtn = $('redoSolution');
+  if (undoBtn) undoBtn.disabled = !(solutionUndoStack.length > 0 && !activeSearch);
+  if (redoBtn) redoBtn.disabled = !(solutionRedoStack.length > 0 && !activeSearch);
+}
+function captureSolutionSnapshot() {
+  return {
+    scramble: normalizedScramble(),
+    candidates: candidates.slice(),
+    activeKey,
+    result: lastResult,
+    step: +$('stepRange').value,
+    resultColor,
+    selections: [...selectedByColor],
+    timestamp: twistyTimestamp,
+    move: playbackMove,
+    view: twistyView,
+    status: sourceText($('status')),
+    emptySteps: $('steps').innerHTML,
+    solutionsOpen: !$('solutions').hidden,
+    scrollTop: $('solutions').scrollTop,
+    equivalentsOpen: $('equivalentsWrap').open,
+  };
+}
+function pushSolutionUndo() {
+  if (!lastResult) return;
+  const sc = normalizedScramble();
+  if (solutionUndoScramble && solutionUndoScramble !== sc) solutionUndoStack.length = 0;
+  solutionUndoScramble = sc;
+  solutionRedoStack.length = 0;
+  solutionUndoStack.push(captureSolutionSnapshot());
+  if (solutionUndoStack.length > 15) solutionUndoStack.shift();
+  refreshUndoSolutionButton();
+}
+function restoreSolutionSnapshot(saved) {
+  candidates = saved.candidates;
+  activeKey = saved.activeKey;
+  resultColor = saved.resultColor;
+  selectedByColor.clear();
+  for (const [color, key] of saved.selections) selectedByColor.set(color, key);
+  updateCandidates();
+  if (saved.result) {
+    paint(saved.result, 0);
+    showPlaybackMove(saved.move ?? saved.step);
+    if (twistyView === '3d') refreshTwisty().then(() => {
+      if (lastResult !== saved.result) return;
+      if (saved.view === '3d') twisty.timestamp = saved.timestamp;
+      else seekTwistyMove(saved.move ?? saved.step);
+    });
+  } else {
+    lastResult = null; $('steps').innerHTML = saved.emptySteps;
+    $('sTotal').textContent = '–'; $('sMcc').textContent = '–'; $('sliderWrap').style.display = 'none';
+    $('copyResult').disabled = true; $('exportResults').disabled = true;
+    renderEquivalents(null); refreshHistory();
+    const view = stateAt(normalizedScramble(), [], 0, ''); renderNet(view.st, view.centers);
+    $('stageMarkers').replaceChildren();
+    if (twisty) refreshTwisty(); updatePlaybackButtons();
+    refreshSolutionNavigation();
+  }
+  collapseSolutions(); if (saved.solutionsOpen) $('solutionsToggle').click();
+  $('solutions').scrollTop = saved.scrollTop;
+  $('equivalentsWrap').open = saved.equivalentsOpen;
+  $('status').textContent = saved.status;
+  refreshUndoSolutionButton();
+}
 let scrambleRevision = 0;
 const scrambleHistory = [];
+const scrambleRedo = [];
 let lastScrambleValue = '';
-function pushScrambleHistory(value) {
+function pushScrambleHistory(value, clearRedo = true) {
   const s = String(value || '').trim().replace(/\s+/g, ' ');
   if (!s) return;
   if (scrambleHistory.at(-1) !== s) scrambleHistory.push(s);
   if (scrambleHistory.length > 50) scrambleHistory.shift();
+  if (clearRedo) scrambleRedo.length = 0;
 }
 function canUndoScramble() {
   const cur = normalizedScramble();
   for (let i = scrambleHistory.length - 1; i >= 0; i--) if (scrambleHistory[i] !== cur) return true;
+  return false;
+}
+function canRedoScramble() {
+  const cur = normalizedScramble();
+  for (let i = scrambleRedo.length - 1; i >= 0; i--) if (scrambleRedo[i] !== cur) return true;
   return false;
 }
 function refreshScrambleTools() {
@@ -136,6 +211,7 @@ function refreshScrambleTools() {
   $('copyScramble').disabled = !hasScramble;
   $('clearScramble').disabled = !hasScramble;
   $('undoScramble').disabled = !canUndoScramble();
+  if ($('redoScramble')) $('redoScramble').disabled = !canRedoScramble();
 }
 
 function setAction(id, text, name) { buttonContent($(id), text, name); }
@@ -164,9 +240,18 @@ function visibleCandidates() {
   return [...seen.values()].sort((a,b)=>compareResults(a.result,b.result,opts.objective));
 }
 function activeCandidate() { return visibleCandidates().find(c=>c.key===activeKey)||visibleCandidates()[0]; }
+function syncResultActionsDock() {
+  const actions = document.querySelector('.result-actions');
+  const head = document.querySelector('.solution-head');
+  const topSlot = document.querySelector('.side-toolbar-top');
+  if (!actions || !head || !topSlot) return;
+  const target = candidates.length > 0 ? head : topSlot;
+  if (actions.parentElement !== target) target.appendChild(actions);
+}
 function refreshResultColors() {
   const filter=$('resultColorFilter'), box=$('resultColors');
   filter.hidden=!candidates.length;
+  syncResultActionsDock();
   const colors=[...new Set([...selectedColors(),...candidates.map(c=>c.result.color)])];
   const signature=JSON.stringify([resultColor,colors.map(color=>[color,candidates.filter(c=>c.result.color===color).length])]);
   if(box.dataset.signature===signature) return;
@@ -217,7 +302,7 @@ function appendCopy(row,text,label) {
 }
 function appendBranch(row, res, rows, rowIndex, stage) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'icon-button branch-inline';
-  b.title = b.ariaLabel = `从此步（${stage} 后）换路线重算`; buttonContent(b, '', 'branch');
+  b.title = b.ariaLabel = `从此步（${stage} 后）分支求解`; buttonContent(b, '', 'branch');
   b.onclick = e => {
     e.stopPropagation();
     if (!['f2l', 'full'].includes($('target').value)) return;
@@ -232,8 +317,6 @@ function appendBranch(row, res, rows, rowIndex, stage) {
       alg: r.logicalAlg ?? r.alg,
     }));
     const prefixAlg = prefixRows.map(r => r.alg).filter(Boolean).join(' ');
-    $('probeInspection').value = res.inspection || '';
-    $('probeAlg').value = prefixAlg;
     run(false, { inspection: res.inspection || '', alg: prefixAlg, steps: prefixSteps, color: res.color });
   };
   row.querySelector('.len').appendChild(b);
@@ -440,7 +523,13 @@ let playback2dTimer = null, playbackSpeed = 1;
 let highlightedMove = -1, highlightedToken = null, highlightedStep = null;
 const twistyAlg = () => !lastResult ? '' : [lastResult.inspection, ...lastResult.steps.map(s => s.alg)].filter(Boolean).join(' ');
 const playbackTokens = () => twistyAlg().split(/\s+/).filter(Boolean);
-const normalizedScramble = () => $('scramble').value.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' ');
+const normalizedScramble = () => {
+  const raw = $('scramble').value.trim();
+  if (!raw) return '';
+  const parsed = parseUserSolveTokens(raw);
+  if (parsed.tokens.length && !parsed.invalid.length) return parsed.tokens.join(' ');
+  return raw.split(/\s+/).filter(Boolean).map(t => t.replace(/[’‘′＇`]/g, "'").replace(/２/g, '2').replace(/(?:2'|'2)$/, '2')).join(' ');
+};
 const inspectionMoves = r => (r?.inspection||'').split(/\s+/).filter(Boolean).length;
 function renderStageMarkers(rows) {
   const box = $('stageMarkers'); box.replaceChildren();
@@ -698,6 +787,7 @@ function paint(res, dt) {
   $('copyResult').disabled = !res; $('exportResults').disabled = !res;
   renderEquivalents(res); refreshHistory();
   refreshSolutionNavigation();
+  syncResultActionsDock();
   if (!res) {
     $('status').innerHTML = '<span class="err">没找到符合条件的解（可加底色、提高强度或放宽限制）。</span>';
     $('sTotal').textContent = '–'; $('sMcc').textContent = '–';
@@ -793,13 +883,15 @@ async function run(deep, preSolveInput = null) {
   }
   if (deep) return runContinuous();
   if (SEARCH_ENGINE==='legacy' && Object.hasOwn(PRE_TARGETS, $('target').value)) return runPreSolve();
-  const sc = $('scramble').value.trim().replace(/\s+/g, ' ');
+  const sc = normalizedScramble();
   if (!sc) return;
   const colors = preSolveInput?.color ? [preSolveInput.color] : selectedColors();
   if (!colors.length) { $('status').textContent = '请选择至少一个底色。'; return; }
+  pushSolutionUndo();
   pausePlayback(); historyReturnView = null;
   const search = { worker: acquireSolverWorker(), deep, cancelled: false, resolve: null };
   activeSearch = search;
+  refreshUndoSolutionButton();
   $('solve').disabled = deep;
   setAction('solve',deep?'求解':'停止',deep?'search':'stop');
   $('deep').disabled = !deep;
@@ -838,7 +930,7 @@ async function run(deep, preSolveInput = null) {
     $('preDiagnostics').textContent = diagnosticLines.slice(-12).join('\n');
   };
   const incorporate = (results, color, opts) => {
-    if (search.cancelled || $('scramble').value.trim().replace(/\s+/g, ' ') !== sc) return;
+    if (search.cancelled || normalizedScramble() !== sc) return;
     rememberResults(sc, color, opts, results || []);
     const incoming=(results||[]).map(r=>({...r,color,target:opts.target,objective:opts.objective}));
     // A later message can add equivalent executions to an unchanged primary
@@ -875,8 +967,9 @@ async function run(deep, preSolveInput = null) {
     $('deep').disabled = false;
     setAction('deep','极限','spark');
     refreshHistory();
+    refreshUndoSolutionButton();
   }
-  if ($('scramble').value.trim().replace(/\s+/g, ' ') !== sc) return;
+  if (normalizedScramble() !== sc) return;
   if ((best || !search.cancelled) && !search.selectionPinned) paint(best, Math.round(performance.now() - t0));
   else $('status').textContent = search.cancelled?'已停止':'搜索结束';
   if (search.cancelled && !error) {
@@ -890,10 +983,12 @@ async function run(deep, preSolveInput = null) {
 async function runContinuous() {
   const scramble = normalizedScramble(), colors = selectedColors(), opts = optsFromUI();
   if (!scramble || !colors.length) { $('status').textContent = '请输入打乱并选择底色。'; return; }
+  pushSolutionUndo();
   pausePlayback(); historyReturnView = null;
   const search = { worker: acquireSolverWorker(), deep: true,
     cancelled: false, paused: false, resolve: null, diagnostics: [], elapsedMs: 0 };
-  activeSearch = search; candidates = []; activeKey = null; lastResult = null;
+  activeSearch = search;
+  refreshUndoSolutionButton(); candidates = []; activeKey = null; lastResult = null;
   updateCandidates(); collapseSolutions();
   $('solve').disabled = true; setAction('deep','停止','stop');
   $('continuousControls').hidden = false; $('pauseSearch').disabled = false; setAction('pauseSearch','暂停','pause');
@@ -965,6 +1060,7 @@ async function runContinuous() {
     if (activeSearch === search) activeSearch = null;
     $('solve').disabled = false; setAction('deep','极限','spark'); $('continuousControls').hidden = true;
     refreshHistory();
+    refreshUndoSolutionButton();
   }
   if (normalizedScramble() !== scramble) return;
   if (error) $('status').textContent = `搜索出错：${error}`;
@@ -1198,7 +1294,7 @@ function chips(box, items, defaults) {
       label.classList.toggle('on', e.target.checked);
       if (box.id === 'colors') syncColorSelection();
       if (box.id === 'faces') syncFaceSelection();
-      if (box.id === 'preFaces') syncPreFaceSelection(true);
+      if (box.id === 'preFaces') syncPreFaceSelection('chip');
     };
     box.appendChild(label);
   }
@@ -1243,8 +1339,14 @@ function syncScramblePreview() {
   $('preDiagnostics').textContent = '';
   $('searchProgress').textContent = ''; $('equivalentsWrap').hidden = true;
   $('copyResult').disabled = true; $('exportResults').disabled = true; refreshHistory();
-  refreshScrambleTools(); refreshSolutionNavigation();
+  refreshScrambleTools(); refreshSolutionNavigation(); syncResultActionsDock();
   const scramble = normalizedScramble();
+  if (solutionUndoScramble && solutionUndoScramble !== scramble) {
+    solutionUndoStack.length = 0;
+    solutionRedoStack.length = 0;
+    solutionUndoScramble = '';
+  }
+  refreshUndoSolutionButton();
   const valid = scramble.split(' ').filter(Boolean).every(t => C.MOVES.has(t));
   if (valid) $('scramble').removeAttribute('aria-invalid');
   else $('scramble').setAttribute('aria-invalid', 'true');
@@ -1287,10 +1389,10 @@ $('colorsAll').onchange=()=>{
   syncColorSelection(); refreshHistory();
 };
 syncColorSelection();
-function syncPreFaceSelection(fromUser = false) {
+function syncPreFaceSelection(mode = 'sync') {
   const globalChecked = new Set([...$('faces').querySelectorAll('input:checked')].map(i => i.value));
   const inputs = [...$('preFaces').querySelectorAll('input')];
-  if (!fromUser && $('preFacesSame').checked) {
+  if (mode === 'sync' && $('preFacesSame').checked) {
     for (const i of inputs) i.checked = globalChecked.has(i.value);
   }
   for (const i of inputs) {
@@ -1301,7 +1403,7 @@ function syncPreFaceSelection(fromUser = false) {
     i.closest('.chip').style.opacity = allowedGlobally ? '' : '0.35';
   }
   const excluded = [...globalChecked].filter(f => !inputs.find(i => i.value === f)?.checked);
-  if (fromUser) $('preFacesSame').checked = excluded.length === 0;
+  if (mode === 'chip') $('preFacesSame').checked = excluded.length === 0;
   const badge = $('preFacesBadge');
   if (badge) {
     if ($('preFacesSame').checked || excluded.length === 0) badge.textContent = '同全局';
@@ -1313,11 +1415,11 @@ function syncFaceSelection() {
   const inputs=[...$('faces').querySelectorAll('input')], count=inputs.filter(i=>i.checked).length;
   $('facesAll').checked=count===inputs.length; $('facesAll').indeterminate=count>0&&count<inputs.length;
   inputs.forEach(i=>i.closest('.chip').classList.toggle('on',i.checked));
-  syncPreFaceSelection(false);
+  syncPreFaceSelection('sync');
 }
 $('preFacesSame').onchange = () => {
-  if ($('preFacesSame').checked) syncPreFaceSelection(false);
-  else syncPreFaceSelection(true);
+  if ($('preFacesSame').checked) syncPreFaceSelection('sync');
+  else syncPreFaceSelection('manual');
   refreshHistory();
 };
 $('facesAll').onchange=()=>{
@@ -1339,11 +1441,14 @@ $('theme').onclick = () => {
   localStorage.setItem('zb-theme', t);
   refreshThemeButton();
 };
-for(const [id,name] of Object.entries({random:'random',solve:'search',deep:'spark',pauseSearch:'pause',copyResult:'copy',exportResults:'export',restoreBest:'history',clearTask:'clear',stageFocus:'focus',openCompare:'compare',probePreSolve:'check',continuePreSolve:'play'})) {
+for(const [id,name] of Object.entries({random:'random',solve:'search',deep:'spark',pauseSearch:'pause',copyResult:'copy',exportResults:'export',restoreBest:'history',clearTask:'clear',blindPractice:'practice',stageFocus:'focus',openCompare:'compare'})) {
   setAction(id,$(id).textContent.trim(),name);
 }
+setAction('undoSolution','','undo');
+setAction('redoSolution','','redo');
 setAction('prevSolution','','previous'); setAction('nextSolution','','next');
 buttonContent($('undoScramble'),'','undo');
+buttonContent($('redoScramble'),'','redo');
 buttonContent($('clearScramble'),'','close');
 buttonContent($('copyScramble'),'','copy');
 lastScrambleValue = normalizedScramble();
@@ -1356,6 +1461,22 @@ $('undoScramble').onclick=()=>{
     if (candidate && candidate !== cur) { target = candidate; break; }
   }
   if (!target) { refreshScrambleTools(); return; }
+  if (cur && scrambleRedo.at(-1) !== cur) scrambleRedo.push(cur);
+  if (scrambleRedo.length > 50) scrambleRedo.shift();
+  $('scramble').value = target;
+  lastScrambleValue = target;
+  syncScramblePreview();
+  $('scramble').focus();
+};
+$('redoScramble').onclick=()=>{
+  const cur = normalizedScramble();
+  let target = '';
+  while (scrambleRedo.length) {
+    const candidate = scrambleRedo.pop();
+    if (candidate && candidate !== cur) { target = candidate; break; }
+  }
+  if (!target) { refreshScrambleTools(); return; }
+  if (cur) pushScrambleHistory(cur, false);
   $('scramble').value = target;
   lastScrambleValue = target;
   syncScramblePreview();
@@ -1370,7 +1491,28 @@ $('clearScramble').onclick=()=>{
 };
 $('copyScramble').onclick=()=>copyText($('copyScramble'),normalizedScramble(),true);
 $('clearTask').onclick=()=>{
+  pushSolutionUndo();
   retainedResults.clear(); syncScramblePreview(); $('status').textContent='已清空结果';
+};
+$('undoSolution').onclick=()=>{
+  if (activeSearch || !solutionUndoStack.length) return;
+  pausePlayback();
+  historyReturnView = null;
+  const saved = solutionUndoStack.pop();
+  if (!saved) return;
+  solutionRedoStack.push(captureSolutionSnapshot());
+  if (solutionRedoStack.length > 15) solutionRedoStack.shift();
+  restoreSolutionSnapshot(saved);
+};
+$('redoSolution').onclick=()=>{
+  if (activeSearch || !solutionRedoStack.length) return;
+  pausePlayback();
+  historyReturnView = null;
+  const saved = solutionRedoStack.pop();
+  if (!saved) return;
+  solutionUndoStack.push(captureSolutionSnapshot());
+  if (solutionUndoStack.length > 15) solutionUndoStack.shift();
+  restoreSolutionSnapshot(saved);
 };
 function navigateSolution(direction) {
   const group=visibleCandidates(),index=group.findIndex(c=>c.key===activeKey),next=group[index+direction];
@@ -1408,8 +1550,6 @@ const runCompareAnalysis=()=>{
     if(!['f2l','full'].includes($('target').value) || (branchInput.pairs >= 4 && $('target').value === 'f2l')){
       $('target').value='full'; $('target').dispatchEvent(new Event('change'));
     }
-    $('probeInspection').value=branchInput.inspection||'';
-    $('probeAlg').value=branchInput.alg||'';
     run(false,branchInput);
   },document.documentElement.lang||'zh');
 };
@@ -1477,24 +1617,7 @@ function refreshTargetControls() {
 $('target').onchange=refreshTargetControls;
 $('target').onchange();
 document.querySelector('main > .card').addEventListener('change', () => {syncColorSelection();syncFaceSelection();refreshHistory();});
-$('probePreSolve').onclick = () => {
-  try {
-    const colors = selectedColors();
-    if (!colors.length) throw new Error('请选择至少一个底色');
-    $('probeResult').textContent = colors.map(color => {
-      const result = inspectPreSolve($('scramble').value, $('probeInspection').value, $('probeAlg').value, color);
-      if (!allowedAlgorithm($('probeAlg').value.trim().split(/\s+/).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' '), preFacesSet() ?? facesSet())) throw new Error('预解包含未勾选的转动');
-      const moves = result.wideOrSlice.length ? `；宽层／中层：${result.wideOrSlice.join(' ')}` : '';
-      return `${COLOR_CN[color]}底：${result.htm} HTM，Cross ${result.cross ? '完成' : '未完成'}，已完成 ${result.pairs.length} 组${result.pairs.length ? '（' + result.pairs.join('、') + '）' : ''}${moves}`;
-    }).join('\n');
-  } catch (error) { $('probeResult').textContent = `检查失败：${error.message}`; }
-};
 $('mode').onchange = () => { $('cfopExtensions').hidden = $('target').value!=='full' || $('mode').value === 'zb'; };
-$('continuePreSolve').onclick = () => {
-  if (!['f2l', 'full'].includes($('target').value)) { $('probeResult').textContent = '请选择 F2L 或完整复原后继续。'; return; }
-  if (SEARCH_ENGINE === 'legacy') { $('probeResult').textContent = '从指定预解继续需要使用新版搜索。'; return; }
-  run(false, { inspection: $('probeInspection').value.trim(), alg: $('probeAlg').value.trim() });
-};
 export function searchSnapshot() { return { engine: SEARCH_ENGINE, running: !!activeSearch, paused: !!activeSearch?.paused, diagnostics: activeSearch?.diagnostics || [], cpuGuard: activeSearch?.cpuGuard || null, results: candidates.map(c => c.result), viewColor:resultColor,visibleResults:visibleCandidates().map(c=>c.result),selected:lastResult }; }
 function refreshStatusTone() {
   const text = sourceText($('status'));
@@ -1516,7 +1639,7 @@ function decorateColorText(container) {
     fragment.appendChild(document.createTextNode(node.textContent.slice(offset))); node.replaceWith(fragment);
   }
 }
-for(const id of ['status','probeResult','preDiagnostics']) new MutationObserver(()=>{
+for(const id of ['status','preDiagnostics']) new MutationObserver(()=>{
   if(id==='status') refreshStatusTone(); decorateColorText($(id));
 }).observe($(id),{childList:true,characterData:true,subtree:true});
 updatePlaybackButtons();

@@ -6,7 +6,7 @@ import '../web/vendor/algSpeed.js';
 import { solveTargetAware } from '../src/search-planner.mjs';
 import { validateResult, allowedAlgorithm, tokensOf, isRotation } from '../src/search-task.mjs';
 import { correctCenterOrientation } from '../src/centers.mjs';
-import { analyzeUserSolve } from '../web/solve-compare.mjs';
+import { parseUserSolveTokens, analyzeUserSolve } from '../web/solve-compare.mjs';
 
 const raw = JSON.parse(fs.readFileSync(new URL('../web/public/data.json', import.meta.url), 'utf8'));
 raw.cfop = JSON.parse(fs.readFileSync(new URL('../web/public/cfop.json', import.meta.url), 'utf8'));
@@ -244,6 +244,88 @@ assert.ok(crossStage.stage.endsWith('Cross'), `expected Cross stage, got ${cross
     }
   }
   console.log(`PASS Case 8: Multi-scramble/color/mode stress test (${checkedBranches} adversarial branch points solved & verified)`);
+}
+
+// Case 9: Flexible manual input parsing (XYZ case-insensitive, R'2/R2', Chinese quotes, Rw, continuous no-space)
+{
+  const p1 = parseUserSolveTokens("X2 Y' Z2 R'2 U2’ R‘ F′ Rw' u’2");
+  assert.deepEqual(p1.invalid, []);
+  assert.deepEqual(p1.tokens, ['x2', "y'", 'z2', 'R2', 'U2', "R'", "F'", "r'", 'u2']);
+
+  const p2 = parseUserSolveTokens("Z2RUR'U'R'FR2'U'R'U'RUR'F'");
+  assert.deepEqual(p2.invalid, []);
+  assert.deepEqual(p2.tokens, ['z2', 'R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"]);
+
+  const p3 = parseUserSolveTokens("R U // comment\nX'Y2rU’r' BADTOKEN");
+  assert.deepEqual(p3.tokens, ['R', 'U', "x'", 'y2', 'r', "U'", "r'"]);
+  assert.deepEqual(p3.invalid, ['BADTOKEN']);
+  console.log('PASS Case 9: Flexible manual input parser (XYZ, R\'2, Chinese quotes, continuous no-space)');
+}
+
+// Case 10: Verified-only optimizable badge (never false-positive on optimal Cross / F2L)
+{
+  // Build a real 0-pair Cross scramble (all 4 F2L slots broken: FR, FL, BL, BR)
+  const f2lSc = "R U R' U L' U' L U L U L' U R' U' R D2";
+  // Optimal 1-move Cross ("D2") has 0 pairs solved
+  const optCross = analyzeUserSolve(f2lSc, "D2");
+  assert.ok(optCross.ok && optCross.stages[0].stage === 'Cross' && optCross.stages[0].pairs === 0);
+  assert.equal(optCross.stages[0].optimizable, false, 'Optimal 1-move Cross must NOT be flagged optimizable');
+
+  // Suboptimal 3-move Cross ("U U' D2") when 1-move Cross exists
+  const subCross = analyzeUserSolve(f2lSc, "U U' D2");
+  assert.ok(subCross.ok && subCross.stages[0].stage === 'Cross' && subCross.stages[0].pairs === 0);
+  assert.equal(subCross.stages[0].optimizable, true, 'Suboptimal Cross must be flagged optimizable');
+  assert.equal(subCross.stages[0].optMinHtm, 1, 'Cross optMinHtm should be exact 1');
+
+  // Optimal 3-move F2L vs suboptimal 5-move F2L
+  const pairSc = "R U' R' F'";
+  const optPair = analyzeUserSolve(pairSc, "F R U R'");
+  assert.ok(optPair.ok && optPair.solved);
+  assert.equal(optPair.stages[1].optimizable, false, 'Optimal 3-move F2L must NOT be flagged optimizable');
+  const subPair = analyzeUserSolve(pairSc, "F U U' R U R'");
+  assert.ok(subPair.ok && subPair.solved);
+  assert.equal(subPair.stages[1].optimizable, true, 'Suboptimal 5-move F2L must be flagged optimizable');
+  assert.equal(subPair.stages[1].optMinHtm, 3, 'F2L optMinHtm should be verified 3');
+  console.log('PASS Case 10: Verified-only optimizable badge (zero false positives, exact savings)');
+}
+
+// Case 11: Comment-priority stage splitting (//, /, \\, \) + wide-move Cross color detection
+{
+  // Reconstruct an annotated solve with //, /, \, \\ comments
+  const annotatedText = [
+    `${analysis.inspection || 'y'} //inspection`,
+    ...analysis.stages.map((s, i) => {
+      const delims = ['//', '/', '\\', '\\\\'];
+      const labels = ['cross', '1st pair', '2nd pair', '3rd pair', 'zbls', 'zbll'];
+      return `${s.alg} ${delims[i % delims.length]} ${labels[i] || `step${i}`}`;
+    }),
+  ].join('\n');
+  const an = analyzeUserSolve(SCRAMBLE, annotatedText);
+  assert.ok(an.ok && an.solved, 'Annotated solve should parse as solved');
+  assert.equal(an.stages.length, analysis.stages.length, 'Should preserve exact annotated stage count');
+  assert.equal(an.stages[0].stage, 'cross', 'First stage label should use user comment');
+  if (an.stages.length > 1) assert.equal(an.stages[1].stage, '1st pair', 'Second stage label should use user comment');
+  assert.equal(an.stages[0].canBranch, true, 'Annotated Cross stage should be branchable');
+
+  // Single-line '/' move separator
+  const inlineSlash = analysis.stages.map(s => s.alg).join(' / ');
+  const anInline = analyzeUserSolve(SCRAMBLE, `${analysis.inspection} ${inlineSlash}`.trim());
+  assert.ok(anInline.ok && anInline.solved, 'Inline / separated solve should parse as solved');
+  assert.equal(anInline.stages.length, analysis.stages.length, 'Inline / should split into exact stage count');
+
+  // Wide-move Cross that shifts bottom center (like x2 y' + ... r ... //cross)
+  // Start with solved cube, apply inverse of (x2 y' + r + R U R') so scramble is valid
+  const wideSolve = "x2 y' //inspection\nr //cross\nR U R' //1st pair";
+  const wideScramble = C.invertAlg("x2 y' r R U R'");
+  // Note: invertAlg may include rotations, so build equivalent pure face scramble
+  const wideFaceSc = "B' U' B L' B' L"; // simple test: do y' + r' -> color changes on D
+  const wideAn = analyzeUserSolve("R U' R' r'", "r //cross\nR U R' //last pair");
+  assert.ok(wideAn.ok && wideAn.solved, 'Wide-move annotated cross should be solved');
+  assert.equal(wideAn.stages.length, 2);
+  assert.equal(wideAn.stages[0].stage, 'cross');
+  assert.equal(wideAn.stages[1].stage, 'last pair');
+  assert.equal(wideAn.stages[0].canBranch, true, 'Wide-move cross stage should detect true bottom color & allow branching');
+  console.log('PASS Case 11: Comment-priority stage splitting (//, /, \\\\, \\) & wide-move cross color detection');
 }
 
 console.log('ALL COMPARE-BRANCH TESTS PASSED');
