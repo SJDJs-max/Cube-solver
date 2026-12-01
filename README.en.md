@@ -1,33 +1,48 @@
 # Rubik's Cube Solver (ZB / CFOP)
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) | **English** | **Live Demo (GitHub Pages)**: https://sjdjs-max.github.io/Cube-solver/
 
-A local 3×3×3 Rubik's Cube solver with complete **ZB** and **CFOP** routes, plus partial targets such as Cross / XCross / XXCross / XXXC / XXXXC / F2L. Formula data, cubing.js, and the 3D viewer assets are bundled locally: the first page load and solving do not require internet access.
+A 3×3×3 Rubik's Cube solver supporting both offline local execution and online GitHub Pages access, with complete **ZB** and **CFOP** routes plus partial targets such as Cross / XCross / XXCross / XXXC / XXXXC / F2L. Formula data, cubing.js, 3D viewer assets, and zero-dependency WebAssembly kernels are bundled in the repository: running locally requires no internet access.
 
 Highlights:
 
 - Multiple cross colors, 24 inspection orientations, face / wide / slice move sets, and an execution-rotation limit;
-- Target-aware pre-solve search (Cross, XCross, XXCross, XXXC, XXXXC, plus “+ Free pair” insertions, secondary deep keyhole pre-solve continuation, and 2-pair 4-piece joint pruning tables);
-- F2L library plus on-the-fly computed macros, empty-slot / multi-slot insertions, and beam search;
+- Target-aware pre-solve search (Cross, XCross, XXCross, XXXC, XXXXC, plus “+ Free pair” insertions, secondary deep keyhole pre-solve continuation, 2-pair 4-piece joint pruning tables, and Extreme-mode full-scramble NISS pseudo-block presolve);
+- F2L library plus on-the-fly computed macros, empty-slot / 2-slot multislotting insertions, and EO-aware diversity beam search;
 - ZB route: F2L → ZBLS (table + computed fallback) → ZBLL / LL skip;
 - CFOP route: OLL / PLL, with optional COLL, OLLCP, 1LLL, and OLS (VLS / WV / SV / CLS);
 - Computed OLS search outside the supplied formula sheet with an LL-Skip Hunter; an OLS can skip the last layer entirely;
-- 24-frame orbit-aware wide / slice last-slot IDA\* and a 4-move reverse solved-ball direct-to-solved search;
+- Dual zero-dependency WebAssembly IDA\* kernels (`ida-kernel.wasm` & `presearch-kernel.wasm`, with transparent JS fallback), 24-frame orbit-aware wide / slice last-slot IDA\*, and a 4-move reverse solved-ball direct-to-solved search;
+- Unified post-cross Execution DP: jointly optimizes 4-state yaw, LL table variants, and cross-stage boundary cancellations to improve MCC ergonomics without hurting HTM;
 - Continuous Extreme mode with pause/resume, including an experimental “non-table ZBLS + shorter ZB suffix” total-move search in Extreme ZB mode;
 - Adaptive multi-core parallelism and runtime CPU protection: zero-copy `SharedArrayBuffer` pruning table sharing, IndexedDB table persistence for fast reloads, and event-loop / background-tab throttling (with `?workers=N` override);
-- HTM / MCC objectives, candidate deduplication, equivalent-execution expansion, per-color ranking, inspection ease scoring, blind practice mode (blurred steps revealed on click), copy / export / historical best.
+- Interactive workspace: HTM / MCC dual objectives, **Pareto scatter plot** (`HTM × MCC × Inspection Ease`), **Compare My Solve** diagnostics, **2D / 3D Stage Focus stickering**, step-level re-solve branching, equivalent-execution expansion, inspection ease scoring, blind practice mode, and export / historical best.
 
 > Search is **budgeted heuristic search**, not an exhaustive enumeration of the 3×3 state space. “No solution” means “not found within the current scope/budget”, not “mathematically impossible”. Different parameters produce different results; see [Parameters and result differences](#parameters-and-result-differences-important).
 
 ## Quick start
 
-### Requirements
+### Option 1: Open online (no install)
+
+Visit the live GitHub Pages deployment directly:
+
+```text
+https://sjdjs-max.github.io/Cube-solver/
+```
+
+- Automatically deployed via `.github/workflows/pages.yml` and hosted free on GitHub Pages;
+- Includes a root-scoped `coi-sw.js` Service Worker that injects `COOP` / `COEP` headers over HTTPS so `SharedArrayBuffer` multi-core search works online too (automatically falling back to non-SAB mode if unsupported);
+- The first visit downloads the bundled formula tables and builds pruning tables (slightly slower on cold start), then persists them in IndexedDB so subsequent reloads are fast.
+
+### Option 2: Run locally (offline & fastest cold start)
+
+#### Requirements
 
 - Node.js 18 or newer (the project uses only Node built-ins; **no `npm install` required**).
 - Optional: Chrome, only for browser UI tests.
 - Runtime formula tables, cubing.js, and three.js are already in `web/public` and `web/vendor`.
 
-### Run
+#### Run
 
 From the project root, either:
 
@@ -46,8 +61,6 @@ http://127.0.0.1:8787/web/
 On Windows you can also double-click `启动求解器.bat`.
 
 `web/serve.mjs` serves the project root as the static site and sends `COOP` / `COEP` headers to enable zero-copy `SharedArrayBuffer` pruning table sharing across workers. Solving and Extreme search run in adaptive background workers (with pruning tables cached in IndexedDB after initial build); click “Stop” to cancel, and already-found candidates are retained. You can override the worker count via `?workers=N`.
-
-> For pure static hosting such as GitHub Pages, verify that `.mjs` MIME types and module workers load correctly first. If the host does not send `COOP` / `COEP` headers, the solver automatically falls back to a lower-concurrency non-SAB mode. The most reliable and fastest way to run the app is still `node web/serve.mjs . 8787`.
 
 ## UI configuration
 
@@ -107,6 +120,10 @@ On Windows you can also double-click `启动求解器.bat`.
 
 - HTM / MCC, solution index, and previous / next navigation;
 - “Copy solution”, “Export results”, “Historical best”, and “Practice” (blurs step algorithms until clicked for blind recall drills);
+- **Pareto scatter plot (`Scatter`)**: interactive SVG chart of `HTM × MCC × Inspection Ease` with automatic outlier cropping (`Focus frontier` / `Show all`) and quick-jump anchor chips (`Shortest` / `★ Balanced` / `Smoothest`);
+- **Compare My Solve (`Compare`)**: paste plain moves or csTimer reconstruction comments to auto-detect cross color & stage boundaries, highlight bottleneck stages against the solver, and branch directly via one-click re-solve from any stage;
+- **2D / 3D Stage Focus (`Focus`)**: dims stickers outside the active playback stage across all six cross colors;
+- **Step-level re-solve branching**: branch and re-solve from any intermediate step in the solution list;
 - Inspection row tooltip displays an **inspection ease score** (0–100 with easy / medium / hard rating);
 - Search progress bar reports active worker count and adaptive guard status (throttled / background power-saving);
 - Results grouped by cross color, each group ranked from 1; rows show index / HTM / MCC / method / notes;
@@ -265,13 +282,14 @@ No dependencies to install. Run directly:
 # Core regression
 npm test
 
-# Phase 2 features, core engine tests, and retained candidates on the classic cases
+# Phase 2 features, v0.5.0 upgrades (dual WASM kernels / Execution DP / Multislotting / NISS / UI models), and retained candidates on classic cases
 npm run test:next
 npm run test:slots
 npm run test:presolve-keyhole
 npm run test:cpu
 npm run test:boundary
 npm run test:wide
+npm run test:v05
 npm run test:retention
 
 # Include eight fixed WCA scrambles under the same time budget, each in a fresh process
@@ -327,28 +345,33 @@ Runtime needs only:
 - `data/tables/`: ZBLL / ZBLS intermediate tables read by audits such as `audit-zbls-samples`;
 - `resorce/` contains raw third-party formula material (docx / xlsx / SCDB) and is only needed to rebuild the CFOP table; normal runs use the generated `web/public/cfop.json`.
 
-Rebuild order (requires the corresponding `data/` / `resorce/` originals):
+Rebuild order (requires the corresponding `data/` / `resorce/` originals; WASM kernels rebuild independently with zero dependencies):
 
 ```powershell
+node tools/build-wasm.mjs          # or npm run build:wasm -> src/wasm/*.wasm
 node tools/build-tables.mjs
 node tools/build-demo-data.mjs
 node tools/build-cfop-tables.mjs
 ```
 
-Normal runs and tests use the generated `web/public/data.json` / `cfop.json` and do not depend on those raw paths.
+Normal runs and tests use the generated `web/public/data.json`, `cfop.json`, and `src/wasm/*.wasm` and do not depend on those raw paths.
 
 ## Project layout
 
 ```text
 .
-├─ web/                 Web entry, workers, 2D/3D viewer, runtime data and vendor
+├─ index.html           GitHub Pages root entry (redirects to ./web/)
+├─ coi-sw.js            HTTPS COOP/COEP Service Worker (enables SharedArrayBuffer)
+├─ .github/workflows/   GitHub Pages auto-deploy workflow (pages.yml)
+├─ web/                 Web entry, workers, 2D/3D viewer, Pareto/Compare/Focus modules, runtime data and vendor
 │  ├─ index.html
 │  ├─ app.mjs
 │  ├─ solver-worker.mjs
 │  ├─ public/           data.json / cfop.json / WCA pools
 │  └─ vendor/           cubing / three / algSpeed
-├─ src/                 Cube model, solver core, target search, continuous search
-├─ tools/               Tests, build, audit, benchmark, and diagnostic scripts
+├─ src/                 Cube model, solver core, Execution DP, NISS, Endgame Service, target & continuous search
+│  └─ wasm/             Zero-dependency WebAssembly IDA* kernels (ida-kernel.wasm / presearch-kernel.wasm)
+├─ tools/               Tests, WASM/data builds, audit, benchmark, and diagnostic scripts
 ├─ data/                Formula sources, intermediate tables, regression cases
 ├─ docs/                Implementation reports, history, and verification notes
 ├─ README.md

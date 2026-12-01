@@ -1,33 +1,48 @@
 # 魔方求解器（ZB / CFOP）
 
-**简体中文** | [English](README.en.md)
+**简体中文** | [English](README.en.md) | **在线体验（GitHub Pages）**：https://sjdjs-max.github.io/Cube-solver/
 
-一个本地运行的 3×3×3 魔方求解器，支持 **ZB** 与 **CFOP** 两条完整路线，也支持只求 Cross / XCross / XXCross / XXXC / XXXXC / F2L 等部分目标。公式数据、cubing.js 和 3D 展示资源都在项目内，首次打开和求解不需要联网。
+一个支持本地离线与 GitHub Pages 在线运行的 3×3×3 魔方求解器，提供 **ZB** 与 **CFOP** 两条完整路线，也支持只求 Cross / XCross / XXCross / XXXC / XXXXC / F2L 等部分目标。公式数据、cubing.js、3D 展示资源与零依赖 WebAssembly 内核均内置在项目内，本地启动无需联网。
 
 主要能力：
 
 - 多底色、24 种观察朝向、面转 / 宽层 / 中层动作集合、执行转体上限；
-- 目标感知的预解搜索（Cross、XCross、XXCross、XXXC、XXXXC，以及“+标态”自由 pair 插入、Keyhole 预搜索二次深度延续与 2-Pair 联合剪枝表）；
-- F2L 库 + 现场计算的短宏、空槽 / 多槽插入、束搜索；
+- 目标感知的预解搜索（Cross、XCross、XXCross、XXXC、XXXXC，以及“+标态”自由 pair 插入、Keyhole 预搜索二次深度延续、2-Pair 联合剪枝表与极限模式全局 NISS 伪块预解）；
+- F2L 库 + 现场计算的短宏、空槽 / 双槽多槽插入（Multislotting）、EO 感知多样性束搜索；
 - ZB 路线：F2L → ZBLS（表内公式 + 计算兜底）→ ZBLL / LL skip；
 - CFOP 路线：OLL / PLL，可选 COLL、OLLCP、1LLL、OLS（VLS / WV / SV / CLS）；
 - CFOP 的 OLS 支持表外现场搜索与 LL-Skip Hunter，可能出现 OLS 后直接跳 LL；
-- 24 朝向轨道感知（Orbit-Aware）宽层 / 中层末槽 IDA\* 与 4 步反向还原球直达搜索；
+- 双零依赖 WebAssembly IDA\* 加速内核（`ida-kernel.wasm` 与 `presearch-kernel.wasm`，支持透明 JS 回退）、24 朝向轨道感知宽层 / 中层末槽 IDA\* 与 4 步反向还原球直达搜索；
+- 统一后十字执行动态规划（Execution DP）：联合优化 4 朝向转体、LL 公式变体与跨阶段同面抵消，在保持 HTM 的前提下显著改善 MCC 手感；
 - 极限模式持续搜索，支持暂停 / 继续，并在 ZB 极限模式中尝试“表外 ZBLS + 更短 ZB 后缀”的总步数搜索；
 - 自适应多核并行与 CPU 运行时保护：`SharedArrayBuffer` 零拷贝剪枝表共享、IndexedDB 本地持久化秒开、事件循环负载/后台标签页自动降频保护（支持 `?workers=N` 手动覆写）；
-- HTM / MCC 两种排序目标，候选去重、等价手法展开、按底色排行、观察容易度评分、盲练模式（遮罩点击揭示）、复制 / 导出 / 历史最佳。
+- 交互式工作台：HTM / MCC 双目标排序、**Pareto 散点图**（`HTM × MCC × 观察容易度`）、**我的解法复盘诊断**（Compare My Solve）、**2D / 3D 阶段聚焦贴纸**、单步改道重算、等价手法展开、观察容易度评分、盲练模式与导出 / 历史最佳。
 
 > 搜索是**有预算的启发式搜索**，不是穷举 3×3 状态空间。找不到解表示“当前范围 / 预算内没找到”，不表示数学上无解；不同参数会得到不同结果，见[参数与结果差异](#参数与结果差异重要)。
 
 ## 快速开始
 
-### 环境要求
+### 方式一：在线直接访问（免安装）
+
+直接打开 GitHub Pages 托管地址：
+
+```text
+https://sjdjs-max.github.io/Cube-solver/
+```
+
+- 通过 `.github/workflows/pages.yml` 自动部署，长期免费可用；
+- 内置 `coi-sw.js`（Cross-Origin Isolation Service Worker），在 HTTPS 下自动注入 `COOP` / `COEP` 响应头以开启 `SharedArrayBuffer` 多核共享（不支持时自动降级为非 SAB 模式）；
+- 首次访问会加载本地公式表并初始化剪枝表（稍慢属正常现象），完成后自动写入浏览器 IndexedDB 缓存，后续刷新即可秒开。
+
+### 方式二：本地运行（离线 & 最快冷启动）
+
+#### 环境要求
 
 - Node.js 18 或以上（项目只使用 Node 内置模块，**不需要 `npm install`**）。
 - 可选：Chrome，仅用于运行浏览器界面测试。
 - 本地公式表、cubing.js、three.js 均已在 `web/public` 与 `web/vendor` 内。
 
-### 启动
+#### 启动
 
 在项目根目录任选一种：
 
@@ -46,8 +61,6 @@ http://127.0.0.1:8787/web/
 Windows 也可以双击 `启动求解器.bat`。
 
 `web/serve.mjs` 会以项目根目录为静态站点根，并附带 `COOP` / `COEP` 响应头以开启 `SharedArrayBuffer` 多核零拷贝共享；普通求解与极限搜索在后台多 Worker 中运行（首次建表后自动写入 IndexedDB 缓存），点击“停止”可中止，已找到的候选会保留。可通过 URL 参数 `?workers=N` 手动指定并发线程数。
-
-> 如果部署到 GitHub Pages 等纯静态托管，请先确认 `.mjs` 的 MIME 类型和 module worker 能正常加载；若托管环境未提供 `COOP` / `COEP` 响应头，求解器会自动安全降级为低并发非 SAB 模式运行。最稳妥且性能最佳的方式仍是本地运行 `node web/serve.mjs . 8787`。
 
 ## 界面配置
 
@@ -104,12 +117,16 @@ Windows 也可以双击 `启动求解器.bat`。
 
 - HTM / MCC、解法序号与前 / 后切换；
 - “复制解法”“导出结果”“查看历史最佳”“盲练”（开启后遮罩每步公式，点击单步再揭示，便于记忆复盘）；
+- **Pareto 散点图（`散点图`）**：以交互式 SVG 展示候选的 `HTM × MCC × 观察容易度` 帕累托前沿，支持自动离群裁剪（`聚焦前沿` / `显示全部`）与顶部快捷锚点（`最短步` / `★ 均衡` / `最顺手`）；
+- **我的解法复盘诊断（`复盘`）**：粘贴纯公式或 csTimer 复盘注释，自动识别底色与各阶段拆分、标出步数/手感瓶颈，对比求解器差距，支持一键`从此改道重算`；
+- **2D / 3D 阶段聚焦（`聚焦`）**：开启后按当前播放阶段淡化无关块贴纸（支持全部六种底色），直观聚焦当前正在完成的 Cross / F2L / LL 块；
+- **单步改道重算**：任意步骤均支持“从此步换路线重算”，从该中间局面继续探索其他路线；
 - 观察行悬停提示展示**观察容易度评分**（0–100 分与 `易观察` / `中等` / `偏难` 标签）；
 - 搜索进度条实时显示当前线程数与自适应保护状态（负载保护 / 后台节能）；
 - 按底色分组，每组从 1 排名；候选行显示序号 / HTM / MCC / 方法 / 备注；
 - 备注会根据实际局面标注：`LL skip`、`OLL skip`、`PLL skip`、`F2L skip`、`多组入槽`、`标态`、`OLS`、`ZBLS` 等；
 - 同一物理方案只显示一条主条目，最多展开 3 种等价手法；切换等价手法会重新验证动作集合、转体上限和局面；
-- 支持 2D / 3D 播放、单步前后、进度条阶段跳转、逐行复制、主题切换和中英文菜单。
+- 支持 2D / 3D 播放、单步前后、进度条阶段跳转、逐行复制、浅色 / 深色主题切换和中英文菜单。
 
 ## 求解器功能详解
 
@@ -270,13 +287,14 @@ CFOP 勾选 **OLS** 后也会尝试伪 OLS。生成器在还原真实 D 层后�
 # 快速核心回归
 npm test
 
-# 阶段二功能、新增核心引擎测试与经典案例候选保留
+# 阶段二功能、v0.5.0 升级（双 WASM 内核 / Execution DP / Multislotting / NISS / 前端三功能）与经典案例候选保留
 npm run test:next
 npm run test:slots
 npm run test:presolve-keyhole
 npm run test:cpu
 npm run test:boundary
 npm run test:wide
+npm run test:v05
 npm run test:retention
 
 # 加上 8 组固定 WCA 打乱的同预算对照，每例在独立进程中运行
@@ -332,28 +350,33 @@ node tools/test-known-best-browser.mjs white-f2l-14
 - `data/tables/`：ZBLL / ZBLS 中间表，`audit-zbls-samples` 等审计脚本会读取；
 - `resorce/` 是原始第三方公式资料（docx / xlsx / SCDB 等），仅重建 CFOP 表时需要；普通运行使用已生成的 `web/public/cfop.json`。
 
-重建顺序（需要对应的 `data/` / `resorce/` 原始资料）：
+重建顺序（需要对应的 `data/` / `resorce/` 原始资料；WASM 内核可独立零依赖重建）：
 
 ```powershell
+node tools/build-wasm.mjs          # 或 npm run build:wasm，生成 src/wasm/*.wasm
 node tools/build-tables.mjs
 node tools/build-demo-data.mjs
 node tools/build-cfop-tables.mjs
 ```
 
-普通运行和测试使用已经生成的 `web/public/data.json` / `cfop.json`，不依赖上述原始路径。
+普通运行和测试使用已经生成的 `web/public/data.json`、`cfop.json` 与 `src/wasm/*.wasm`，不依赖上述原始路径。
 
 ## 项目结构
 
 ```text
 .
-├─ web/                 网页入口、worker、2D/3D 展示、运行时公式与 vendor
+├─ index.html           GitHub Pages 根入口（重定向至 ./web/）
+├─ coi-sw.js            HTTPS 下的 COOP/COEP Service Worker（开启 SharedArrayBuffer）
+├─ .github/workflows/   GitHub Pages 自动部署工作流（pages.yml）
+├─ web/                 网页入口、worker、2D/3D 展示、Pareto/复盘/聚焦模块、运行时公式与 vendor
 │  ├─ index.html
 │  ├─ app.mjs
 │  ├─ solver-worker.mjs
 │  ├─ public/           data.json / cfop.json / WCA 池
 │  └─ vendor/           cubing / three / algSpeed
-├─ src/                 魔方模型、求解内核、目标搜索、连续搜索
-├─ tools/               测试、构建、审计、基准与诊断脚本
+├─ src/                 魔方模型、求解内核、Execution DP、NISS、Endgame Service、目标/连续搜索
+│  └─ wasm/             零依赖 WebAssembly IDA* 内核（ida-kernel.wasm / presearch-kernel.wasm）
+├─ tools/               测试、WASM/数据构建、审计、基准与诊断脚本
 ├─ data/                公式源、中间表、回归样本
 ├─ docs/                实施报告、历史记录与验证说明
 ├─ README.md
