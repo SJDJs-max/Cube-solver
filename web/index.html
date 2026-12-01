@@ -828,6 +828,27 @@
   </section>
 </main>
 
+<script>
+  // Enable SharedArrayBuffer on static HTTPS hosts (e.g. GitHub Pages) via COOP/COEP SW.
+  if (location.protocol === 'https:' && !window.crossOriginIsolated && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('../coi-sw.js').then(reg => {
+      if (reg.active && !navigator.serviceWorker.controller && !sessionStorage.getItem('coi-reloaded')) {
+        sessionStorage.setItem('coi-reloaded', '1');
+        location.reload();
+      } else {
+        reg.addEventListener('updatefound', () => {
+          const sw = reg.installing;
+          sw?.addEventListener('statechange', () => {
+            if (sw.state === 'activated' && !window.crossOriginIsolated && !sessionStorage.getItem('coi-reloaded')) {
+              sessionStorage.setItem('coi-reloaded', '1');
+              location.reload();
+            }
+          });
+        });
+      }
+    }).catch(() => {});
+  }
+</script>
 <script type="importmap">
   { "imports": { "three/": "./vendor/three/" } }
 </script>
