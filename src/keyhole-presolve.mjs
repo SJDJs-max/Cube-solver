@@ -1,7 +1,7 @@
 import * as C from './cube.mjs';
 import * as S from './solver.mjs';
 import { COLOR_ROT, ORIENTATIONS, YAW_FRAMES, executionAutomaton, executionVariants, simplifyRotation } from './orientation.mjs';
-import { D_TURNS, SLOT_PIECES, allowedAlgorithm, crossSolved, pairStateIndex, popcount, preSolveTechnique, solvedMask, tokensOf, topEdgesOriented, topOriented } from './search-task.mjs';
+import { D_TURNS, SLOT_PIECES, allowedAlgorithm, crossSolved, effectivePreFaces, pairStateIndex, popcount, preSolveTechnique, solvedMask, tokensOf, topEdgesOriented, topOriented } from './search-task.mjs';
 import { joinStageTurns, logicalSteps } from './stage-boundaries.mjs';
 import { shortPairTriggers } from './slot-search.mjs';
 
@@ -41,8 +41,9 @@ function preSteps(k,head,insert,correction,technique,mask) {
 // The regular face cursor can therefore use its Cross PDB and a 576-entry
 // corner/edge table. Only successful prefixes need full-cube executions.
 export function createKeyholePreSolveSearch(canonical,tables,task) {
+  const preFaces=effectivePreFaces(task);
   const ks=task.xcross===-1?[1,2]:[task.xcross];
-  if (task.preSolveInput || !ks.some(k=>k===1||k===2) || (task.faces && !task.faces.has('D'))) return null;
+  if (task.preSolveInput || !ks.some(k=>k===1||k===2) || (preFaces && !preFaces.has('D'))) return null;
   const initial=popcount(solvedMask(canonical));
   if (crossSolved(canonical) && (initial===4 || (task.target==='cross' && initial>=Math.max(...ks)+Number(!!task.xcrossMarked)))) return null;
   const maxDepth=Math.min(task.preMaxDepth,task.maxHtm||Infinity);
@@ -51,8 +52,8 @@ export function createKeyholePreSolveSearch(canonical,tables,task) {
     return {...pattern,st,lower:S.crossDist(st)};
   });
   let views=allViews, extreme=false;
-  const restricted=task.faces && ![...'URFDLB'].every(f=>task.faces.has(f));
-  const automaton=restricted?executionAutomaton(task.faces):{};
+  const restricted=preFaces && ![...'URFDLB'].every(f=>preFaces.has(f));
+  const automaton=restricted?executionAutomaton(preFaces):{};
   const waiting=new Map(), seen=new Set(), active=[], tails=[], beams=[];
   const stats={nodes:0,checkpoints:0,constructions:0,published:0,refinedRoots:0,refineMs:0,ms:0};
   let level=-1, jobs=[], tick=0;
@@ -117,7 +118,7 @@ export function createKeyholePreSolveSearch(canonical,tables,task) {
 
   function* executions(plan) {
     const {k,entry,mask,correction,technique}=plan;
-    const variants=executionVariants(plan.head,task.faces);
+    const variants=executionVariants(plan.head,preFaces);
     const groups=[];
     for (const post of ['',...(entry.post?[entry.post]:[])]) {
       const insert=[entry.alg,post].filter(Boolean).join(' ');
@@ -127,7 +128,7 @@ export function createKeyholePreSolveSearch(canonical,tables,task) {
         const yaw=YAW_FRAMES.indexOf(ORIENTATIONS[v.endFrame]);
         if (yaw<0) continue;
         const local=S.conjAlg(tokensOf(insert),(4-yaw)%4).join(' ');
-        if (!allowedAlgorithm(local,task.faces)) continue;
+        if (!allowedAlgorithm(local,preFaces)) continue;
         const steps=preSteps(k,v.alg,local,correction,technique,mask);
         const joined=joinStageTurns(steps), htm=lengthOf(joined||steps);
         if (htm>maxDepth) continue;
@@ -162,7 +163,7 @@ export function createKeyholePreSolveSearch(canonical,tables,task) {
           const st=u?C.applyAlg(C.cloneState(node.st),u):node.st;
           for (const t of shortPairTriggers(st,node.mask)) {
             const alg=[u,t.alg].filter(Boolean).join(' ');
-            if (!allowedAlgorithm(alg,task.faces)) continue;
+            if (!allowedAlgorithm(alg,preFaces)) continue;
             const end=S.applyTokens(C.cloneState(st),t.moves), mask=solvedMask(end);
             const terminal=mask===15, full=terminal && task.target==='full';
             if (full && mode==='zb' && !topEdgesOriented(end)) continue;

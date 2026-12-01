@@ -4,7 +4,7 @@ import { createPreSolveCursor, preSolveLowerBound } from './presearch-ida.mjs';
 import { preSolveBranches, slotCombinations } from './search-planner.mjs';
 import { centerFrameAfter } from './centers.mjs';
 import { COLOR_ROT, ORIENTATIONS, reframeState, simplifyRotation, orientationIndex, executionVariants, executionAutomaton, rotatedExecutions, sameEndExecutions } from './orientation.mjs';
-import { normalizeTask, tokensOf, isRotation, solvedMask, crossSolved, popcount, validateResult, compareResults } from './search-task.mjs';
+import { normalizeTask, effectivePreFaces, tokensOf, isRotation, solvedMask, crossSolved, popcount, validateResult, compareResults } from './search-task.mjs';
 import { searchProfile } from './search-profiles.mjs';
 import { representativeMoveSubsets } from './search-portfolio.mjs';
 import { logicalSteps } from './stage-boundaries.mjs';
@@ -19,8 +19,9 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
   const profile = searchProfile(options.effort || 3);
   const began = performance.now(), canonical = reframeState(C.applyAlg(C.solvedState(), scramble), COLOR_ROT[color]);
   S.buildCrossTable(); for (let s = 0; s < 4; s++) S.pairDistTable(s);
-  const moves = [...C.MOVES.keys()].filter(t => !isRotation(t) && (!task.faces || task.faces.has(t[0])));
-  const automaton = executionAutomaton(task.faces), branches = preSolveBranches(task);
+  const preFaces = effectivePreFaces(task);
+  const moves = [...C.MOVES.keys()].filter(t => !isRotation(t) && (!preFaces || preFaces.has(t[0])));
+  const automaton = executionAutomaton(preFaces), branches = preSolveBranches(task);
   const ks = [...new Set(branches.map(b => b.k))], modes = task.target === 'full' && task.mode === 'auto' ? ['zb', 'cfop'] : [task.mode === 'cfop' ? 'cfop' : 'zb'];
   const inherited = options.normalState;
   const jobs = [], queued = [], active = [], contexts = new Map(), closed = new Map();
@@ -128,6 +129,7 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
     revision++;
     if (!previousBest || compareResults(results[0], previousBest, task.objective) < 0) stats.lastImprovementMs = Math.round(performance.now() - began);
     bestControl.bestHtm = results.length >= task.resultCount ? results[task.resultCount - 1].htm : Infinity;
+    bestControl.leadHtm = results[0]?.htm ?? Infinity;
     options.onCandidate?.(candidate);
     if (extreme && refine && results[0]===candidate && (!previousBest || compareResults(candidate,previousBest,task.objective)<0)) {
       const cross=candidate.steps[0];
@@ -136,7 +138,7 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
         if (!leadingGrips.has(key)) {
           const frame=orientationIndex(C.invertAlg(COLOR_ROT[color])+' '+candidate.inspection);
           if (leadingGrips.size>=64) leadingGrips.delete(leadingGrips.keys().next().value);
-          leadingGrips.set(key,sameEndExecutions(alg,frame,task.faces));
+          leadingGrips.set(key,sameEndExecutions(alg,frame,preFaces));
         }
         for (const grip of leadingGrips.get(key)) {
           const inspection=simplifyRotation(COLOR_ROT[color]+' '+ORIENTATIONS[grip.initialFrame]);
@@ -146,6 +148,7 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
       }
       const lead=results[0];
       for (const better of S.regrippedFinishes(lead,task)) accept({...lead,...better,equivalents:[]},null,lead.mode,false);
+      for (const variant of S.yawExecutionVariants(lead,task,tables)) accept({...lead,...variant,equivalents:[]},null,lead.mode,false);
     }
   };
   const estimate = root => {
@@ -220,11 +223,11 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
     const lower = preSolveLowerBound(canonical, { k, slots, moves });
     for (let depth = lower + 1; depth <= maxDepth; depth++) jobs.push({ family: 'extended-face', k, slots, depth, frame: 0, cursor: null, complete: false, extended: true });
   }
-  if(!task.preSolveInput) for(const faces of representativeMoveSubsets(task.faces)) for(const k of ks) for(const slots of slotCombinations(k)) {
+  if(!task.preSolveInput) for(const faces of representativeMoveSubsets(preFaces)) for(const k of ks) for(const slots of slotCombinations(k)) {
     const lower=preSolveLowerBound(canonical,{k,slots,moves});
     for(let depth=lower;depth<=maxDepth;depth++)jobs.push({family:'subset-face',k,slots,depth,frame:0,faces,automaton:executionAutomaton(faces),cursor:null,complete:false});
   }
-  const asymmetric=task.faces && ['URFDLB','urfdlb','MES'].some(set=>[...set].some(f=>task.faces.has(f)) && [...set].some(f=>!task.faces.has(f)));
+  const asymmetric=preFaces && ['URFDLB','urfdlb','MES'].some(set=>[...set].some(f=>preFaces.has(f)) && [...set].some(f=>!preFaces.has(f)));
   if (!task.preSolveInput && task.maxRot > 0 && (asymmetric || task.objective==='mcc')) {
     for (const k of ks) for (const slots of slotCombinations(k)) {
       const lower = preSolveLowerBound(canonical,{k,slots,moves:S.FACE_TOKENS});
@@ -441,7 +444,7 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
       const wide = family === wideJobs;
       const next = family[(wide ? wideJobIndex++ : jobIndex++) % family.length];
       if (next.complete) continue;
-      if(next.family==='rotation' && S.ALL_FACES.every(f=>!task.faces||task.faces.has(f)) && workMs<15000) {
+      if(next.family==='rotation' && S.ALL_FACES.every(f=>!preFaces||preFaces.has(f)) && workMs<15000) {
         laterRotation ||= next;
         continue;
       }
@@ -458,7 +461,7 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
       pairPairBounds: face && (extreme || job.k >= 3),
       ...(face && job.family !== 'rotation' ? job.automaton||automaton : {}) });
     const part = job.cursor.step(options.rootQuantum ?? 2048, r => {
-      if (face) for (const v of (job.family==='rotation'?rotatedExecutions:executionVariants)(r.moves.join(' '), job.faces||task.faces)) {
+      if (face) for (const v of (job.family==='rotation'?rotatedExecutions:executionVariants)(r.moves.join(' '), job.faces||preFaces)) {
         addRoot(v.alg, reframeState(r.normalizedState, ORIENTATIONS[v.endFrame]),
           simplifyRotation([COLOR_ROT[color], ORIENTATIONS[v.initialFrame]].filter(Boolean).join(' ')), job.k, v.endFrame,
           job.family==='rotation'?'internal-rotation':'continuous-face');
@@ -514,6 +517,16 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
     snapshot() {
       stats.ms = Math.round(workMs);
       if(rankedRevision!==revision || rankedCount!==task.resultCount){
+        if (task.target !== 'cross') {
+          const topSlice = results.slice(0, Math.min(results.length, Math.max(task.resultCount, 8)));
+          for (const cand of topSlice) {
+            if (cand._yawOpt) continue;
+            cand._yawOpt = true;
+            for (const variant of S.yawExecutionVariants(cand, task, tables)) {
+              accept({ ...cand, ...variant, equivalents: [] }, null, cand.mode, false);
+            }
+          }
+        }
         ranked=S.deduplicateSolutions(scramble,results,task.resultCount).map(r=>({...r,equivalents:r.equivalents?.slice()}));
         rankedCount=task.resultCount;rankedRevision=revision;
       }
@@ -554,6 +567,7 @@ export function createTargetSearch(scramble, tables, color, options = {}) {
     setResultCount(count) {
       task.resultCount = Math.max(1, Math.min(50, Number(count) || 1));
       bestControl.bestHtm = results.length >= task.resultCount ? results[task.resultCount - 1].htm : Infinity;
+    bestControl.leadHtm = results[0]?.htm ?? Infinity;
     },
     setMemoryControl(shared) {
       if ((memoryControl.labelRecords || 0) !== 0) throw new Error('cannot transfer active label ownership');

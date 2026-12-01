@@ -6,6 +6,8 @@ import * as C from './cube.mjs';
 import { centersAfter } from './centers.mjs';
 import { DOWN_FRAMES } from './orientation.mjs';
 import { crossSolved, solvedMask, topEdgesOriented, topOriented } from './search-task.mjs';
+import { runWideIdaWasm, isWasmReady } from './wasm-ida.mjs';
+export { isWasmReady };
 
 const CROSS_EDGES = [C.EDGE.DR, C.EDGE.DF, C.EDGE.DL, C.EDGE.DB];
 const SLOTS = [
@@ -374,14 +376,34 @@ export function searchWideLastSlot(st, opts = {}) {
   const initCo = needCo ? coIndexOf(st) : 0;
   const movePath = new Uint8Array(maxS);
 
-  // Open-addressed dead-end table (65,536 slots, zero GC)
-  const DEAD_SIZE = 1 << 16, DEAD_MASK = DEAD_SIZE - 1;
-  const deadHash = new Uint32Array(DEAD_SIZE);
-  const deadMeta = new Uint32Array(DEAD_SIZE); // (rem << 16) | (orb << 11) | (eo & 2047)
-
   const hits = [];
   const seenHits = new Set();
   let nodes = 0, stopped = false;
+
+  const verifyHit = (g, orb, hasWide, pathArr) => {
+    const cur = C.cloneState(st);
+    const toks = new Array(g);
+    for (let i = 0; i < g; i++) {
+      const mi = pathArr[i];
+      C.applyMove(cur, info.moves[mi]);
+      toks[i] = tokens[mi];
+    }
+    const endFrame = info.reached[orb];
+    const fix = ORI_INV_MOVES[endFrame];
+    for (let i = 0; i < fix.length; i++) C.applyMove(cur, fix[i]);
+    if (crossSolved(cur) && solvedMask(cur) === 15 && topEdgesOriented(cur) && (!needCo || topOriented(cur))) {
+      const alg = toks.join(' ');
+      if (!seenHits.has(alg)) {
+        seenHits.add(alg);
+        const llSkip = C.isSolved(cur) || ['U', "U'", 'U2'].some(u => C.isSolved(C.applyAlg(C.cloneState(cur), u)));
+        const hit = { alg, endState: cur, endFrame, htm: g, llSkip, hasWide: !!hasWide };
+        hits.push(hit);
+        if (opts.onHit?.(hit) === true || hits.length >= maxHits) stopped = true;
+      }
+      return stopped ? 3 : 1;
+    }
+    return 0;
+  };
 
   const hOf = (off, eo, co, orb) => {
     let h = eoDist[eo * orbitCount + orb];
@@ -397,81 +419,84 @@ export function searchWideLastSlot(st, opts = {}) {
     return h;
   };
 
-  const dfs = (g, limit, orb, eo, co, prevIdx, hasWide) => {
-    if (stopped) return false;
-    nodes++;
-    if ((nodes & 2047) === 0 && (nodes >= nodeLimit || performance.now() >= deadline)) {
-      stopped = true; return false;
-    }
-    const off = g * 12;
-    const rem = limit - g;
-    const h = hOf(off, eo, co, orb);
-    if (h > rem) return false;
-    if (h === 0) {
-      if (g === limit && (!requireWide || hasWide) && (goalOrbitMask & (1 << orb))) {
-        const cur = C.cloneState(st);
-        const toks = new Array(g);
-        for (let i = 0; i < g; i++) {
-          const mi = movePath[i];
-          C.applyMove(cur, info.moves[mi]);
-          toks[i] = tokens[mi];
-        }
-        const endFrame = info.reached[orb];
-        const fix = ORI_INV_MOVES[endFrame];
-        for (let i = 0; i < fix.length; i++) C.applyMove(cur, fix[i]);
-        if (crossSolved(cur) && solvedMask(cur) === 15 && topEdgesOriented(cur) && (!needCo || topOriented(cur))) {
-          const alg = toks.join(' ');
-          if (!seenHits.has(alg)) {
-            seenHits.add(alg);
-            const llSkip = C.isSolved(cur) || ['U', "U'", 'U2'].some(u => C.isSolved(C.applyAlg(C.cloneState(cur), u)));
-            const hit = { alg, endState: cur, endFrame, htm: g, llSkip, hasWide: !!hasWide };
-            hits.push(hit);
-            if (opts.onHit?.(hit) === true || hits.length >= maxHits) stopped = true;
-          }
-          return true;
-        }
-      }
-      if (g === limit) return false;
-    }
-    if (g >= limit) return false;
-
-    // Dead-end memoization check (for remaining >= 2)
-    let deadSlot = -1, dHash = 0, dMeta = 0;
-    if (rem >= 2 && (!requireWide || hasWide)) {
-      dHash = hashNode(sCoords, off, eo, co, orb, needCo);
-      dMeta = ((rem & 15) << 16) | ((orb & 31) << 11) | (eo & 2047);
-      deadSlot = (dHash ^ (dMeta * 31)) & DEAD_MASK;
-      if (deadHash[deadSlot] === dHash && deadMeta[deadSlot] === dMeta) return false;
-    }
-
-    let foundAny = false;
-    const skipOff = prevIdx * NM, edgeOff = orb * NM, nextOff = off + 12;
-    for (let i = 0; i < NM; i++) {
-      if (skipTbl[skipOff + i]) continue;
-      const eid = edgeEffectId[edgeOff + i];
-      const nextOrb = edgeNextOrbit[edgeOff + i];
-      const nextEo = eoMove[eid * 2048 + eo];
-      const nextCo = needCo ? coMove[eid * 2187 + co] : 0;
-      const eidOff = eid * 24;
-      for (let p = 0; p < 12; p++) sCoords[nextOff + p] = pieceStepFlat[p][eidOff + sCoords[off + p]];
-      movePath[g] = i;
-      if (dfs(g + 1, limit, nextOrb, nextEo, nextCo, i, hasWide | isWideMove[i])) foundAny = true;
-      if (stopped) return foundAny;
-    }
-    if (!foundAny && deadSlot >= 0) {
-      deadHash[deadSlot] = dHash;
-      deadMeta[deadSlot] = dMeta;
-    }
-    return foundAny;
-  };
-
   const h0 = hOf(0, initEo, initCo, 0);
   if (h0 <= maxDepth) {
-    for (let d = Math.max(minDepth, h0); d <= maxDepth && !stopped; d++) {
+    const startDepth = Math.max(minDepth, h0);
+    // Fast linear-memory WebAssembly kernel (transparently falls back to JS if unavailable)
+    if (!opts.forceJs && isWasmReady() && maxDepth <= 14) {
+      const wasmRes = runWideIdaWasm(info, {
+        initCoords: sCoords,
+        initEo,
+        initCo,
+        isWideMove,
+        minDepth: startDepth,
+        maxDepth,
+        nodeLimit,
+        needCo,
+        requireWide,
+        verifyHit,
+        deadline,
+      });
+      if (wasmRes) return { hits, nodes: wasmRes.nodes, backend: 'wasm' };
+    }
+
+    // Pure JS fallback (identical semantics & node count)
+    const DEAD_SIZE = 1 << 16, DEAD_MASK = DEAD_SIZE - 1;
+    const deadHash = new Uint32Array(DEAD_SIZE);
+    const deadMeta = new Uint32Array(DEAD_SIZE);
+
+    const dfs = (g, limit, orb, eo, co, prevIdx, hasWide) => {
+      if (stopped) return false;
+      nodes++;
+      if ((nodes & 2047) === 0 && (nodes >= nodeLimit || performance.now() >= deadline)) {
+        stopped = true; return false;
+      }
+      const off = g * 12;
+      const rem = limit - g;
+      const h = hOf(off, eo, co, orb);
+      if (h > rem) return false;
+      if (h === 0) {
+        if (g === limit && (!requireWide || hasWide) && (goalOrbitMask & (1 << orb))) {
+          return (verifyHit(g, orb, hasWide, movePath) & 1) !== 0;
+        }
+        if (g === limit) return false;
+      }
+      if (g >= limit) return false;
+
+      let deadSlot = -1, dHash = 0, dMeta = 0;
+      if (rem >= 2 && (!requireWide || hasWide)) {
+        dHash = hashNode(sCoords, off, eo, co, orb, needCo);
+        dMeta = ((rem & 15) << 16) | ((orb & 31) << 11) | (eo & 2047);
+        deadSlot = (dHash ^ (dMeta * 31)) & DEAD_MASK;
+        if (deadHash[deadSlot] === dHash && deadMeta[deadSlot] === dMeta) return false;
+      }
+
+      let foundAny = false;
+      const skipOff = prevIdx * NM, edgeOff = orb * NM, nextOff = off + 12;
+      for (let i = 0; i < NM; i++) {
+        if (skipTbl[skipOff + i]) continue;
+        const eid = edgeEffectId[edgeOff + i];
+        const nextOrb = edgeNextOrbit[edgeOff + i];
+        const nextEo = eoMove[eid * 2048 + eo];
+        const nextCo = needCo ? coMove[eid * 2187 + co] : 0;
+        const eidOff = eid * 24;
+        for (let p = 0; p < 12; p++) sCoords[nextOff + p] = pieceStepFlat[p][eidOff + sCoords[off + p]];
+        movePath[g] = i;
+        if (dfs(g + 1, limit, nextOrb, nextEo, nextCo, i, hasWide | isWideMove[i])) foundAny = true;
+        if (stopped) return foundAny;
+      }
+      if (!foundAny && deadSlot >= 0) {
+        deadHash[deadSlot] = dHash;
+        deadMeta[deadSlot] = dMeta;
+      }
+      return foundAny;
+    };
+
+    for (let d = startDepth; d <= maxDepth && !stopped; d++) {
       dfs(0, d, 0, initEo, initCo, NM, 0);
     }
   }
-  return { hits, nodes };
+  return { hits, nodes, backend: 'js' };
 }
 
 // ---- 4-Move Reverse Solved Ball (Last-Slot -> Solved direct collision!) ----
@@ -559,5 +584,121 @@ export function searchDirectSolved(st, opts = {}) {
   checkHit(st, path);
   for (let d = 1; d <= forwardMax && !stopped; d++) dfs(st, 0, d, '');
   hits.sort((a, b) => a.htm - b.htm);
+  return { hits, nodes };
+}
+
+/**
+ * Fast 2-slot multislotting micro-search reusing orbit-aware pair PDBs.
+ * Given a 2-pair state, searches short insertions (<= maxDepth) that solve a
+ * 3rd slot while leaving the 4th slot solved (bothSolved) or <= readyMax moves
+ * away (ready/marked), optionally prioritizing low top-layer bad-edge counts.
+ */
+export function searchMultislot(st, solvedSlotsMask, opts = {}) {
+  const keep = [], rem = [];
+  for (let s = 0; s < 4; s++) {
+    if (solvedSlotsMask & (1 << s)) keep.push(s);
+    else rem.push(s);
+  }
+  if (keep.length !== 2 || rem.length !== 2) return { hits: [], nodes: 0 };
+  const tokens = (opts.moves || [...C.MOVES.keys()].filter(t => 'URFDLB'.includes(t[0]))).filter(t => !'xyz'.includes(t[0]));
+  if (!tokens.length) return { hits: [], nodes: 0 };
+
+  const info = orbitInfoFor(tokens);
+  const { NM, orbitCount, goalOrbitMask, edgeEffectId, edgeNextOrbit, pairPdbs, skipTbl, pieceStepFlat } = info;
+  const maxDepth = Math.max(1, Math.min(7, opts.maxDepth ?? 5));
+  const readyMax = Math.max(0, Math.min(4, opts.readyMax ?? 3));
+  const nodeLimit = opts.nodeLimit ?? 4000;
+  const maxHits = opts.maxHits ?? 6;
+  const preferEo = !!opts.preferEo;
+  const deadline = opts.deadline ?? Infinity;
+
+  const pCross0 = pairPdbs[0], pCross1 = pairPdbs[1];
+  const pKeep0 = pairPdbs[2 + keep[0]], pKeep1 = pairPdbs[2 + keep[1]];
+  const pRem0 = pairPdbs[2 + rem[0]], pRem1 = pairPdbs[2 + rem[1]];
+  const k0a = 4 + keep[0] * 2, k0b = k0a + 1;
+  const k1a = 4 + keep[1] * 2, k1b = k1a + 1;
+  const r0a = 4 + rem[0] * 2, r0b = r0a + 1;
+  const r1a = 4 + rem[1] * 2, r1b = r1a + 1;
+
+  const maxS = maxDepth + 2;
+  const sCoords = new Uint8Array(maxS * 12);
+  for (let p = 0; p < 12; p++) sCoords[p] = pieceCoordOf(F2L_PIECES[p], st);
+  const movePath = new Uint8Array(maxS);
+
+  const hits = [], seen = new Set();
+  let nodes = 0, stopped = false;
+
+  const dfs = (g, limit, orb, prevIdx) => {
+    if (stopped) return;
+    nodes++;
+    if ((nodes & 511) === 0 && (nodes >= nodeLimit || performance.now() >= deadline)) { stopped = true; return; }
+    const off = g * 12, left = limit - g;
+    let hk = pCross0[(sCoords[off] * 24 + sCoords[off + 1]) * orbitCount + orb];
+    if (hk > left) return;
+    const hc1 = pCross1[(sCoords[off + 2] * 24 + sCoords[off + 3]) * orbitCount + orb];
+    if (hc1 > hk) { hk = hc1; if (hk > left) return; }
+    const hkp0 = pKeep0[(sCoords[off + k0a] * 24 + sCoords[off + k0b]) * orbitCount + orb];
+    if (hkp0 > hk) { hk = hkp0; if (hk > left) return; }
+    const hkp1 = pKeep1[(sCoords[off + k1a] * 24 + sCoords[off + k1b]) * orbitCount + orb];
+    if (hkp1 > hk) { hk = hkp1; if (hk > left) return; }
+
+    const hr0 = pRem0[(sCoords[off + r0a] * 24 + sCoords[off + r0b]) * orbitCount + orb];
+    const hr1 = pRem1[(sCoords[off + r1a] * 24 + sCoords[off + r1b]) * orbitCount + orb];
+    const hSolve = hr0 < hr1 ? hr0 : hr1;
+    if (hSolve > left) return;
+
+    if (g === limit) {
+      if (hk === 0 && hSolve === 0 && (goalOrbitMask & (1 << orb))) {
+        const otherH = hr0 === 0 ? (hr1 === 0 ? 0 : hr1) : hr0;
+        if (otherH <= readyMax) {
+          const cur = C.cloneState(st);
+          const toks = new Array(g);
+          for (let i = 0; i < g; i++) {
+            const mi = movePath[i];
+            C.applyMove(cur, info.moves[mi]);
+            toks[i] = tokens[mi];
+          }
+          const endFrame = info.reached[orb];
+          const fix = ORI_INV_MOVES[endFrame];
+          for (let i = 0; i < fix.length; i++) C.applyMove(cur, fix[i]);
+          if (crossSolved(cur)) {
+            const m2 = solvedMask(cur);
+            if ((m2 & solvedSlotsMask) === solvedSlotsMask && m2 !== solvedSlotsMask) {
+              const alg = toks.join(' ');
+              if (!seen.has(alg)) {
+                seen.add(alg);
+                let badEdges = 0;
+                for (let e = 0; e < 4; e++) if (C.edgeOri(cur, C.edgeAt(cur, e)) !== 0) badEdges++;
+                const newPairs = ((m2 & 1) ? 1 : 0) + ((m2 & 2) ? 1 : 0) + ((m2 & 4) ? 1 : 0) + ((m2 & 8) ? 1 : 0) - 2;
+                hits.push({ alg, endState: cur, htm: g, mask: m2, newPairs, otherH, badEdges, bothSolved: m2 === 15 });
+                if (hits.length >= maxHits) stopped = true;
+              }
+            }
+          }
+        }
+      }
+      return;
+    }
+
+    const skipOff = prevIdx * NM, edgeOff = orb * NM, nextOff = off + 12;
+    for (let i = 0; i < NM; i++) {
+      if (skipTbl[skipOff + i]) continue;
+      const eid = edgeEffectId[edgeOff + i];
+      const nextOrb = edgeNextOrbit[edgeOff + i];
+      const eidOff = eid * 24;
+      for (let p = 0; p < 12; p++) sCoords[nextOff + p] = pieceStepFlat[p][eidOff + sCoords[off + p]];
+      movePath[g] = i;
+      dfs(g + 1, limit, nextOrb, i);
+      if (stopped) return;
+    }
+  };
+
+  for (let d = 1; d <= maxDepth && !stopped; d++) dfs(0, d, 0, NM);
+  hits.sort((a, b) =>
+    Number(b.bothSolved) - Number(a.bothSolved) ||
+    a.otherH - b.otherH ||
+    (preferEo ? a.badEdges - b.badEdges : 0) ||
+    a.htm - b.htm
+  );
   return { hits, nodes };
 }

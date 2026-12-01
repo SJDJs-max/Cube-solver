@@ -10,7 +10,7 @@ import { representativeMoveSubsets } from './search-portfolio.mjs';
 import { createCandidateArchive } from './candidate-archive.mjs';
 import { createSlotSearch, recordSlotRank } from './slot-search.mjs';
 import { createKeyholePreSolveSearch } from './keyhole-presolve.mjs';
-import { normalizeTask, crossSolved, solvedMask, popcount, pairStateIndex, compareResults, validateResult, tokensOf, isRotation } from './search-task.mjs';
+import { normalizeTask, effectivePreFaces, crossSolved, solvedMask, popcount, pairStateIndex, compareResults, validateResult, tokensOf, isRotation } from './search-task.mjs';
 
 const ALL = [...C.MOVES.keys()].filter(t => !isRotation(t));
 const CACHE = new Map();
@@ -39,9 +39,10 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   const branches = preSolveBranches(task);
   if (branches.some(b => b.k < 0 || b.k > 4)) throw new Error('invalid pre-solve level');
   const canonical = reframeState(C.applyAlg(C.solvedState(), scramble), COLOR_ROT[color]);
-  const moves = ALL.filter(t => task.faces === null || task.faces.has(t[0]));
+  const preFaces = effectivePreFaces(task);
+  const moves = ALL.filter(t => preFaces === null || preFaces.has(t[0]));
   const faceMoves = moves.length ? S.FACE_TOKENS : [];
-  const automaton = executionAutomaton(task.faces);
+  const automaton = executionAutomaton(preFaces);
   const allFace = moves.every(t => 'URFDLB'.includes(t[0]));
   const frames = allFace ? DOWN_FRAMES : ORIENTATIONS.map((_, i) => i);
   const uniqueKs = [...new Set(branches.map(b => b.k))];
@@ -60,7 +61,8 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   const leftContexts=new Set();
   const validatedExecutions=new Set();
   const cacheKey = JSON.stringify([scramble, color, task.target, task.xcross, !!task.xcrossMarked,
-    task.objective, task.mode || 'zb', task.extensions || [], task.preMaxDepth, task.preSolveInput || null]);
+    task.objective, task.mode || 'zb', task.extensions || [], task.preMaxDepth, task.preSolveInput || null,
+    preFaces ? [...preFaces].sort() : null]);
   const acceptOne = (candidate, root, mode) => {
     if (!candidate) return;
     const teaching=candidate.steps[0]?.source==='keyhole-presolve';
@@ -217,14 +219,14 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   const depthEvaluationQuota = Math.max(4, Math.ceil(maxEvaluations / 4));
   let scheduledRoots = 0;
   let finishing = false;
-  const addRoot = (alg, state, inspection, k, htm, initialFrame, origin) => {
-    if (task.faces && tokensOf(alg).some(t => !isRotation(t) && !task.faces.has(t[0]))) return;
+  const addRoot = (alg, state, inspection, k, htm, initialFrame, origin, rootSteps = null) => {
+    if (!rootSteps && preFaces && tokensOf(alg).some(t => !isRotation(t) && !preFaces.has(t[0]))) return;
     const mask = solvedMask(state);
     if (popcount(mask) < k) return;
     const key = `${inspection}|${k}|${alg}`;
     if (rootKeys.has(key)) return;
     rootKeys.add(key); stats.generatedRoots++;
-    const root = { alg, state, inspection, k, htm, mask, initialFrame, origin };
+    const root = { alg, state, inspection, k, htm, mask, initialFrame, origin, ...(rootSteps ? { rootSteps } : {}) };
     root.frame = orientationIndex([C.invertAlg(COLOR_ROT[color]), inspection, alg].filter(Boolean).join(' '));
     rootRecords.push(root);
     root.estimate = rootEstimate(root);
@@ -246,7 +248,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
     for (const mark of marks) for (const mode of continuationModes) {
       if (performance.now() > stopAt) break;
       const cr = { alg: root.alg, htm: root.htm, mask: root.mask, crossKind: root.k, marked: mark,
-        rootSteps: [{ stage: `${'X'.repeat(root.k)}Cross`, alg: root.alg,
+        rootSteps: root.rootSteps ? root.rootSteps.map(s => ({ ...s })) : [{ stage: `${'X'.repeat(root.k)}Cross`, alg: root.alg,
           actualPairs: popcount(root.mask), source: root.origin === 'verified-input' ? 'verified-input' : 'joint-presearch' }] };
       // Reuse sampled legal tails when HTM-equivalent roots reach the exact
       // same local state/resource context. Every reused full algorithm is
@@ -326,7 +328,8 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
       const index = finishing ? 0 : pending.findIndex(r => (evaluationsByDepth.get(r.htm) || 0) < depthEvaluationQuota);
       if (index < 0) break;
       const root = pending.splice(index, 1)[0];
-      for (const branch of branches.filter(b => b.k === root.k)) evaluate(root, branch.marked, stopAt);
+      if (root.rootSteps) evaluate(root, false, stopAt);
+      else for (const branch of branches.filter(b => b.k === root.k)) evaluate(root, branch.marked, stopAt);
     }
     // Capacity is independent of the number of displayed results.
     const capacity = Math.max(1, Math.trunc(options.pendingRootCapacity ?? 512));
@@ -350,15 +353,30 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
 
   if (task.preSolveInput) {
     const input = task.preSolveInput;
-    const alg = tokensOf(input.alg).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' ');
     const inspection = String(input.inspection || '').trim();
-    const path = [scramble, inspection, alg].filter(Boolean).join(' ');
-    const normalized = reframeState(C.applyAlg(C.solvedState(), correctCenterOrientation(path)), COLOR_ROT[color]);
-    const k = task.xcross < 0 ? Math.min(2, popcount(solvedMask(normalized))) : task.xcross;
-    const witness = { color, inspection, preSolvePairs: k, steps: [{ stage: `${'X'.repeat(k)}Cross`, alg }] };
-    if (!validateResult(scramble, witness, { ...task, target: 'cross', xcross: k, xcrossMarked: false })) throw new Error('指定预解不符合底色、预解级别、步数或动作集合');
-    const endFrame = orientationIndex([C.invertAlg(COLOR_ROT[color]), inspection, alg].filter(Boolean).join(' '));
-    addRoot(alg, reframeState(normalized, ORIENTATIONS[endFrame]), inspection, k, S.htmOf(tokensOf(alg)), 0, 'verified-input');
+    if (Array.isArray(input.steps) && input.steps.length) {
+      const cleanPrefix = input.steps.map(s => ({
+        ...s,
+        alg: tokensOf(s.alg).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' '),
+      }));
+      const alg = cleanPrefix.map(s => s.alg).filter(Boolean).join(' ');
+      const path = [scramble, inspection, alg].filter(Boolean).join(' ');
+      const normalized = reframeState(C.applyAlg(C.solvedState(), correctCenterOrientation(path)), COLOR_ROT[color]);
+      if (!crossSolved(normalized)) throw new Error('指定分支前缀未完成十字');
+      const actualPairs = popcount(solvedMask(normalized));
+      const k = task.xcross < 0 ? Math.min(2, actualPairs) : Math.min(actualPairs, task.xcross);
+      const endFrame = orientationIndex([C.invertAlg(COLOR_ROT[color]), inspection, alg].filter(Boolean).join(' '));
+      addRoot(alg, reframeState(normalized, ORIENTATIONS[endFrame]), inspection, k, S.htmOf(tokensOf(alg)), 0, 'verified-input', cleanPrefix);
+    } else {
+      const alg = tokensOf(input.alg).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' ');
+      const path = [scramble, inspection, alg].filter(Boolean).join(' ');
+      const normalized = reframeState(C.applyAlg(C.solvedState(), correctCenterOrientation(path)), COLOR_ROT[color]);
+      const k = task.xcross < 0 ? Math.min(2, popcount(solvedMask(normalized))) : task.xcross;
+      const witness = { color, inspection, preSolvePairs: k, steps: [{ stage: `${'X'.repeat(k)}Cross`, alg }] };
+      if (!validateResult(scramble, witness, { ...task, target: 'cross', xcross: k, xcrossMarked: false })) throw new Error('指定预解不符合底色、预解级别、步数或动作集合');
+      const endFrame = orientationIndex([C.invertAlg(COLOR_ROT[color]), inspection, alg].filter(Boolean).join(' '));
+      addRoot(alg, reframeState(normalized, ORIENTATIONS[endFrame]), inspection, k, S.htmOf(tokensOf(alg)), 0, 'verified-input');
+    }
   } else if (crossSolved(canonical)) for (const k of uniqueKs) {
     for(const root of S.preserveCrossRoots(canonical,k,tables,{...task,deadline}))
       addRoot(root.alg,root.state,COLOR_ROT[color],k,root.htm,0,root.alg?'preserved-cross':'already-complete');
@@ -366,7 +384,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   drain(4);
   const jobs = [];
   const maxDepth = task.maxHtm > 0 ? Math.min(task.preMaxDepth, task.maxHtm) : task.preMaxDepth;
-  const subsets=representativeMoveSubsets(task.faces);
+  const subsets=representativeMoveSubsets(preFaces);
   // A small depth-diverse scout retains the useful part of the old sampler:
   // visit several depths before dense enumeration at one depth. It shares
   // the same work budget and legal execution automaton with the main search.
@@ -381,7 +399,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
         ...automaton, slots, deadline,
         onCandidate: r => {
           const normalized = C.applyAlg(C.cloneState(canonical), r.alg);
-          for (const v of executionVariants(r.alg, task.faces)) addRoot(v.alg,
+          for (const v of executionVariants(r.alg, preFaces)) addRoot(v.alg,
             reframeState(normalized, ORIENTATIONS[v.endFrame]),
             simplifyRotation([COLOR_ROT[color], ORIENTATIONS[v.initialFrame]].filter(Boolean).join(' ')),
             k, r.htm, v.initialFrame, 'depth-scout');
@@ -466,7 +484,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
         let emitted = 0;
         const part = job.cursor.step(quota, r => {
           emitted++;
-          if (job.family === 'face') for (const v of executionVariants(r.moves.join(' '), task.faces)) addRoot(v.alg,
+          if (job.family === 'face') for (const v of executionVariants(r.moves.join(' '), preFaces)) addRoot(v.alg,
             reframeState(r.normalizedState, ORIENTATIONS[v.endFrame]),
             simplifyRotation([COLOR_ROT[color], ORIENTATIONS[v.initialFrame]].filter(Boolean).join(' ')),
             job.k, r.htm, v.initialFrame, 'normalized-face');
@@ -534,7 +552,7 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   // distinct Cross plans. Combine the two rankings after its depth sweep.
   if (preResults.length) results.splice(0,results.length,...S.deduplicateSolutions(scramble,results.concat(preResults),resultCapacity));
   const relevant = jobs.filter(j => !results[0] || j.depth < results[0].htm);
-  const rotationClosed = task.faces === null || ['URFDLB', 'urfdlb', 'MES'].every(group => [...group].every(f => !task.faces.has(f)) || [...group].every(f => task.faces.has(f)));
+  const rotationClosed = preFaces === null || ['URFDLB', 'urfdlb', 'MES'].every(group => [...group].every(f => !preFaces.has(f)) || [...group].every(f => preFaces.has(f)));
   stats.executionRotationsSearched = 0;
   stats.provedOptimal = !task.preSolveInput && (task.maxRot === 0 || rotationClosed) && task.target === 'cross' && !task.xcrossMarked && task.objective === 'htm' && !!results[0] && relevant.every(j => j.complete);
   stats.provedDepth = stats.provedOptimal ? results[0].htm - 1 : -1;
@@ -551,6 +569,16 @@ export function solveTargetAware(scramble, tables, color, options = {}) {
   stats.llEvaluationsByDepth = Object.fromEntries(llByDepth);
   stats.combos = jobs.map(j => ({ family: j.family, k: j.k, slots: j.slots, depth: j.depth, frame: j.frame, nodes: j.nodes || 0, roots: j.roots || 0, complete: j.complete }));
   if (stats.provedOptimal) for (const r of results) if (r.htm === results[0].htm) { r.provedOptimal = true; r.proofScope = 'all legal inspection frames and slot combinations below HTM'; }
+  // Post-pass global yaw optimization (eliminate avoidable y2, flexible RU/LU-gen)
+  // on top candidates without disturbing hot-search sampling or original retention.
+  if (task.target !== 'cross') {
+    const snapshotTop = results.slice(0, Math.min(results.length, Math.max(task.resultCount, 12)));
+    for (const cand of snapshotTop) {
+      for (const variant of S.yawExecutionVariants(cand, task, tables)) {
+        acceptOne({ ...cand, ...variant, equivalents: [] }, null, cand.mode);
+      }
+    }
+  }
   if (options.reuseResults !== false) CACHE.set(cacheKey, results.slice());
   if (CACHE.size > 16) CACHE.delete(CACHE.keys().next().value);
   options.diagnostics?.push(stats);

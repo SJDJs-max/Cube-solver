@@ -148,7 +148,7 @@ export const logicalSteps = steps => steps.map(s => {
 
 // When requested by the display, report the source index of each surviving
 // move. A surviving turn may be in an earlier row than the boundary it joins.
-export function joinStageTurns(steps, onToken) {
+export function joinStageTurns(steps, onToken, onCancel) {
   if (steps.length < 2 || steps.some(s => s.logicalAlg !== undefined)) return null;
   if (!hasJoinableBoundary(steps)) return null;
   const words = steps.map(s => s.alg.trim().split(/\s+/).filter(Boolean));
@@ -160,7 +160,7 @@ export function joinStageTurns(steps, onToken) {
     while(match>=0 && plane!==undefined && axis[stack[match].word[0]]===plane && stack[match].word[0]!==word[0])match--;
     const last = stack[match];
     if (!last || last.stage === i || last.word[0] !== word[0] || plane===undefined) {
-      stack.push(onToken ? {word,stage:i,index,joined:false} : {word,stage:i});
+      stack.push(onToken || onCancel ? {word,stage:i,index,joined:false} : {word,stage:i});
       continue;
     }
     const n = (power(last.word) + power(word)) % 4;
@@ -169,8 +169,11 @@ export function joinStageTurns(steps, onToken) {
     if (merged) {
       last.word = merged;
       if (onToken) last.joined=true;
+    } else {
+      onCancel?.(last.stage, last.index, last.word);
+      onCancel?.(i, index, word);
+      stack.splice(match,1);
     }
-    else stack.splice(match,1);
   }
   if(!edits.some(e=>e.length))return null;
   const actual = words.map(() => []);

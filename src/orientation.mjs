@@ -148,6 +148,7 @@ export function executionAutomaton(faces = null) {
   return {
     initialFrames: (1 << 24) - 1,
     endFrames: DOWN_FRAMES.reduce((mask, frame) => mask | (1 << frame), 0),
+    edgesFor(token) { return transitions.get(token)?.edges || null; },
     advanceFrames(mask, token) {
       const {edges,cache}=transitions.get(token), known=cache.get(mask);
       if (known!==undefined) return known;

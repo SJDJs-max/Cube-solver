@@ -14,7 +14,7 @@ const retainedSessions = new Map();
 let retainedScope = null;
 const sessionKey = (scramble, color, opts) => JSON.stringify([scramble, color, opts.target || 'full',
   opts.xcross, !!opts.xcrossMarked, opts.mode, opts.objective, opts.maxRot, opts.maxHtm,
-  opts.preMaxDepth, opts.faces ? [...opts.faces].sort() : null, opts.extensions || [], opts.preSolveInput || null, opts.effort]);
+  opts.preMaxDepth, opts.faces ? [...opts.faces].sort() : null, opts.preFaces ? [...opts.preFaces].sort() : null, opts.extensions || [], opts.preSolveInput || null, opts.effort]);
 function continuousReply(run, extra = {}) {
   const snapshots = [...run.sessions.values()].map(session => session.snapshot());
   const sendArchive = run.paused || extra.finished || performance.now()-(run.archiveSent||0)>2500;
@@ -127,7 +127,7 @@ self.onmessage = async ({ data }) => {
       dataWarmupMs = Math.round(performance.now() - loadStarted);
     }
     const diagnostics = [];
-    const opts = { ...data.opts, diagnostics, faces: data.opts.faces ? new Set(data.opts.faces) : null };
+    const opts = { ...data.opts, diagnostics, faces: data.opts.faces ? new Set(data.opts.faces) : null, preFaces: data.opts.preFaces ? new Set(data.opts.preFaces) : null };
     if (data.command === 'continuous-start') {
       if (continuousRun) clearTimeout(continuousRun.timer);
       const sliceMs = Math.max(8, Math.min(40, Number(opts.sliceMs ?? pendingGuard.sliceMs) || 30));

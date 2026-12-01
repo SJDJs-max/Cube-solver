@@ -152,6 +152,21 @@ export function cloneState(st) {
 }
 
 const rotationProduct = ROT24.map(left => Uint8Array.from(ROT24, right => ROT_IDX.get(key3(mulMat(left,right)))));
+const rotationInverse = Uint8Array.from(ROT24, mat => ROT_IDX.get(key3(mat[0].map((_, col) => mat.map(row => row[col])))));
+export function invertState(st) {
+  const out = solvedState();
+  for (let i = 0; i < 8; i++) {
+    const j = st.cpos[i];
+    out.cpos[j] = i;
+    out.crot[j] = rotationInverse[st.crot[i]];
+  }
+  for (let i = 0; i < 12; i++) {
+    const j = st.epos[i];
+    out.epos[j] = i;
+    out.erot[j] = rotationInverse[st.erot[i]];
+  }
+  return out;
+}
 // The position reached by executing the two transformations in this order.
 // Prepending an inverse D offset relabels the target pieces of a pseudo pair.
 export function composeStates(first, second) {
@@ -244,18 +259,32 @@ function refNormal(pieceFaces, homePos) {
   return FACE_NORMAL[pieceFaces[0]];
 }
 
+// Precomputed O(1) lookup tables for cornerOri (8*24) and edgeOri (12*24)
+// avoiding per-call array allocations on hot search paths.
+const CORNER_ORI_LUT = new Uint8Array(8 * 24);
+const EDGE_ORI_LUT = new Uint8Array(12 * 24);
+for (let p = 0; p < 8; p++) {
+  const n = refNormal(CORNER_FACES[p], CORNER_POS[p]);
+  for (let r = 0; r < 24; r++) {
+    const rn = mulVec(ROT24[r], n);
+    CORNER_ORI_LUT[p * 24 + r] = rn[1] !== 0 ? 0 : (rn[0] !== 0 ? 1 : 2);
+  }
+}
+for (let p = 0; p < 12; p++) {
+  const n = refNormal(EDGE_FACES[p], EDGE_POS[p]);
+  const wantY = Math.abs(n[1]) === 1;
+  for (let r = 0; r < 24; r++) {
+    const rn = mulVec(ROT24[r], n);
+    EDGE_ORI_LUT[p * 24 + r] = (wantY ? Math.abs(rn[1]) === 1 : Math.abs(rn[2]) === 1) ? 0 : 1;
+  }
+}
+
 // 0/1/2 for corners, 0/1 for edges
 export function cornerOri(st, piece) {
-  const n = refNormal(CORNER_FACES[piece], CORNER_POS[piece]);
-  const rn = mulVec(ROT24[st.crot[piece]], n);
-  if (rn[1] !== 0) return 0;
-  return rn[0] !== 0 ? 1 : 2;
+  return CORNER_ORI_LUT[piece * 24 + st.crot[piece]];
 }
 export function edgeOri(st, piece) {
-  const n = refNormal(EDGE_FACES[piece], EDGE_POS[piece]);
-  const rn = mulVec(ROT24[st.erot[piece]], n);
-  const wantY = Math.abs(n[1]) === 1;
-  return (wantY ? Math.abs(rn[1]) === 1 : Math.abs(rn[2]) === 1) ? 0 : 1;
+  return EDGE_ORI_LUT[piece * 24 + st.erot[piece]];
 }
 
 // Track the four U-colored edge stickers by location and direction. Their

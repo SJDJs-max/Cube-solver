@@ -2,14 +2,16 @@
 // and the Chinese source strings used by the application remain unchanged.
 const messages = {
   'Keyhole 预解':'Keyhole pre-solves','伪对预解':'Pseudo-pair pre-solve','短插入':'Short insert',
-  '按预解分组':'Group by pre-solve','已保留解法':'Saved candidates','原分段':'Original stage',
+  '按预解分组':'Group by pre-solve','已保留解法':'Saved candidates','散点图':'Pareto chart','原分段':'Original stage',
+  '聚焦':'Focus','阶段聚焦高亮：回放时淡化非当前阶段块':'Stage focus: dim unrelated pieces during playback',
+  '复盘对比':'Compare solve','我的解法复盘诊断':'Compare my solve','分析复盘':'Analyze solve','粘贴你的复原步骤（支持 csTimer 复盘格式或纯公式，如 z2 R U\' F ...）':'Paste your solve moves (supports csTimer recon or plain moves, e.g. z2 R U\' F ...)',
   '先归角':'Corner first','借空槽':'Use empty slot','连续入槽':'Chained insertions','提前归位':'Early realignment','末层缓存命中':'Last-layer cache hits','归位':'realign','表外候选':'Computed candidates','表内':'Library','表外':'Computed',
   '新分支':'Endgame probes','联合命中':'Joint-slot hits','淘汰分支':'Retired roots',
   '换手':'Regrips','宽层':'Wide moves','动作惩罚':'Ergonomic penalty','搜索预算已用尽，保留已找到的解法':'Search budget exhausted; discovered solutions retained',
   '新分支':'Creative branches','淘汰分支':'Retired branches','联合命中':'Joint hits',
   '语言 ▾':'Language ▾','语言':'Language','中文':'Chinese','英文':'English',
   '切换到浅色':'Switch to light mode','切换到深色':'Switch to dark mode',
-  '打乱':'Scramble','解法':'Solution','清空':'Clear','复制打乱':'Copy scramble',
+  '打乱':'Scramble','解法':'Solution','清空':'Clear','复制打乱':'Copy scramble','上一条打乱':'Previous scramble','清空打乱':'Clear scramble','仅清空右侧计算结果，保留左侧参数':'Clear computed results only; keep left-side settings','已清空结果':'Results cleared',
   'WCA 随机':'Random','求解':'Solve','极限':'Extreme','暂停':'Pause','继续':'Resume','停止':'Stop',
   '搜索范围':'Search scope','求解底色':'Cross colors','全选':'Select all','转动集合':'Allowed moves','面转 / 双层 / 中层':'Face / wide / slice','转动预设':'Move presets','面转':'Face','全部':'All','播放速度':'Playback speed',
   '搜索设置':'Search settings','思考强度':'Search effort','目标':'Target','候选数量':'Result limit','求解模式':'Method','自动':'Auto',
@@ -18,7 +20,7 @@ const messages = {
   '预解':'Pre-solve','模式':'Priority','HTM 优先':'HTM first','MCC 优先':'MCC first',
   '完整复原':'Full solve','Cross + 标态':'Cross + Free pair','XCross + 标态':'XCross + Free pair','XXCross + 标态':'XXCross + Free pair',
   '自动比较（Cross/XC/XXC）':'Compare Cross / XC / XXC','自动比较 ZB / CFOP，优先 ZB':'Compare ZB / CFOP; prefer ZB',
-  '检查指定预解':'Check a pre-solve','观察转体（可留空，如 x\' z\'）':"Inspection (optional, e.g. x' z')",
+  '检查指定预解':'Check a pre-solve','预解高级选项':'Pre-solve options','预解转动限制':'Pre-solve move limit','预解转动限制（F2L / ZB 仍用全局）':'Pre-solve moves (F2L/ZB use global)','同全局':'Same as global','观察转体（如 x\' z\'）':"Inspection (e.g. x' z')",'指定预解动作':'Pre-solve moves','跨段完全抵消':'Cancelled across stages',
   '预解动作':'Pre-solve moves','检查预解':'Check pre-solve','从此预解继续':'Continue from here','CFOP 扩展公式':'CFOP extensions',
   '搜索详情':'Search details','解法底色':'Cross color','切换解法底色':'Switch cross color',
   '底色':'Cross color','暂无解法':'No solution','上一解法':'Previous solution','下一解法':'Next solution',
@@ -87,7 +89,7 @@ const fragments = {
   '盲练':'Practice','遮住公式自行练习，点击步骤逐段揭晓':'Blur moves to practice; click each step to reveal',
   '观察友好度':'Inspection ease','易观察':'Easy','中等':'Medium','偏难':'Hard',
   '个预解':'roots','个候选':'candidates','个观察朝向':'inspection frames','步':'moves','条':'results','约':'~','命中':'hits','跳到第':'Jump to move',
-  '（负载保护）':' (CPU protection)','（后台节能）':' (Background throttle)',
+  '（负载保护）':' (CPU protection)','（后台节能）':' (Background throttle)','禁用 ':'No ','从此步（':'Branch after ',' 后）换路线重算':' (re-solve remaining)',
 };
 const sources=new WeakMap(), attributes=new WeakMap();
 const entries=Object.entries({...messages,...fragments}).sort((a,b)=>b[0].length-a[0].length);

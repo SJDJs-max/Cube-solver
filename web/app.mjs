@@ -4,8 +4,11 @@ import { inspectPreSolve } from '../src/presearch.mjs';
 import { validateResult, compareResults, allowedAlgorithm, isPseudoPreSolve } from '../src/search-task.mjs';
 import { searchProfile } from '../src/search-profiles.mjs';
 import { formatSolutionText } from './solution-text.mjs';
-import { COLORS, COLOR_CN, faceletColors, viewAt, completedSlots } from './cube-view.mjs';
+import { COLORS, COLOR_CN, faceletColors, faceletPieceKeys, viewAt, completedSlots } from './cube-view.mjs';
 import { presentResult, rankByColor, resultType, resultNotes, solutionRows, inspectionEase } from './result-view.mjs';
+import { computeStageFocus } from './stage-focus.mjs';
+import { renderParetoChart } from './pareto-view.mjs';
+import { analyzeUserSolve, renderCompareReport } from './solve-compare.mjs';
 import { buttonContent } from './ui-icons.mjs';
 import { english, installLanguageMenu, sourceText } from './i18n.mjs';
 import { SearchPool } from './search-pool.mjs';
@@ -26,12 +29,13 @@ const retainedResults = new Map();
 const archives = new Map();
 let savedArchives = {};
 try { savedArchives=JSON.parse(localStorage.getItem('cube-candidate-archives-v1')||'{}') || {}; } catch {}
-let groupRoots = false, includeArchive = false, keyholePreOnly=false;
+let groupRoots = false, includeArchive = false, keyholePreOnly = false, candidateChart = false;
+let stageFocusOn = false, lastTwistyFocusMask = '';
 const HISTORY_STORAGE = 'cube-best-results-v1';
 let bestHistory = {};
 try { bestHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE) || '{}'); } catch {}
 const seedKey = (scramble, color, o) => JSON.stringify([scramble, color, o.target, o.xcross, !!o.xcrossMarked, o.objective, o.mode || 'zb', o.preMaxDepth, o.extensions || [], o.preSolveInput || null]);
-const historyKey = (scramble, color, o) => JSON.stringify([seedKey(scramble, color, o), o.faces ? [...o.faces].sort() : null, o.maxRot, o.maxHtm]);
+const historyKey = (scramble, color, o) => JSON.stringify([seedKey(scramble, color, o), o.faces ? [...o.faces].sort() : null, o.preFaces ? [...o.preFaces].sort() : null, o.maxRot, o.maxHtm]);
 function archiveFor(scramble,color,opts) {
   const key=historyKey(scramble,color,opts);
   if(!archives.has(key)) {
@@ -114,6 +118,25 @@ let resultColor = null;
 const selectedByColor = new Map();
 let historyReturnView = null;
 let scrambleRevision = 0;
+const scrambleHistory = [];
+let lastScrambleValue = '';
+function pushScrambleHistory(value) {
+  const s = String(value || '').trim().replace(/\s+/g, ' ');
+  if (!s) return;
+  if (scrambleHistory.at(-1) !== s) scrambleHistory.push(s);
+  if (scrambleHistory.length > 50) scrambleHistory.shift();
+}
+function canUndoScramble() {
+  const cur = normalizedScramble();
+  for (let i = scrambleHistory.length - 1; i >= 0; i--) if (scrambleHistory[i] !== cur) return true;
+  return false;
+}
+function refreshScrambleTools() {
+  const hasScramble = !!normalizedScramble();
+  $('copyScramble').disabled = !hasScramble;
+  $('clearScramble').disabled = !hasScramble;
+  $('undoScramble').disabled = !canUndoScramble();
+}
 
 function setAction(id, text, name) { buttonContent($(id), text, name); }
 function colorBadge(color, bottom = true) {
@@ -192,11 +215,36 @@ function appendCopy(row,text,label) {
   b.title=b.ariaLabel=label; buttonContent(b,'','copy');
   b.onclick=e=>{e.stopPropagation();copyText(b,text,true);}; row.querySelector('.len').appendChild(b);
 }
+function appendBranch(row, res, rows, rowIndex, stage) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'icon-button branch-inline';
+  b.title = b.ariaLabel = `从此步（${stage} 后）换路线重算`; buttonContent(b, '', 'branch');
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!['f2l', 'full'].includes($('target').value)) return;
+    const prefixRows = rows.slice(0, rowIndex + 1);
+    const prefixSteps = prefixRows.map(r => ({
+      stage: r.sourceStage || r.stage,
+      ...(r.slot ? { slot: r.slot } : {}),
+      ...(r.source ? { source: r.source } : {}),
+      ...(r.marked ? { marked: true } : {}),
+      ...(r.correction ? { correction: r.correction } : {}),
+      ...(r.technique ? { technique: r.technique } : {}),
+      alg: r.logicalAlg ?? r.alg,
+    }));
+    const prefixAlg = prefixRows.map(r => r.alg).filter(Boolean).join(' ');
+    $('probeInspection').value = res.inspection || '';
+    $('probeAlg').value = prefixAlg;
+    run(false, { inspection: res.inspection || '', alg: prefixAlg, steps: prefixSteps, color: res.color });
+  };
+  row.querySelector('.len').appendChild(b);
+}
 
 function renderNet(st, centers) {
   const net = $('net');
   net.innerHTML = '';
   const faces = faceletColors(st, centers);
+  const focus = stageFocusOn && lastResult ? computeStageFocus(lastResult, playbackMove) : null;
+  const pieceKeys = focus?.keys ? faceletPieceKeys(st, centers) : null;
   const layout = [[null, 'U', null, null], ['L', 'F', 'R', 'B'], [null, 'D', null, null]];
   for (const row of layout) {
     for (const f of row) {
@@ -206,7 +254,8 @@ function renderNet(st, centers) {
         div.dataset.face = f;
         faces[f].forEach((color, i) => {
           const cell = document.createElement('div');
-          cell.className = 'cell';
+          const dimmed = !!(pieceKeys && !focus.keys.has(pieceKeys[f][i]));
+          cell.className = 'cell' + (dimmed ? ' dimmed' : '');
           cell.style.background = COLORS[color]; cell.dataset.color = color; cell.dataset.index = i;
           cell.title = `${f}${i + 1} · ${COLOR_CN[color]}`;
           div.appendChild(cell);
@@ -215,6 +264,14 @@ function renderNet(st, centers) {
       net.appendChild(div);
     }
   }
+}
+function syncTwistyFocus() {
+  if (!twisty) return;
+  const focus = stageFocusOn && lastResult ? computeStageFocus(lastResult, playbackMove) : null;
+  const mask = focus?.orbitMask || 'EDGES:------------,CORNERS:--------,CENTERS:------';
+  if (mask === lastTwistyFocusMask) return;
+  lastTwistyFocusMask = mask;
+  try { twisty.experimentalStickeringMaskOrbits = mask; } catch {}
 }
 function stateAt(scramble, steps, upto, inspection) {
   return viewAt([scramble, inspection || '', ...steps.slice(0, upto).map(s => s.alg)].filter(Boolean).join(' '));
@@ -290,7 +347,7 @@ function renderSteps(res) {
     div.innerHTML = `<div class="tag">${shortTag}<small>${[detail,extra.replace(/^\s*-\s*/,'')].filter(Boolean).join(' · ')}</small></div><div class="alg">${s.alg}</div><div class="len">${h}</div>`;
     if(slots.length) div.querySelector('small').title='预解完成后的实际槽位';
     div.dataset.move = s.endMove;
-    renderMoveTokens(div.querySelector('.alg'), s.alg, s.startMove, s.underlined);
+    renderMoveTokens(div.querySelector('.alg'), s.alg, s.startMove, s.underlined, s.displayTokens);
     if (isPseudoPreSolve(s.stage) && s.underlined.length) {
       const next=rows[rowIndex+1];
       if (next?.source==='keyhole-presolve') for (const turn of div.querySelectorAll('.joined-turn'))
@@ -307,13 +364,38 @@ function renderSteps(res) {
     };
     metric.onmouseenter=metric.onfocus=showMetric;
     div.onclick = () => { div.classList.add('revealed'); seekPlaybackMove(+div.dataset.move); };
+    const canBranch = ['f2l', 'full'].includes($('target').value) && !s.opening &&
+      (s.stage.endsWith('Cross') || s.stage === 'F2L') && rowIndex < rows.length - 1;
+    if (canBranch) {
+      const hasMoves = rows.slice(0, rowIndex + 1).some(r => (r.alg || '').trim());
+      if (hasMoves) appendBranch(div, res, rows, rowIndex, s.stage);
+    }
     appendCopy(div,s.alg,`复制 ${s.stage} 解法`);
     box.appendChild(div);
   });
   renderStageMarkers(rows);
 }
-function renderMoveTokens(container, alg, offset, underlined=[]) {
+function renderMoveTokens(container, alg, offset, underlined=[], displayTokens=null) {
   container.replaceChildren();
+  if (displayTokens && displayTokens.length) {
+    displayTokens.forEach((tok, i) => {
+      if (i) container.appendChild(document.createTextNode(' '));
+      const span = document.createElement('span');
+      if (tok.cancelled) {
+        span.className = 'move-cancelled';
+        span.textContent = tok.text;
+        span.title = '跨段完全抵消';
+      } else {
+        span.className = 'move-token' + (tok.joined ? ' joined-turn' : '');
+        span.dataset.move = tok.moveIdx;
+        span.textContent = tok.text;
+        span.title = `跳到第 ${tok.moveIdx} 步`;
+        span.onclick = e => { e.stopPropagation(); seekPlaybackMove(tok.moveIdx); };
+      }
+      container.appendChild(span);
+    });
+    return;
+  }
   alg.split(/\s+/).filter(Boolean).forEach((token, i) => {
     if (i) container.appendChild(document.createTextNode(' '));
     const span = document.createElement('span'); span.className = 'move-token';
@@ -384,6 +466,7 @@ function showPlaybackMove(k) {
   const prefix = tokens.slice(0, playbackMove).join(' ');
   const view = stateAt(normalizedScramble(), prefix ? [{ alg: prefix }] : [], prefix ? 1 : 0, '');
   renderNet(view.st, view.centers);
+  syncTwistyFocus();
   $('stepRange').value = playbackMove;
   $('stepLabel').textContent = `${playbackMove}/${tokens.length}`;
   $('stepLabel').title = playbackMove <= inspectionMoves(lastResult) ? '观察转体'
@@ -476,6 +559,7 @@ async function refreshTwisty() {
     twistyTimes = Array.from({ length: twistyTotal + 1 }, (_, i) => i === twistyTotal ? timeline.timeRange.end : indexer.indexToMoveStartTimestamp(i));
     twistyMove = 0; twistyTimestamp = 0;
     twistyRefreshing = false;
+    syncTwistyFocus();
     updatePlaybackButtons();
   })();
   return twistyRefresh;
@@ -555,6 +639,15 @@ function facesSet() {
   const on = all.filter((x) => x.checked).map((x) => x.value);
   return on.length === all.length ? null : new Set(on);
 }
+function preFacesSet() {
+  if ($('preFacesSame').checked) return null;
+  const global = facesSet();
+  const on = [...document.querySelectorAll('#preFaces input')].filter(x => x.checked).map(x => x.value);
+  const filtered = global ? on.filter(f => global.has(f)) : on;
+  const gAll = global ? [...global] : FACE_SET;
+  if (filtered.length === gAll.length && gAll.every(f => filtered.includes(f))) return null;
+  return new Set(filtered);
+}
 function readPreMaxDepth() {
   const input = $('preMaxDepth');
   const value = Number(input.value);
@@ -578,7 +671,7 @@ function optsFromUI(scale = 1) {
   return {
     ...profile, beam: Math.round(profile.beam * scale), crossCand: [2, 3, 4, 6, 10][e - 1],
     maxRot: +$('maxrot').value, maxHtm: totalHtm,
-    faces: facesSet(), xcross: crossOnly ? PRE_TARGETS[target] : (PRE_XCROSS[$('xc').value] ?? 0), xcrossMarked: marked, compute: true,
+    faces: facesSet(), preFaces: crossOnly ? null : preFacesSet(), xcross: crossOnly ? PRE_TARGETS[target] : (PRE_XCROSS[$('xc').value] ?? 0), xcrossMarked: marked, compute: true,
     target: crossOnly ? 'cross' : target, resultCount: Math.max(1, Math.min(50, +$('resultCount').value || 1)),
     mode: crossOnly ? 'zb' : $('mode').value,
     directWide: true,
@@ -702,7 +795,7 @@ async function run(deep, preSolveInput = null) {
   if (SEARCH_ENGINE==='legacy' && Object.hasOwn(PRE_TARGETS, $('target').value)) return runPreSolve();
   const sc = $('scramble').value.trim().replace(/\s+/g, ' ');
   if (!sc) return;
-  const colors = selectedColors();
+  const colors = preSolveInput?.color ? [preSolveInput.color] : selectedColors();
   if (!colors.length) { $('status').textContent = '请选择至少一个底色。'; return; }
   pausePlayback(); historyReturnView = null;
   const search = { worker: acquireSolverWorker(), deep, cancelled: false, resolve: null };
@@ -993,6 +1086,7 @@ function selectCandidate(key) {
 function updateCandidates() {
   const box = $('solutions');
   box.replaceChildren();
+  box.classList.toggle('chart-mode', candidateChart && candidates.length > 0);
   if(!candidates.some(c=>c.result.color===resultColor)) resultColor=candidates[0]?.result.color||null;
   const items=visibleCandidates();
   if(activeSearch&&!activeSearch.selectionPinned) activeKey=items[0]?.key||null;
@@ -1005,18 +1099,31 @@ function updateCandidates() {
     const heading=document.createElement('div'); heading.className='candidate-group-heading'; heading.appendChild(colorBadge(color));
     const total=document.createElement('span'); total.className='group-total'; total.textContent=`${keyholePreOnly?'Keyhole 预解':includeArchive?'已保留解法':'TOP'} ${items.length}`; heading.appendChild(total);
     const views=[
-      ['按预解分组',groupRoots,()=>{groupRoots=!groupRoots;}],
-      ['已保留解法',includeArchive,()=>{keyholePreOnly=false;includeArchive=!includeArchive;}]
+      ['按预解分组',groupRoots,()=>{groupRoots=!groupRoots;candidateChart=false;}],
+      ['已保留解法',includeArchive,()=>{keyholePreOnly=false;includeArchive=!includeArchive;}],
+      ['散点图',candidateChart,()=>{candidateChart=!candidateChart;}]
     ];
     if (archiveFor(normalizedScramble(),color,optsFromUI()).hasKeyholePreSolve() ||
         items.some(c=>c.result.steps[0]?.source==='keyhole-presolve'))
-      views.push(['Keyhole 预解',keyholePreOnly,()=>{keyholePreOnly=!keyholePreOnly;includeArchive=false;}]);
+      views.splice(2,0,['Keyhole 预解',keyholePreOnly,()=>{keyholePreOnly=!keyholePreOnly;includeArchive=false;}]);
+    const viewBar=document.createElement('div'); viewBar.className='candidate-views';
     for(const [label,pressed,toggle] of views){
       const button=document.createElement('button');button.type='button';button.className='candidate-view';
       button.textContent=label;button.setAttribute('aria-pressed',String(pressed));
-      button.onclick=()=>{toggle();updateCandidates();if(label==='Keyhole 预解')selectCandidate(activeKey);};heading.append(button);
+      button.onclick=()=>{toggle();updateCandidates();if(label==='Keyhole 预解')selectCandidate(activeKey);};viewBar.append(button);
     }
+    heading.append(viewBar);
     group.appendChild(heading);
+    if (candidateChart) {
+      const chartBox = document.createElement('div');
+      renderParetoChart(chartBox, items, {
+        activeKey,
+        scramble: normalizedScramble(),
+        onSelect: key => { selectCandidate(key); updateCandidates(); },
+        lang: document.documentElement.lang || 'zh',
+      });
+      group.appendChild(chartBox);
+    } else {
     const columns=document.createElement('div'); columns.className='candidate-columns'; columns.setAttribute('aria-hidden','true');
     ['#','HTM','MCC','方法','备注'].forEach((text,i)=>{
       const span=document.createElement('span'); span.textContent=text;
@@ -1051,6 +1158,7 @@ function updateCandidates() {
       rootGroups.get(key).append(row);
     }else group.appendChild(row);
   });
+    }
     box.appendChild(group);
   }
   $('solutionCount').textContent = items.length ? String(items.length) : '';
@@ -1081,12 +1189,17 @@ function chips(box, items, defaults) {
   for (const it of items) {
     const label = document.createElement('label');
     label.className = 'chip' + (defaults.includes(it.v) ? ' on' : '');
-    if (box.id === 'faces') {
+    if (box.id === 'faces' || box.id === 'preFaces') {
       label.dataset.kind = 'URFDLB'.includes(it.v) ? 'face' : 'MES'.includes(it.v) ? 'slice' : 'wide';
     }
     label.innerHTML = `<input type="checkbox" ${defaults.includes(it.v) ? 'checked' : ''} value="${it.v}">`;
     label.append(box.id==='colors'?colorBadge(it.v,false):document.createTextNode(it.label));
-    label.querySelector('input').onchange = (e) => { label.classList.toggle('on', e.target.checked); if(box.id==='colors') syncColorSelection(); if(box.id==='faces') syncFaceSelection(); };
+    label.querySelector('input').onchange = (e) => {
+      label.classList.toggle('on', e.target.checked);
+      if (box.id === 'colors') syncColorSelection();
+      if (box.id === 'faces') syncFaceSelection();
+      if (box.id === 'preFaces') syncPreFaceSelection(true);
+    };
     box.appendChild(label);
   }
 }
@@ -1103,7 +1216,10 @@ async function newScramble() {
     return;
   }
   if(revision!==scrambleRevision) return;
+  const prev = normalizedScramble();
+  if (prev && prev !== s) pushScrambleHistory(prev);
   $('scramble').value = s;
+  lastScrambleValue = s;
   syncScramblePreview();
   $('status').textContent = source;
 }
@@ -1127,7 +1243,7 @@ function syncScramblePreview() {
   $('preDiagnostics').textContent = '';
   $('searchProgress').textContent = ''; $('equivalentsWrap').hidden = true;
   $('copyResult').disabled = true; $('exportResults').disabled = true; refreshHistory();
-  $('copyScramble').disabled=!normalizedScramble(); refreshSolutionNavigation();
+  refreshScrambleTools(); refreshSolutionNavigation();
   const scramble = normalizedScramble();
   const valid = scramble.split(' ').filter(Boolean).every(t => C.MOVES.has(t));
   if (valid) $('scramble').removeAttribute('aria-invalid');
@@ -1135,6 +1251,7 @@ function syncScramblePreview() {
   if (valid) {
     const view = stateAt(scramble, [], 0, '');
     renderNet(view.st, view.centers);
+  syncTwistyFocus();
     if (twisty) refreshTwisty();
   }
   updatePlaybackButtons();
@@ -1159,6 +1276,7 @@ async function boot() {
 const DEFAULT_FACES = ['U', 'R', 'F', 'D', 'L', 'B', 'r'];
 chips($('colors'), ['U', 'D', 'F', 'B', 'R', 'L'].map((v) => ({ v, label: COLOR_CN[v] })), ['U']);
 chips($('faces'), FACE_SET.map((v) => ({ v, label: v })), DEFAULT_FACES);
+chips($('preFaces'), FACE_SET.map((v) => ({ v, label: v })), DEFAULT_FACES);
 function syncColorSelection() {
   const inputs=[...$('colors').querySelectorAll('input')], count=inputs.filter(i=>i.checked).length;
   $('colorsAll').checked=count===inputs.length; $('colorsAll').indeterminate=count>0&&count<inputs.length;
@@ -1169,11 +1287,39 @@ $('colorsAll').onchange=()=>{
   syncColorSelection(); refreshHistory();
 };
 syncColorSelection();
+function syncPreFaceSelection(fromUser = false) {
+  const globalChecked = new Set([...$('faces').querySelectorAll('input:checked')].map(i => i.value));
+  const inputs = [...$('preFaces').querySelectorAll('input')];
+  if (!fromUser && $('preFacesSame').checked) {
+    for (const i of inputs) i.checked = globalChecked.has(i.value);
+  }
+  for (const i of inputs) {
+    const allowedGlobally = globalChecked.has(i.value);
+    if (!allowedGlobally) i.checked = false;
+    i.disabled = !allowedGlobally;
+    i.closest('.chip').classList.toggle('on', i.checked);
+    i.closest('.chip').style.opacity = allowedGlobally ? '' : '0.35';
+  }
+  const excluded = [...globalChecked].filter(f => !inputs.find(i => i.value === f)?.checked);
+  if (fromUser) $('preFacesSame').checked = excluded.length === 0;
+  const badge = $('preFacesBadge');
+  if (badge) {
+    if ($('preFacesSame').checked || excluded.length === 0) badge.textContent = '同全局';
+    else if (excluded.length <= 3) badge.textContent = `禁用 ${excluded.join(' ')}`;
+    else badge.textContent = `仅 ${globalChecked.size - excluded.length} 项`;
+  }
+}
 function syncFaceSelection() {
   const inputs=[...$('faces').querySelectorAll('input')], count=inputs.filter(i=>i.checked).length;
   $('facesAll').checked=count===inputs.length; $('facesAll').indeterminate=count>0&&count<inputs.length;
   inputs.forEach(i=>i.closest('.chip').classList.toggle('on',i.checked));
+  syncPreFaceSelection(false);
 }
+$('preFacesSame').onchange = () => {
+  if ($('preFacesSame').checked) syncPreFaceSelection(false);
+  else syncPreFaceSelection(true);
+  refreshHistory();
+};
 $('facesAll').onchange=()=>{
   const all=$('facesAll').checked;
   $('faces').querySelectorAll('input').forEach(i=>{i.checked=all||DEFAULT_FACES.includes(i.value);});
@@ -1193,15 +1339,38 @@ $('theme').onclick = () => {
   localStorage.setItem('zb-theme', t);
   refreshThemeButton();
 };
-for(const [id,name] of Object.entries({random:'random',solve:'search',deep:'spark',pauseSearch:'pause',copyResult:'copy',exportResults:'export',restoreBest:'history',clearTask:'clear',probePreSolve:'check',continuePreSolve:'play'})) {
+for(const [id,name] of Object.entries({random:'random',solve:'search',deep:'spark',pauseSearch:'pause',copyResult:'copy',exportResults:'export',restoreBest:'history',clearTask:'clear',stageFocus:'focus',openCompare:'compare',probePreSolve:'check',continuePreSolve:'play'})) {
   setAction(id,$(id).textContent.trim(),name);
 }
 setAction('prevSolution','','previous'); setAction('nextSolution','','next');
+buttonContent($('undoScramble'),'','undo');
+buttonContent($('clearScramble'),'','close');
 buttonContent($('copyScramble'),'','copy');
+lastScrambleValue = normalizedScramble();
+refreshScrambleTools();
+$('undoScramble').onclick=()=>{
+  const cur = normalizedScramble();
+  let target = '';
+  while (scrambleHistory.length) {
+    const candidate = scrambleHistory.pop();
+    if (candidate && candidate !== cur) { target = candidate; break; }
+  }
+  if (!target) { refreshScrambleTools(); return; }
+  $('scramble').value = target;
+  lastScrambleValue = target;
+  syncScramblePreview();
+  $('scramble').focus();
+};
+$('clearScramble').onclick=()=>{
+  const cur = normalizedScramble();
+  if (cur) pushScrambleHistory(cur);
+  $('scramble').value = '';
+  syncScramblePreview();
+  $('scramble').focus();
+};
 $('copyScramble').onclick=()=>copyText($('copyScramble'),normalizedScramble(),true);
 $('clearTask').onclick=()=>{
-  $('scramble').value=''; $('probeInspection').value=''; $('probeAlg').value=''; $('probeResult').textContent='';
-  retainedResults.clear(); syncScramblePreview(); $('status').textContent='已清空'; $('scramble').focus();
+  retainedResults.clear(); syncScramblePreview(); $('status').textContent='已清空结果';
 };
 function navigateSolution(direction) {
   const group=visibleCandidates(),index=group.findIndex(c=>c.key===activeKey),next=group[index+direction];
@@ -1215,10 +1384,45 @@ $('blindPractice').onclick=()=>{
   $('blindPractice').setAttribute('aria-pressed',String(on));
   if(on) for(const s of $('steps').querySelectorAll('.step')) s.classList.remove('revealed');
 };
+$('stageFocus').onclick=()=>{
+  stageFocusOn=!stageFocusOn;
+  $('stageFocus').classList.toggle('on',stageFocusOn);
+  $('stageFocus').setAttribute('aria-pressed',String(stageFocusOn));
+  showPlaybackMove(playbackMove);
+};
+$('openCompare').onclick=()=>{
+  const wrap=$('compareSolveWrap');
+  wrap.open=!wrap.open;
+  $('openCompare').classList.toggle('on',wrap.open);
+  $('openCompare').setAttribute('aria-pressed',String(wrap.open));
+  if(wrap.open){ wrap.scrollIntoView({behavior:'smooth',block:'nearest'}); $('compareInput').focus(); }
+};
+$('compareSolveWrap').addEventListener('toggle',()=>{
+  const open=$('compareSolveWrap').open;
+  $('openCompare').classList.toggle('on',open);
+  $('openCompare').setAttribute('aria-pressed',String(open));
+});
+const runCompareAnalysis=()=>{
+  const analysis=analyzeUserSolve(normalizedScramble(),$('compareInput').value);
+  renderCompareReport($('compareReport'),analysis,lastResult,branchInput=>{
+    if(!['f2l','full'].includes($('target').value)){ $('target').value='full'; $('target').dispatchEvent(new Event('change')); }
+    $('probeInspection').value=branchInput.inspection||'';
+    $('probeAlg').value=branchInput.alg||'';
+    run(false,branchInput);
+  },document.documentElement.lang||'zh');
+};
+$('analyzeCompare').onclick=runCompareAnalysis;
+$('clearCompare').onclick=()=>{$('compareInput').value='';$('compareReport').replaceChildren();};
 $('solve').onclick = () => run(false);
 $('deep').onclick = () => run(true);
 $('random').onclick = () => newScramble();
 $('scramble').addEventListener('input', syncScramblePreview);
+$('scramble').addEventListener('change', () => {
+  const cur = normalizedScramble();
+  if (lastScrambleValue && lastScrambleValue !== cur) pushScrambleHistory(lastScrambleValue);
+  if (cur) lastScrambleValue = cur;
+  refreshScrambleTools();
+});
 $('effort').oninput = () => { $('effortLabel').textContent = $('effort').value; };
 document.addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select, [contenteditable]')) {
@@ -1257,6 +1461,7 @@ function refreshTargetControls() {
   $('maxrot').closest('.field').hidden=partial;
   $('maxhtm').closest('.field').hidden=plain;
   $('preSolveCheck').hidden=partial;
+  $('preFacesWrap').hidden=partial;
   $('deep').hidden=false;
   $('cfopExtensions').hidden=target!=='full'||$('mode').value==='zb';
   $('preMaxDepth').previousElementSibling.textContent=plain?'总 HTM 上限':'预解段 HTM 上限';
@@ -1276,7 +1481,7 @@ $('probePreSolve').onclick = () => {
     if (!colors.length) throw new Error('请选择至少一个底色');
     $('probeResult').textContent = colors.map(color => {
       const result = inspectPreSolve($('scramble').value, $('probeInspection').value, $('probeAlg').value, color);
-      if (!allowedAlgorithm($('probeAlg').value.trim().split(/\s+/).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' '), facesSet())) throw new Error('预解包含未勾选的转动');
+      if (!allowedAlgorithm($('probeAlg').value.trim().split(/\s+/).map(t => t.replace(/(?:2'|'2)$/, '2')).join(' '), preFacesSet() ?? facesSet())) throw new Error('预解包含未勾选的转动');
       const moves = result.wideOrSlice.length ? `；宽层／中层：${result.wideOrSlice.join(' ')}` : '';
       return `${COLOR_CN[color]}底：${result.htm} HTM，Cross ${result.cross ? '完成' : '未完成'}，已完成 ${result.pairs.length} 组${result.pairs.length ? '（' + result.pairs.join('、') + '）' : ''}${moves}`;
     }).join('\n');

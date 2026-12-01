@@ -40,15 +40,15 @@
         "objective": "htm"
       },
       "lastVerification": {
-        "date": "2026-11-22",
+        "date": "2026-12-01",
         "timed": false,
         "htm": 8,
         "bound": 8,
         "sourceHashes": {
-          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
-          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
-          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
-          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
+          "solver.mjs": "759d62e85505819db2d642485ce752ec8f0838013696c92e5baa94ebcaf2e864",
+          "search-planner.mjs": "57d06c89c6d81f7dbe2ac418406e9cbcbe9ac80ef06751722b7002f9f02163d7",
+          "search-session.mjs": "a0bfb8c0883d14484409418ac1c60c8aafee5f50986c43b0751ca93e2421b21a",
+          "search-task.mjs": "c075f2994c488b8928be621037a80e69ecf6c280747d0c00b782d49bd070a641"
         }
       }
     },
@@ -130,15 +130,15 @@
         "objective": "htm"
       },
       "lastVerification": {
-        "date": "2026-11-22",
+        "date": "2026-12-01",
         "timed": false,
         "htm": 22,
         "bound": 22,
         "sourceHashes": {
-          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
-          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
-          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
-          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
+          "solver.mjs": "759d62e85505819db2d642485ce752ec8f0838013696c92e5baa94ebcaf2e864",
+          "search-planner.mjs": "57d06c89c6d81f7dbe2ac418406e9cbcbe9ac80ef06751722b7002f9f02163d7",
+          "search-session.mjs": "a0bfb8c0883d14484409418ac1c60c8aafee5f50986c43b0751ca93e2421b21a",
+          "search-task.mjs": "c075f2994c488b8928be621037a80e69ecf6c280747d0c00b782d49bd070a641"
         }
       }
     },
@@ -402,15 +402,15 @@
         "engine": "target-aware"
       },
       "lastVerification": {
-        "date": "2026-11-22",
+        "date": "2026-12-01",
         "timed": false,
         "htm": 22,
         "bound": 22,
         "sourceHashes": {
-          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
-          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
-          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
-          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
+          "solver.mjs": "759d62e85505819db2d642485ce752ec8f0838013696c92e5baa94ebcaf2e864",
+          "search-planner.mjs": "57d06c89c6d81f7dbe2ac418406e9cbcbe9ac80ef06751722b7002f9f02163d7",
+          "search-session.mjs": "a0bfb8c0883d14484409418ac1c60c8aafee5f50986c43b0751ca93e2421b21a",
+          "search-task.mjs": "c075f2994c488b8928be621037a80e69ecf6c280747d0c00b782d49bd070a641"
         }
       }
     },
@@ -463,15 +463,15 @@
         "objective": "htm"
       },
       "lastVerification": {
-        "date": "2026-11-22",
+        "date": "2026-12-01",
         "timed": false,
         "htm": 14,
         "bound": 14,
         "sourceHashes": {
-          "solver.mjs": "a363d96f30af317c07754ed8beabe3c62fb7d0c367ca9aa170581048d0f8d3e5",
-          "search-planner.mjs": "3b623db19ada97b5622d5754a8a46008a28369cb43b1414fc7e13dab224160fc",
-          "search-session.mjs": "700389a4aa00e007267926ee9dfb49a33990b1b084f5f55dc656eab1e468360d",
-          "search-task.mjs": "b16dab10e7238ae31bdbb8cf9f78dd4edfefe6f9c6cc9063c1a104f772dc9117"
+          "solver.mjs": "759d62e85505819db2d642485ce752ec8f0838013696c92e5baa94ebcaf2e864",
+          "search-planner.mjs": "57d06c89c6d81f7dbe2ac418406e9cbcbe9ac80ef06751722b7002f9f02163d7",
+          "search-session.mjs": "a0bfb8c0883d14484409418ac1c60c8aafee5f50986c43b0751ca93e2421b21a",
+          "search-task.mjs": "c075f2994c488b8928be621037a80e69ecf6c280747d0c00b782d49bd070a641"
         }
       }
     }

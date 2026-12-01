@@ -1,11 +1,11 @@
 import * as C from './cube.mjs';
 import * as S from './solver.mjs';
 import { centersSolved } from './centers.mjs';
-import { meetInMiddle } from './endgame-search.mjs';
-import { searchWideLastSlot, searchDirectSolved } from './wide-endgame.mjs';
+import { solveMeetInMiddle as meetInMiddle, solveLastSlot as searchWideLastSlot, solveDirect as searchDirectSolved, solveMultislot as searchMultislot } from './endgame-service.mjs';
+import { nissPresolveRoots } from './niss-presolve.mjs';
 import { createSlotSearch } from './slot-search.mjs';
 import { COLOR_ROT } from './orientation.mjs';
-import { crossSolved, solvedMask, popcount, tokensOf, allowedAlgorithm } from './search-task.mjs';
+import { crossSolved, effectivePreFaces, solvedMask, popcount, tokensOf, allowedAlgorithm } from './search-task.mjs';
 
 const powers = ['', '2', "'"];
 const eoDone = st => [0,1,2,3].every(e => C.edgeOri(st,e) === 0);
@@ -20,8 +20,9 @@ function insertions(faces) {
 }
 
 export function* keyholeRoots(state, slots, correction, task) {
-  if (!allowedAlgorithm(correction,task.faces)) return;
-  const moves = S.FACE_TOKENS.filter(t => allowedAlgorithm(t,task.faces));
+  const preFaces = effectivePreFaces(task);
+  if (!allowedAlgorithm(correction,preFaces)) return;
+  const moves = S.FACE_TOKENS.filter(t => allowedAlgorithm(t,preFaces));
   const limit = Math.min(task.preMaxDepth, task.maxHtm || Infinity);
   const seen = new Set();
   const radius=slots.length>1 ? 4 : 3;
@@ -36,10 +37,11 @@ export function* keyholeRoots(state, slots, correction, task) {
 }
 function* insertAtOffset(offset,alg,correction,slots,task,inspection,seen) {
     if (crossSolved(offset)) return;
+    const preFaces = effectivePreFaces(task);
     const aligned = C.applyAlg(C.cloneState(offset),correction), before = solvedMask(aligned);
     if (before === 15 || !crossSolved(aligned) || slots.some(i => !(before & (1<<i)))) return;
-    const setups = !task.faces || task.faces.has('U') ? ['','U',"U'",'U2'] : [''];
-    const triggers = insertions(task.faces);
+    const setups = !preFaces || preFaces.has('U') ? ['','U',"U'",'U2'] : [''];
+    const triggers = insertions(preFaces);
     for (const setup of setups) for (const trigger of triggers) {
       const insertion=[setup,trigger].filter(Boolean).join(' ');
       const keyhole = insertion + ' ' + correction, end = C.applyAlg(C.cloneState(offset),keyhole), mask = solvedMask(end);
@@ -63,16 +65,22 @@ export function createCreativeSearch(state, tables, task, branches, accept, stat
   stats.slotSearch=slotSearch.stats;
   const ordinary = S.FACE_TOKENS.filter(t => allowedAlgorithm(t,task.faces));
   const extra = [...'rlufbdMES'].flatMap(f => powers.map(p => f+p)).filter(t => allowedAlgorithm(t,task.faces));
-  if (task.target !== 'cross' && !task.preSolveInput && !task.xcrossMarked && (!task.faces || task.faces.has('D'))) {
+  const preFaces = effectivePreFaces(task);
+  if (task.target !== 'cross' && !task.preSolveInput && !task.xcrossMarked && (!preFaces || preFaces.has('D'))) {
     // Avoid duplicating D/D'/D2 scans already owned by keyhole-presolve for k=1,2.
     const ks = [...new Set(branches.map(b => b.k).filter(k => k < 4 && (!hasKeyholePre || (k !== 1 && k !== 2))))];
     for (const k of ks) for (const correction of ['D',"D'",'D2'])
       for (let mask=0;mask<16;mask++) if (popcount(mask)===k)
         sources.push(keyholeRoots(state,[0,1,2,3].filter(i=>mask&(1<<i)),correction,task));
   }
+  // Full-scramble NISS presolve channel (Extreme mode only, bounded slice).
+  if (task.target !== 'cross' && !task.preSolveInput && !task.xcrossMarked) {
+    const minNissK = Math.max(1, Math.min(2, ...branches.map(b => b.k || 1)));
+    sources.push(nissPresolveRoots(state, minNissK, task));
+  }
   let turn=0, slotTurn=0, initialMs=0;
   const offsetSeeds=new Set();
-  const kinds = stats.creative = { nodes:0, pseudoRoots:0, jointHits:0, wideHits:0, probes:0 };
+  const kinds = stats.creative = { nodes:0, pseudoRoots:0, jointHits:0, wideHits:0, nissHits:0, nissRoots:0, probes:0 };
   const submit = (r, root, mode) => {
     if (!r) return;
     accept(r,root,mode);
@@ -121,6 +129,9 @@ export function createCreativeSearch(state, tables, task, branches, accept, stat
       return;
     }
     // 4-move reverse solved ball collision for direct 1-look last-slot -> solved (7-8 HTM)
+    // Plus lightweight Inverse-Endgame NISS (<=8% budget): since H_3pair is a subgroup,
+    // invertState(node.st) preserves the exact same 3 solved pairs; inverting any solved
+    // hit yields a valid forward LL-skip insertion!
     if (!wide && count === 3 && task.target === 'full') {
       const direct = searchDirectSolved(node.st, { moves: ordinary, reverseRadius: 4, forwardDepth: 3, nodeLimit: 6000, maxHits: 3 });
       yield { nodes: direct.nodes };
@@ -134,7 +145,59 @@ export function createCreativeSearch(state, tables, task, branches, accept, stat
         const scored = S.scoreExecution(S.cleanSteps(node.steps.concat(step)), task);
         if (scored) submit(scored, root, mode);
       }
+      if ((kinds.probes % 12) === 1) {
+        const invSt = C.invertState(node.st);
+        const nissMoves = extra.length ? ordinary.concat(extra) : ordinary;
+        const niss = searchWideLastSlot(invSt, {
+          mode: mode === 'zb' ? 'zbls' : 'ols',
+          moves: nissMoves,
+          minDepth: 1,
+          maxDepth: 7,
+          requireWide: false,
+          nodeLimit: 8000,
+          maxHits: 4,
+        });
+        yield { nodes: niss.nodes };
+        for (const h of niss.hits) {
+          if (!h.llSkip || !h.alg) continue;
+          const fwdAlg = C.invertAlg(h.alg);
+          if (!allowedAlgorithm(fwdAlg, task.faces) || !centersSolved(fwdAlg)) continue;
+          const end = C.applyAlg(C.cloneState(node.st), fwdAlg);
+          if (!C.isSolved(end)) continue;
+          kinds.nissHits++;
+          const step = { stage, alg: fwdAlg, caseId: 'NISS/LL-skip', source: 'recognized-variant', newPairs: 1, slot: slotName };
+          const scored = S.scoreExecution(S.cleanSteps(node.steps.concat(step)), task);
+          if (scored) submit(scored, root, mode);
+        }
+      }
       return;
+    }
+    // Fast 2-slot multislotting micro-search (solves 3rd slot while setting up
+    // 4th slot as <=3-move ready/marked or solving both slots simultaneously).
+    if (!wide && joint) {
+      const ms = searchMultislot(node.st, node.mask, {
+        moves: ordinary,
+        maxDepth: 5,
+        readyMax: 3,
+        preferEo: mode === 'zb' && task.target === 'full',
+        nodeLimit: 3600,
+        maxHits: 4,
+      });
+      yield { nodes: ms.nodes };
+      for (const h of ms.hits) {
+        if (!h.alg || !centersSolved(h.alg)) continue;
+        const solvedNames = S.SLOTS.filter((_, i) => !(node.mask & (1 << i)) && (h.mask & (1 << i))).map(s => s.name).join('+');
+        const step = {
+          stage: 'F2L',
+          alg: h.alg,
+          caseId: h.bothSolved ? 'L2S' : 'Multislot',
+          source: h.bothSolved ? 'joint-slots' : 'recognized-variant',
+          newPairs: h.newPairs,
+          slot: solvedNames,
+        };
+        if (h.bothSolved) kinds.jointHits++;
+        yield* finishFrom(root, mode, h.endState, node.steps.concat(step));
+      }
     }
     const radius=wide && moves.length>27 ? 2 : wide ? 3 : 4;
     function* forwardMacros() {
@@ -224,7 +287,8 @@ export function createCreativeSearch(state, tables, task, branches, accept, stat
           const event=item.value;
           kinds.nodes+=event.nodes||0;
           if(event.root){
-            kinds.pseudoRoots++;
+            if (event.root.origin === 'niss') kinds.nissRoots++;
+            else kinds.pseudoRoots++;
             const r=event.root;
             for(const m of task.mode==='auto'?['zb','cfop']:[task.mode]) roots.push(finishFrom(r,m,r.state,r.steps));
           }

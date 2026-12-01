@@ -28,6 +28,24 @@ export function faceletColors(st, centers = Object.fromEntries(C.COLOR_NAMES.map
   }
   return out;
 }
+// Returns per-face array of 9 canonical piece keys (sorted home face letters,
+// e.g. 'DF', 'DFR', or single center color 'D') matching faceletColors order.
+export function faceletPieceKeys(st, centers = Object.fromEntries(C.COLOR_NAMES.map(f=>[f,f]))) {
+  const out = {};
+  for (const [face, n] of Object.entries(NORMALS)) {
+    const [right, up] = AXES[face], keys = [];
+    for (let i = 1; i >= -1; i--) for (let j = -1; j <= 1; j++) {
+      if (!i && !j) { keys.push(centers[face]); continue; }
+      const p = n.map((v, k) => v + right[k] * j + up[k] * i);
+      const ci = C.CORNER_POS.findIndex(q => eq(q, p)), ei = C.EDGE_POS.findIndex(q => eq(q, p));
+      const piece = ci >= 0 ? C.cornerAt(st, ci) : C.edgeAt(st, ei);
+      const faces = (ci >= 0 ? C.CORNER_FACES : C.EDGE_FACES)[piece];
+      keys.push(faces.slice().sort().join(''));
+    }
+    out[face] = keys;
+  }
+  return out;
+}
 export function viewAt(alg) {
   const st=C.applyAlg(C.solvedState(),alg), positions=centersAfter(alg), centers={};
   C.COLOR_NAMES.forEach((color,i)=>{ centers[Object.keys(NORMALS).find(f=>eq(NORMALS[f],positions[i]))]=color; });

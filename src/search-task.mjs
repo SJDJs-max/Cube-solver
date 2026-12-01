@@ -47,10 +47,18 @@ export function stageRotationLimited(step) {
 export function allowedAlgorithm(alg, faces) {
   return tokensOf(alg).every(t => C.MOVES.has(t) && (isRotation(t) || faces === null || faces === undefined || faces.has(t[0])));
 }
+export function effectivePreFaces(task) {
+  if (!task || task.preFaces == null) return task?.faces ?? null;
+  if (task.faces == null) return task.preFaces;
+  const out = new Set();
+  for (const f of task.preFaces) if (task.faces.has(f)) out.add(f);
+  return out;
+}
 export function normalizeTask(opts = {}) {
   const depth = Number(opts.preMaxDepth ?? opts.maxDepth ?? 12);
   return { ...opts, target: opts.target || 'full', objective: opts.objective === 'mcc' ? 'mcc' : 'htm',
     faces: opts.faces == null ? null : new Set(opts.faces),
+    preFaces: opts.preFaces == null ? null : new Set(opts.preFaces),
     preMaxDepth: Number.isFinite(depth) && depth >= 1 ? Math.min(18, Math.trunc(depth)) : 12,
     maxRot: opts.maxRot ?? 4, maxHtm: opts.maxHtm ?? 0,
     xcross: opts.xcross ?? opts.k ?? 0, resultCount: Math.max(1, Math.min(50, opts.resultCount || 1)),
@@ -148,8 +156,10 @@ function validateCheckpoints(scramble,result,task,joinedPreHtm) {
   let previous = 0, sawRoot = false, rootPairs = 0, markedSeen = false, cornerSetup = false;
   let htm = 0, rot = 0, pseudo = null;
   let pendingPre=null;
+  const preFaces = effectivePreFaces(task);
   for (const step of result.steps) {
-    if (!allowedAlgorithm(step.alg, task.faces)) return false;
+    const isPreStep = step.stage.endsWith('Cross') || isPseudoPreSolve(step.stage) || step.source === 'keyhole-presolve';
+    if (!allowedAlgorithm(step.alg, isPreStep ? preFaces : task.faces)) return false;
     const ts = tokensOf(step.alg), stageRot = ts.filter(isRotation).length;
     const opensPre=isPseudoPreSolve(step.stage), closesPre=step.source==='keyhole-presolve' && !opensPre;
     if ((pendingPre && !closesPre) || (closesPre && !pendingPre)) return false;

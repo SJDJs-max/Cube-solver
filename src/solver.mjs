@@ -9,6 +9,7 @@ export { stageRotationLimited };
 import { solveTargetAware } from './search-planner.mjs';
 import { COLOR_ROT as PLAN_COLOR_ROT, reframeState as reframePlanState } from './orientation.mjs';
 import { joinStageTurns, logicalSteps, mayJoin, hasJoinableBoundary, EMPTY_SIG, boundarySigFirst, boundarySigLast, maxBoundarySave } from './stage-boundaries.mjs';
+import { optimizeExecutionVariants } from './execution-dp.mjs';
 
 export const SLOTS = [
   { name: 'FR', c: C.CORNER.DFR, e: C.EDGE.FR },
@@ -1227,6 +1228,21 @@ export function createFacePreSolveCursor(root, opts = {}) {
   const endFrames = opts.endFrames ?? 0xffffff;
   const advanceFrames = opts.advanceFrames || null;
   const continuePastGoal = !!opts.continuePastGoal;
+  // Flatten automaton edges into a zero-Map typed array with O(1) full-mask fast path.
+  let edgesFlat = null, fullOut = null;
+  if (advanceFrames && typeof opts.edgesFor === 'function') {
+    const flat = new Uint32Array(18 * 24);
+    const fout = new Uint32Array(18);
+    let ok = true;
+    for (let mi = 0; mi < 18; mi++) {
+      const e = opts.edgesFor(FACE_TOKENS[mi]);
+      if (!e || e.length !== 24) { ok = false; break; }
+      let u = 0;
+      for (let f = 0; f < 24; f++) { flat[mi * 24 + f] = e[f]; u |= e[f]; }
+      fout[mi] = u;
+    }
+    if (ok) { edgesFlat = flat; fullOut = fout; }
+  }
   const cursor = { nodes: 0, solutions: 0, done: false,
     step(nodeBudget = 4096, onCandidate, deadline = Infinity, shouldYield = null) {
       let work = 0;
@@ -1235,28 +1251,30 @@ export function createFacePreSolveCursor(root, opts = {}) {
         const g = sp - 1;
         if (!sEntered[g]) {
           sEntered[g] = 1; cursor.nodes++; work++;
-          const off = g * np;
+          const off = g * np, rem = depth - g;
           const e0 = sCoords[off], e1 = sCoords[off + 1], e2 = sCoords[off + 2], e3 = sCoords[off + 3];
           let h = CROSS_DIST[((e0 * 24 + e1) * 24 + e2) * 24 + e3];
-          if (h === 255) { sp--; continue; }
+          if (h === 255 || h > rem) { sp--; continue; }
+          let pruned = false;
           for (let j = 0; j < nc; j++) {
             const pc = sCoords[off + 4 + j * 2], pe = sCoords[off + 5 + j * 2];
             let pd = slotDists[j][pc * 24 + pe];
             if (pd === 255) pd = 9;
-            if (pd > h) h = pd;
+            if (pd > h) { h = pd; if (h > rem) { pruned = true; break; } }
             if (slotJoint0) {
               const j0 = slotJoint0[j][((e0 * 24 + e1) * 24 + pc) * 24 + pe];
-              if (j0 > h) h = j0;
+              if (j0 > h) { h = j0; if (h > rem) { pruned = true; break; } }
               const j1 = slotJoint1[j][((e2 * 24 + e3) * 24 + pc) * 24 + pe];
-              if (j1 > h) h = j1;
+              if (j1 > h) { h = j1; if (h > rem) { pruned = true; break; } }
             }
           }
+          if (pruned) { sp--; continue; }
           for (let p = 0; p < npp; p++) {
             const chk = ppChecks[p];
             const pp = chk.dist[((sCoords[off + chk.a] * 24 + sCoords[off + chk.a + 1]) * 24 + sCoords[off + chk.b]) * 24 + sCoords[off + chk.b + 1]];
-            if (pp > h) h = pp;
+            if (pp > h) { h = pp; if (h > rem) { pruned = true; break; } }
           }
-          if (h > depth - g) { sp--; continue; }
+          if (pruned) { sp--; continue; }
           if (h === 0) {
             const legal = sMask[g] & endFrames;
             if (g === depth && legal) {
@@ -1279,7 +1297,22 @@ export function createFacePreSolveCursor(root, opts = {}) {
         while (next < na) {
           const mi = allowed[next++], fg = FACE_GROUP[mi];
           if (fg === prevGroup) continue;
-          const mask = advanceFrames ? advanceFrames(curMask, FACE_TOKENS[mi]) : curMask;
+          let mask = curMask;
+          if (edgesFlat) {
+            if (curMask === 0xffffff) mask = fullOut[mi];
+            else {
+              let out = 0, m = curMask;
+              const base = mi * 24;
+              while (m) {
+                const f = 31 - Math.clz32(m & -m);
+                out |= edgesFlat[base + f];
+                m &= m - 1;
+              }
+              mask = out;
+            }
+          } else if (advanceFrames) {
+            mask = advanceFrames(curMask, FACE_TOKENS[mi]);
+          }
           if (!mask) continue;
           sNext[g] = next;
           sMove[g] = mi;
@@ -1398,6 +1431,9 @@ function finish(node, slot, tables, o) {
     const prefixHtm = htmOf(node.steps.flatMap(s => s.alg.split(/\s+/).filter(Boolean)));
     if (base && o.objective!=='mcc' && prefixHtm + 1 > base.htm) return base;
     const upper = o.objective === 'mcc' ? base?.htm ?? Infinity : Math.min(o.control?.bestHtm ?? Infinity,base?.htm ?? Infinity);
+    const leadHtm = o.control?.leadHtm ?? Infinity;
+    // Do not burn extreme ZBLS search tickets on branches too far behind current best/Top-K to contend.
+    if (base && o.objective !== 'mcc' && ((upper < Infinity && base.htm > upper + 4) || (leadHtm < Infinity && base.htm > leadHtm + 8))) return base;
     const key = [C.stateKey(node.st),slot,upper-prefixHtm,o.maxRot-rotCount(node.steps.flatMap(s=>s.alg.split(' '))),
       wave.zbNodeBudget ?? o.zbNodeBudget,wave.wave ?? 0].join('|');
     if (o.zbCache?.has(key)) {
@@ -1752,7 +1788,7 @@ export function humanPenalty(steps) {
       else flush();
       if ('MES'.includes(t[0])) cost += 3;
       else if ('BD'.includes(t[0])) cost += 0.35;
-      else if (isRot(t)) cost += 0.3;
+      else if (isRot(t)) cost += t[1] === '2' ? 0.9 : 0.3;
     }
     flush();
   }
@@ -1857,6 +1893,17 @@ export function* regrippedFinishes(result, options) {
       if (shifted && compareResults(shifted,result,options.objective)<0) yield shifted;
     }
   }
+}
+
+const EXEC_DP_HELPERS = {
+  conjAlg, mccOf, htmOf, cleanSteps, scoreExecution, boundaryExecution,
+  stageRotationLimited, isRot, rotCount, llKey,
+};
+
+// Unified post-cross execution DP (4-state yaw + verified LL formula variants +
+// boundary cancellation + cross-stage flow continuity).
+export function yawExecutionVariants(result, options = {}, tables = null) {
+  return optimizeExecutionVariants(result, options, EXEC_DP_HELPERS, tables);
 }
 function assess(steps, o, htmCutoff = Infinity) {
   steps = cleanSteps(steps);
@@ -2735,6 +2782,7 @@ export function lastLayerProbe(node, slot, tables, o) {
           if (jHtm > joined.htm) return;
         }
         const compressed = scoreExecution(joinedSteps, o);
+        if (compressed && joinedSteps.some(s => s.caseId === '全场搜索')) compressed.zbTotal = true;
         if (compressed && (!joined || compressed.val < joined.val)) joined = compressed;
       }
     };
@@ -2787,10 +2835,28 @@ function* beamF2LSearch(st0, cr, tables, o) {
   const initialSlots = [0, 1, 2, 3].filter(s => start.mask & (1 << s));
   start.lastSlot = cr.marked ? cr.marked.slot : initialSlots.length === 1 ? initialSlots[0] : null;
   const dists = [0, 1, 2, 3].map((s) => pairDistTable(s));
+  const eoAware = o.target === 'full' && (o.mode !== 'cfop' || (o.extensions || []).includes('vls'));
   const lookahead = (st, mask) => {
     let h = 0;
     for (let s = 0; s < 4; s++) if (!(mask & (1 << s))) h += pairH(st, s, dists[s]);
     return h;
+  };
+  // O(1) EO-aware + ready-pair lookahead potential for beam diversity selection.
+  const lookaheadPotential = (st, mask) => {
+    let h = 0, readyBonus = 0, solved = 0;
+    for (let s = 0; s < 4; s++) {
+      if (mask & (1 << s)) { solved++; continue; }
+      const ph = pairH(st, s, dists[s]);
+      h += ph;
+      if (ph <= 3) readyBonus += 0.35;
+    }
+    let eoTerm = 0;
+    if (eoAware && solved >= 2) {
+      let bad = 0;
+      for (let e = 0; e < 4; e++) if (C.edgeOri(st, C.edgeAt(st, e)) !== 0) bad++;
+      eoTerm = bad * 0.25;
+    }
+    return 0.5 * h + eoTerm - readyBonus;
   };
   const ergoPenalty = (mask) => {
     if (!o.ergo) return 0;
@@ -2876,7 +2942,9 @@ function* beamF2LSearch(st0, cr, tables, o) {
           .sort((a, b) => Number(!!b.emptySlot) - Number(!!a.emptySlot)).filter((m) => (seenAlg.has(m.alg) ? false : (seenAlg.add(m.alg), true)))
           .sort((a, b) => o.objective === 'ergo'
             ? (Number(!!b.emptySlot) - Number(!!a.emptySlot)) || ((1 - w) * a.htm + w * a.mcc + (o.ergo ? humanPenalty([{ stage: 'F2L', alg: a.alg }]) : 0)) - ((1 - w) * b.htm + w * b.mcc + (o.ergo ? humanPenalty([{ stage: 'F2L', alg: b.alg }]) : 0))
-            : scoreOf(o, a.htm, a.mcc) - scoreOf(o, b.htm, b.mcc));
+            : o.objective === 'mcc'
+              ? scoreOf(o, a.htm, a.mcc + (a.alg.includes('y2') ? 1.8 : 0)) - scoreOf(o, b.htm, b.mcc + (b.alg.includes('y2') ? 1.8 : 0))
+              : scoreOf(o, a.htm, a.mcc) - scoreOf(o, b.htm, b.mcc));
         if (!cands.length) continue;
         let used = 0;
         const countedStates = new Set();
@@ -2958,18 +3026,19 @@ function* beamF2LSearch(st0, cr, tables, o) {
     }
     const ordered = shortlist.sort((a, b) => (score(a) - a.markBonus) - (score(b) - b.markBonus));
     frontier = ordered.slice(0, o.beam);
-    if ((o.target === 'full' || o.target === 'f2l') && o.objective === 'htm' && o.beam >= 4) {
+    if ((o.target === 'full' || o.target === 'f2l') && (o.objective === 'htm' || o.objective === 'mcc') && o.beam >= 4) {
       // A locally longer insertion may make the next pair/LL much shorter.
       // Reserve a quarter of the existing beam for different slot/cost bands
-      // and lookahead-promising states (easy remaining pairs), without widening
-      // the beam or evaluating speculative machine moves.
+      // and EO/lookahead-promising states (easy remaining pairs + good top EO),
+      // without widening the beam or touching the top 75% deterministic core.
       const cheapest = new Map();
       for (const nd of ordered) cheapest.set(nd.lastSlot, Math.min(cheapest.get(nd.lastSlot) ?? Infinity, nd.htm));
       const band = nd => `${nd.lastSlot}/${Math.min(2, nd.htm - cheapest.get(nd.lastSlot))}`;
       const keep = ordered.slice(0, o.beam - Math.floor(o.beam / 4));
       const selected = new Set(keep), represented = new Set(keep.map(band));
+      const isMccObj = o.objective === 'mcc';
       const lookaheadRanked = ordered.filter(nd => !selected.has(nd))
-        .map(nd => ({ nd, est: nd.htm + 0.5 * lookahead(nd.st, nd.mask) }))
+        .map(nd => ({ nd, est: (isMccObj ? nd.mcc : nd.htm) + (isMccObj ? 1.4 : 1) * lookaheadPotential(nd.st, nd.mask) }))
         .sort((a, b) => a.est - b.est || a.nd.v - b.nd.v);
       for (const { nd } of lookaheadRanked) {
         if (keep.length >= o.beam) break;

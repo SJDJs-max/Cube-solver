@@ -12,6 +12,8 @@
 import * as C from './cube.mjs';
 import { centersAfter } from './centers.mjs';
 import { DOWN_FRAMES } from './orientation.mjs';
+import { stepPresearchWasm, isPresearchWasmReady } from './wasm-presearch.mjs';
+export { isPresearchWasmReady };
 
 const CROSS = [C.EDGE.DR, C.EDGE.DF, C.EDGE.DL, C.EDGE.DB];
 export const SLOTS = [
@@ -86,22 +88,35 @@ function moveSetInfo(tokens) {
     }
     const normMoves = [...normMap.values()];
     const rawMoveCache = new Map();
+    const invRawMoveCache = new Map();
+    const revFrame = Array.from({ length: ORI.length }, () => []);
+    for (let f = 0; f < ORI.length; f++) for (let m = 0; m < tokens.length; m++) {
+      revFrame[nextFrame[f * tokens.length + m]].push(f, m);
+    }
     const rawMovesFor = piece => {
       const pKey = `${piece.kind}${piece.home}`;
       let tbl = rawMoveCache.get(pKey);
       if (!tbl) {
         const NM = moves.length, posField = piece.kind === 'c' ? 'pc' : 'pe';
         tbl = new Uint8Array(24 * NM);
+        const inv = new Uint8Array(24 * NM);
         for (let c = 0; c < 24; c++) {
           const [pos, rot] = piece.states[c];
           for (let m = 0; m < NM; m++) {
             const mv = moves[m], np = mv[posField][pos], nr = np === pos ? rot : mv.pr[rot];
-            tbl[c * NM + m] = piece.indices[np * 24 + nr];
+            const nc = piece.indices[np * 24 + nr];
+            tbl[c * NM + m] = nc;
+            inv[nc * NM + m] = c;
           }
         }
         rawMoveCache.set(pKey, tbl);
+        invRawMoveCache.set(pKey, inv);
       }
       return tbl;
+    };
+    const invRawMovesFor = piece => {
+      rawMovesFor(piece);
+      return invRawMoveCache.get(`${piece.kind}${piece.home}`);
     };
     const buildSkip = (preserveMoveOrder, isMcc) => {
       const NM = tokens.length;
@@ -122,8 +137,9 @@ function moveSetInfo(tokens) {
     const skipDefault = buildSkip(false, false);
     const skipMcc = buildSkip(false, true);
     const skipPreserve = buildSkip(true, false);
-    MOVE_INFO.set(key, { tokens, moves, nextFrame, normMoves, normKey: [...normMap.keys()].sort().join('|'),
-      rawMovesFor, skipDefault, skipMcc, skipPreserve });
+    const hasWideOrSlice = tokens.some(t => !isPlainFace(t));
+    MOVE_INFO.set(key, { tokens, moves, nextFrame, revFrame, normMoves, normKey: [...normMap.keys()].sort().join('|'),
+      rawMovesFor, invRawMovesFor, hasWideOrSlice, skipDefault, skipMcc, skipPreserve });
   }
   return MOVE_INFO.get(key);
 }
@@ -158,10 +174,54 @@ function buildTable(pieces, normMoves) {
 
 const TABLE_CACHE = new Map();
 const GROUP_CACHE = new Map();
+const ORBIT_CACHE = new Map();
 function sharedTable(pieces, info) {
   const key = pieces.map(p => `${p.kind}${p.home}`).join(',') + '|' + info.normKey;
   if (!GROUP_CACHE.has(key)) GROUP_CACHE.set(key, buildTable(pieces, info.normMoves));
   return GROUP_CACHE.get(key);
+}
+// 24-frame orbit-aware 2-piece reverse-BFS PDB (13,824 bytes, ~1.5 ms).
+// Eliminates lower-bound collapse on restricted wide/slice move sets (e.g. URFDLBr)
+// by respecting exact frame transitions and legal terminal DOWN_FRAMES.
+function sharedOrbitPairTable(p0, p1, info, endDown) {
+  const key = `${p0.kind}${p0.home},${p1.kind}${p1.home}|${endDown ? 1 : 0}|${info.tokens.join(' ')}`;
+  const cached = ORBIT_CACHE.get(key);
+  if (cached) return cached;
+  const NM = info.tokens.length;
+  const inv0 = info.invRawMovesFor(p0), inv1 = info.invRawMovesFor(p1);
+  const revFrame = info.revFrame;
+  const size = 24 * 576;
+  const dist = new Uint8Array(size).fill(255);
+  const todo = new Uint16Array(size);
+  let head = 0, tail = 0;
+  const goalFrames = endDown ? DOWN_FRAMES : Array.from({ length: 24 }, (_, f) => f);
+  for (const f of goalFrames) {
+    let s0 = -1, s1 = -1;
+    const fOff = f * 24;
+    for (let c = 0; c < 24; c++) {
+      if (p0.normalize[fOff + c] === 0) s0 = c;
+      if (p1.normalize[fOff + c] === 0) s1 = c;
+    }
+    if (s0 >= 0 && s1 >= 0) {
+      const idx = (f * 24 + s0) * 24 + s1;
+      dist[idx] = 0;
+      todo[tail++] = idx;
+    }
+  }
+  while (head < tail) {
+    const idx = todo[head++], d = dist[idx] + 1;
+    const c1 = idx % 24, tmp = (idx - c1) / 24, c0 = tmp % 24, f2 = (tmp - c0) / 24;
+    const rev = revFrame[f2];
+    const b0 = c0 * NM, b1 = c1 * NM;
+    for (let i = 0; i < rev.length; i += 2) {
+      const pf = rev[i], m = rev[i + 1];
+      const nidx = (pf * 24 + inv0[b0 + m]) * 24 + inv1[b1 + m];
+      if (dist[nidx] === 255) { dist[nidx] = d; todo[tail++] = nidx; }
+    }
+  }
+  const entry = { pieces: [p0, p1], dist };
+  ORBIT_CACHE.set(key, entry);
+  return entry;
 }
 const DOWN_FRAME_MASK = DOWN_FRAMES.reduce((m, f) => m | (1 << f), 0);
 
@@ -176,13 +236,18 @@ function buildCoordPlan(t) {
     dist: pair.dist,
     idx: pair.pieces.map(add),
   }));
+  const orbitSpecs = (t.orbits || []).map(orb => ({
+    dist: orb.dist,
+    i0: add(orb.pieces[0]),
+    i1: add(orb.pieces[1]),
+  }));
   const rawMoves = pieces.map(p => t.info.rawMovesFor(p));
   const norms = pieces.map(p => p.normalize);
-  return { pieces, np: pieces.length, rawMoves, norms, crossDist: t.cross.dist, pairSpecs };
+  return { pieces, np: pieces.length, rawMoves, norms, crossDist: t.cross.dist, pairSpecs, orbitSpecs };
 }
 
-function tablesFor(k, slots, tokens, mixed = false) {
-  const key = `${k}|${slots.join(',')}|${tokens.join(' ')}|${mixed}`;
+function tablesFor(k, slots, tokens, mixed = false, endDown = false) {
+  const key = `${k}|${slots.join(',')}|${tokens.join(' ')}|${mixed}|${endDown}`;
   if (TABLE_CACHE.has(key)) return TABLE_CACHE.get(key);
   const info = moveSetInfo(tokens);
   const crossPieces = CROSS.map(e => basePiece('e', e));
@@ -202,19 +267,31 @@ function tablesFor(k, slots, tokens, mixed = false) {
     for (const start of [0, 2]) pairs.push(sharedTable([crossPieces[start], crossPieces[start + 1],
       basePiece('c', pair.c), basePiece('e', pair.e)], info));
   }
-  const data = { k, slots, info, cross, pair: pairs[0] || null, pairs };
+  const orbits = [];
+  // Orbit-aware 2-piece PDBs prevent lower-bound collapse on restricted wide/slice
+  // move sets (where missing outer faces constrain frame parity). When all 6
+  // outer faces are already available, the 4-piece cross & pair-pair PDBs dominate.
+  if (info.hasWideOrSlice && new Set(tokens.filter(isPlainFace).map(t => t[0])).size < 6) {
+    orbits.push(sharedOrbitPairTable(crossPieces[0], crossPieces[1], info, endDown));
+    orbits.push(sharedOrbitPairTable(crossPieces[2], crossPieces[3], info, endDown));
+    for (const slot of slots) {
+      const sl = SLOTS[slot];
+      orbits.push(sharedOrbitPairTable(basePiece('c', sl.c), basePiece('e', sl.e), info, endDown));
+    }
+  }
+  const data = { k, slots, info, cross, pair: pairs[0] || null, pairs, orbits };
   data.plan = buildCoordPlan(data);
   TABLE_CACHE.set(key, data);
   return data;
 }
 
-function hFromCoords(coords, off, frame, plan) {
+function hFromCoords(coords, off, frame, plan, rem = 255) {
   const fOff = frame * 24, norms = plan.norms;
-  const hc = plan.crossDist[
+  let h = plan.crossDist[
     ((norms[0][fOff + coords[off]] * 24 + norms[1][fOff + coords[off + 1]]) * 24 +
       norms[2][fOff + coords[off + 2]]) * 24 + norms[3][fOff + coords[off + 3]]
   ];
-  let h = hc;
+  if (h > rem) return h;
   const specs = plan.pairSpecs;
   for (let s = 0; s < specs.length; s++) {
     const sp = specs[s], idx = sp.idx;
@@ -226,7 +303,16 @@ function hFromCoords(coords, off, frame, plan) {
         norms[idx[2]][fOff + coords[off + idx[2]]]) * 24 + norms[idx[3]][fOff + coords[off + idx[3]]];
     }
     const hp = sp.dist[v];
-    if (hp > h) h = hp;
+    if (hp > h) { h = hp; if (h > rem) return h; }
+  }
+  const orbs = plan.orbitSpecs;
+  if (orbs.length) {
+    const fBase = frame * 576;
+    for (let o = 0; o < orbs.length; o++) {
+      const ob = orbs[o];
+      const ho = ob.dist[fBase + coords[off + ob.i0] * 24 + coords[off + ob.i1]];
+      if (ho > h) { h = ho; if (h > rem) return h; }
+    }
   }
   return h;
 }
@@ -297,7 +383,7 @@ export function searchPreSolveCombo(root, opts = {}) {
   const slots = opts.slots ?? Array.from({ length: k }, (_, i) => i);
   if (k < 0 || k > 4 || slots.length !== k || new Set(slots).size !== k || slots.some(s => !SLOTS[s])) throw new Error('invalid pre-solve slots');
   const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice();
-  const t = tablesFor(k, slots, tokens, !!opts.mixedBounds);
+  const t = tablesFor(k, slots, tokens, !!opts.mixedBounds, !!opts.endDown);
   const info = t.info;
   const NM = tokens.length;
   const maxDepth = Math.max(0, opts.maxDepth ?? (k === 0 ? 8 : k === 1 ? 10 : 12));
@@ -375,8 +461,9 @@ export function searchPreSolveCombo(root, opts = {}) {
       opts.onProgress?.(diagnostics);
     }
     const off = g * np;
-    const h = hFromCoords(sCoords, off, frame, plan);
-    if (g + h > limit) return;
+    const rem = limit - g;
+    const h = hFromCoords(sCoords, off, frame, plan, rem);
+    if (h > rem) return;
     if (h === 0) {
       if (g === limit) emit(frame, g);
       if (!opts.continuePastGoal || g === limit) return;
@@ -433,7 +520,7 @@ export function preSolveLowerBound(root, opts = {}) {
   const k = opts.k ?? 0;
   const slots = opts.slots ?? Array.from({ length: k }, (_, i) => i);
   const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice();
-  const t = tablesFor(k, slots, tokens, !!opts.mixedBounds);
+  const t = tablesFor(k, slots, tokens, !!opts.mixedBounds, !!opts.endDown);
   return hOf(root, FRAME0, t);
 }
 
@@ -443,7 +530,7 @@ export function preSolveLowerBound(root, opts = {}) {
 export function createPreSolveCursor(root, opts = {}) {
   const k = opts.k ?? 0, slots = opts.slots ?? Array.from({ length: k }, (_, i) => i);
   if (k < 0 || k > 4 || slots.length !== k || new Set(slots).size !== k || slots.some(s => !SLOTS[s])) throw new Error('invalid pre-solve slots');
-  const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice(), t = tablesFor(k, slots, tokens, !!opts.mixedBounds);
+  const tokens = opts.moves == null ? ALL_TOKENS : opts.moves.slice(), t = tablesFor(k, slots, tokens, !!opts.mixedBounds, !!opts.endDown);
   const info = t.info, NM = tokens.length, plan = t.plan, np = plan.np, rawMoves = plan.rawMoves, nextFrameTbl = info.nextFrame;
   const skipTbl = opts.preserveMoveOrder ? info.skipPreserve : opts.objective === 'mcc' ? info.skipMcc : info.skipDefault;
   const initialFrame = opts.initialFrame ?? FRAME0, depth = Math.max(0, opts.depth ?? 0);
@@ -467,9 +554,63 @@ export function createPreSolveCursor(root, opts = {}) {
   const endDown = !!opts.endDown;
   const continuePastGoal = !!opts.continuePastGoal;
   const advanceFrames = opts.advanceFrames || null;
+  // Flatten automaton 24-frame edge table once for zero-Map WASM transitions.
+  let frameEdgesFlat = null;
+  if (advanceFrames && typeof opts.edgesFor === 'function') {
+    const flat = new Uint32Array(NM * 24);
+    let ok = true;
+    for (let i = 0; i < NM; i++) {
+      const edges = opts.edgesFor(tokens[i]);
+      if (!edges || edges.length !== 24) { ok = false; break; }
+      flat.set(edges, i * 24);
+    }
+    if (ok) frameEdgesFlat = flat;
+  }
+  const canWasm = !opts.forceJs && isPresearchWasmReady() && (!advanceFrames || frameEdgesFlat !== null);
+
+  const emitHit = (frame, moveArr, onCandidate, shouldYield) => {
+    const st = C.cloneState(initialState);
+    const mvs = info.moves;
+    const movesArr = new Array(depth);
+    for (let j = 0; j < depth; j++) {
+      const mi = moveArr[j];
+      C.applyMove(st, mvs[mi]);
+      movesArr[j] = tokens[mi];
+    }
+    const correction = C.invertAlg(ORI[frame]);
+    const normalizedState = correction ? C.applyAlg(st, correction) : st;
+    cursor.solutions++;
+    onCandidate?.({ k, slots, htm: depth, moves: movesArr, tokens: movesArr.slice(),
+      mask: solvedMask(normalizedState), normalizedState, initialFrame, endFrame: frame });
+    return shouldYield?.() ? 1 : 0;
+  };
+
   const cursor = { nodes: 0, solutions: 0, done: false, depth,
     step(nodeBudget = 4096, onCandidate = null, deadline = Infinity, shouldYield = null) {
       let work = 0;
+      if (canWasm && sp > 0 && nodeBudget > 0) {
+        while (sp > 0 && work < nodeBudget) {
+          if (shouldYield?.()) break;
+          if (deadline < Infinity && performance.now() >= deadline) break;
+          const maxChunk = (deadline < Infinity || shouldYield) ? 2048 : 0x3fffffff;
+          const chunk = Math.min(maxChunk, nodeBudget - work);
+          const res = stepPresearchWasm(plan, info, skipTbl, {
+            sp, depth, endDown, downMask: DOWN_FRAME_MASK, endFrames, continuePastGoal,
+            sCoords, sFrame, sMask, sPrev, sNext, sEntered, sMove,
+            frameEdgesFlat, nodeBudget: chunk,
+            onHit: (frame, moveView) => emitHit(frame, moveView, onCandidate, shouldYield),
+          });
+          if (!res) break;
+          sp = res.sp;
+          work += res.work;
+          cursor.nodes += res.work;
+          if (shouldYield?.()) break;
+        }
+        if (sp === 0 || work >= nodeBudget || shouldYield?.() || (deadline < Infinity && performance.now() >= deadline)) {
+          cursor.done = sp === 0;
+          return { nodes: work, done: cursor.done, solutions: cursor.solutions };
+        }
+      }
       while (sp > 0 && work < nodeBudget) {
         if (shouldYield?.()) break;
         if ((work & 127) === 0 && performance.now() >= deadline) break;
@@ -477,24 +618,13 @@ export function createPreSolveCursor(root, opts = {}) {
         if (!sEntered[g]) {
           sEntered[g] = 1; cursor.nodes++; work++;
           const frame = sFrame[g];
-          const h = hFromCoords(sCoords, g * np, frame, plan);
-          if (h > depth - g) { sp--; continue; }
+          const rem = depth - g;
+          const h = hFromCoords(sCoords, g * np, frame, plan, rem);
+          if (h > rem) { sp--; continue; }
           if (h === 0) {
             const legalEnd = (!endDown || (DOWN_FRAME_MASK & (1 << frame))) && (sMask[g] & endFrames);
             if (g === depth && legalEnd) {
-              const st = C.cloneState(initialState);
-              const mvs = info.moves;
-              const movesArr = new Array(depth);
-              for (let j = 0; j < depth; j++) {
-                const mi = sMove[j];
-                C.applyMove(st, mvs[mi]);
-                movesArr[j] = tokens[mi];
-              }
-              const correction = C.invertAlg(ORI[frame]);
-              const normalizedState = correction ? C.applyAlg(st, correction) : st;
-              cursor.solutions++;
-              onCandidate?.({ k, slots, htm: depth, moves: movesArr, tokens: movesArr.slice(),
-                mask: solvedMask(normalizedState), normalizedState, initialFrame, endFrame: frame });
+              emitHit(frame, sMove, onCandidate, null);
             }
             if (legalEnd && !continuePastGoal) { sp--; continue; }
           }

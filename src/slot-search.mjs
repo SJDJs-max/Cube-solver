@@ -1,7 +1,7 @@
 import * as C from './cube.mjs';
 import * as S from './solver.mjs';
 import { centersSolved } from './centers.mjs';
-import { meetInMiddle } from './endgame-search.mjs';
+import { solveMeetInMiddle, solveLastSlot, probeDirectSolved } from './endgame-service.mjs';
 import { joinStageTurns } from './stage-boundaries.mjs';
 import { COLOR_ROT, simplifyRotation } from './orientation.mjs';
 import { D_TURNS, SLOT_PIECES, allowedAlgorithm, cornerMask, crossSolved, edgeMask, pairStateIndex, popcount,
@@ -159,8 +159,42 @@ function* terminalInsertions(st,mask,mode,tables,task,budget) {
     const hit=words.length>=budget.min && check(key,'search');
     if (hit) yield hit;
   }
+  if (narrow && moves.some(t => !'URFDLB'.includes(t[0]))) {
+    const res = solveLastSlot(st, {
+      mode: mode === 'cfop' ? 'ols' : 'zbls',
+      moves,
+      minDepth: budget.min,
+      maxDepth: budget.depth,
+      requireWide: false,
+      nodeLimit: Math.min(budget.nodes, 36000),
+      maxHits: budget.hits,
+    });
+    yield { nodes: res.nodes };
+    res.hits.sort((a, b) => Number(b.llSkip) - Number(a.llSkip) || a.htm - b.htm);
+    for (const h of res.hits) {
+      const hit = check(h.alg, 'search');
+      if (hit) yield hit;
+    }
+    return;
+  }
+  // Fast O(1)-ball direct LL-skip probe shared with creative-search before heavier MITM.
+  if (budget.depth >= 5 && moves.every(t => 'URFDLB'.includes(t[0]))) {
+    const direct = probeDirectSolved(st, moves, {
+      reverseRadius: Math.min(4, Math.ceil(budget.depth / 2)),
+      forwardDepth: Math.min(3, Math.max(1, budget.depth - 4)),
+      nodeLimit: Math.min(2500, Math.floor(budget.nodes / 6)),
+      maxHits: 2,
+    });
+    yield { nodes: direct.nodes };
+    for (const h of direct.hits) {
+      if (h.htm >= budget.min && h.htm <= budget.depth) {
+        const hit = check(h.alg, 'search');
+        if (hit) yield hit;
+      }
+    }
+  }
   for (const target of ['solved',goal]) {
-    for (const ev of meetInMiddle(st,{goal:target,moves,reverseDepth:radius,forwardDepth:budget.depth-radius,
+    for (const ev of solveMeetInMiddle(st,{goal:target,moves,reverseDepth:radius,forwardDepth:budget.depth-radius,
       minDepth:budget.min,maxDepth:budget.depth,nodeLimit:budget.nodes,maxHits:budget.hits,forwardMacros:()=>seeds})) {
       if (ev.hit===undefined) { yield ev; continue; }
       const hit=check(ev.hit,'search');
